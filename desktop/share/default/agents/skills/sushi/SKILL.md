@@ -108,7 +108,7 @@ Sushi is built on:
 | **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
 
-The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.
+The default apps are foot, Google Chrome, Plain (editor), Yazi (files; pcmanfm-qt for folder links), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.
 
 ## Command Discovery
 

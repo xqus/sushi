@@ -1,5 +1,5 @@
 # AUR packages the update check watches (one per line). Only list packages you
-# really take from the AUR: some installed names, like folio or hype, belong to
+# really take from the AUR: some installed names, like hype, belong to
 # unrelated AUR software and would show false updates.
 claude-code
 claude-desktop

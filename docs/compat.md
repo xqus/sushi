@@ -10,12 +10,11 @@ the upstream URLs/attribution, and files the third-party packages own.
 
 | Program(s) | Old names it uses |
 |---|---|
-| aether, cliamp, disktree, fantasi, flowtunes, folio, gliff, hype, monologue, omacalc, omacut, omaview, omawrite, owe/owed, signed, voxtype | env `OMARCHY_PATH` |
-| aether, disktree, flowtunes, folio, gliff, hype, monologue, omacut, omaview, owe/owed, signed, voxtype | `~/.config/omarchy`, `~/.local/state/omarchy` (`current/theme/*`, `current/background`, `language`, `settings`, `themes`, `agent-local`, `defaults/editor`, `plugins`) |
+| aether, cliamp, disktree, fantasi, flowtunes, gliff, hype, monologue, omacalc, omacut, omaview, omawrite, owe/owed, signed, voxtype | env `OMARCHY_PATH` |
+| aether, disktree, flowtunes, gliff, hype, monologue, omacut, omaview, owe/owed, signed, voxtype | `~/.config/omarchy`, `~/.local/state/omarchy` (`current/theme/*`, `current/background`, `language`, `settings`, `themes`, `agent-local`, `defaults/editor`, `plugins`) |
 | owed | `$OMARCHY_PATH/bin/omarchy-shell`, `omarchy-theme-bg-next`, `omarchy-theme-bg-boot-intro` (owed.service); shell plugin id `omarchy.background` |
 | voxtype | `/usr/share/omarchy/bin/omarchy-shell`, `omarchy-shell`, `omarchy-restart-shell`, `omarchy-reminder`, `omarchy-models`, `omarchy-default-agent`; its plugin copy calls `omarchy-launch-floating-terminal-with-presentation`, `omarchy-install-dictation-voxtype` |
 | fantasi | `omarchy-launch-or-focus`, `omarchy-models` |
-| folio | `omarchy-launch-editor.desktop` (desktop id), `~/.local/state/omarchy/defaults/editor` |
 | flowtunes | `omarchy-models`, `~/.local/state/omarchy/agent-local` |
 | quickshell/qs, fastfetch, mise, usage, omasnap, hype, cliamp | nothing that needs a link (URLs, internal symbols, `OMARCHY_OCR_LANGS` for omasnap) |
 

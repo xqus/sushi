@@ -51,8 +51,8 @@ The dock shows on every workspace. As it comes (`first-app`), it is out while th
 ```bash
 sushi dock position [top|bottom|left|right]
 sushi dock visibility [always|first-app|hidden|off]
-sushi dock pin folio
-sushi dock unpin folio
+sushi dock pin sushi-files
+sushi dock unpin sushi-files
 sushi refresh dock                 # back to the default settings and pinned apps
 ```
 
