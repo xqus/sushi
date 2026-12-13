@@ -1,0 +1,29 @@
+#!/bin/bash
+# sushi-dns-ui [--print]: open the AdGuard Home web UI in the default browser.
+# The URL comes from SUSHI_DNS_API in ~/.config/sushi/dns-filter.env (default
+# http://127.0.0.1:3053). Only that one line is read; credentials are never read or printed:
+# log in with the user/password in the env file.
+set -euo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+print=false
+case "${1:-}" in
+    --print) print=true ;;
+    "") ;;
+    *) echo "usage: sushi-dns-ui [--print]" >&2; exit 2 ;;
+esac
+
+api=
+if [ -r "$ENV_FILE" ]; then
+    api=$(sed -n 's/^SUSHI_DNS_API=//p' "$ENV_FILE" | tail -n1 | tr -d "\"'")
+fi
+api=${api:-http://127.0.0.1:3053}
+[[ $api =~ ^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]+/?$ ]] || { echo "sushi-dns-ui: unexpected AdGuard address '$api'" >&2; exit 1; }
+url=${api%/}/
+
+if [ "$(systemctl is-active adguardhome 2>/dev/null || true)" != active ]; then
+    echo "sushi-dns-ui: AdGuard Home is not running (systemctl status adguardhome)" >&2
+    exit 1
+fi
+if $print; then echo "$url"; exit 0; fi
+command -v xdg-open >/dev/null || { echo "sushi-dns-ui: xdg-open not found" >&2; exit 1; }
+setsid -f xdg-open "$url" >/dev/null 2>&1

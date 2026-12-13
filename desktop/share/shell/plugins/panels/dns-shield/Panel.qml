@@ -125,6 +125,7 @@ Panel {
         else if (t === "r" || t === "R") shield.refresh()
         else if (t === "b" || t === "B") shield.setProfile("balanced")
         else if (t === "s" || t === "S") root.confirmStrict = true
+        else if (t === "w" || t === "W") shield.openUi()
       }
 
       // Keys while the Strict confirmation is up (the catcher forwards them when blocked).
@@ -317,6 +318,37 @@ Panel {
           }
 
           // Controls.
+          // AdGuard Home web UI (opens in the default browser; the helper owns the URL).
+          Row {
+            width: parent.width
+            spacing: Style.space(8)
+            Button {
+              id: uiButton
+              anchors.verticalCenter: parent.verticalCenter
+              text: root.tr("openUi", "Open AdGuard UI")
+              iconText: Model.GLYPHS.openUi
+              tooltipText: root.tr("openUiTip", "Open the AdGuard Home web interface (w). Login: ~/.config/sushi/dns-filter.env")
+              enabled: !!root.st.service_active
+              bordered: true
+              fontSize: Style.font.bodySmall
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+              horizontalPadding: Style.spacing.controlPaddingX
+              verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
+              onClicked: shield.openUi()
+            }
+            Text {
+              anchors.verticalCenter: parent.verticalCenter
+              width: parent.width - uiButton.width - parent.spacing
+              text: root.tr("openUiLogin", "Login: ~/.config/sushi/dns-filter.env") + " · w"
+              textFormat: Text.PlainText
+              color: root.dim
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.WordWrap
+            }
+          }
+
           PanelSeparator { foreground: root.foreground }
 
           Row {

@@ -73,6 +73,7 @@ Item {
   function pauseFor(seconds) { return runAction(["sushi-dns-pause", String(Math.round(seconds))], "Paused") }
   function setProfile(name) { return (name === "balanced" || name === "strict") && runAction(["sushi-dns-profile", name], "Profile: " + name) }
   function updateLists() { return runAction(["sushi-dns-update"], "Updating lists…") }
+  function openUi() { return runAction(["sushi-dns-ui"], "Opening AdGuard…") }
   function allowDomain(domain) {
     if (!Model.isDomain(domain)) return false
     return runAction(["sushi-dns-allow", String(domain).toLowerCase().replace(/\.$/, "")], "Allowed " + domain)

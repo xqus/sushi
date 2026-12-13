@@ -16,7 +16,8 @@ var GLYPHS = {
   refresh: glyph(0xF0450),
   check: glyph(0xF012C),
   pause: glyph(0xF03E4),
-  play: glyph(0xF040A)
+  play: glyph(0xF040A),
+  openUi: glyph(0xF03CC)
 }
 
 var EMPTY = {

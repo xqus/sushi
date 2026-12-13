@@ -13,6 +13,7 @@ assert.strictEqual(M.GLYPHS.protected.codePointAt(0), 0xF0565)
 assert.strictEqual(M.GLYPHS.off.codePointAt(0), 0xF099E)
 assert.strictEqual(M.GLYPHS.degraded.codePointAt(0), 0xF0ECC)
 assert.strictEqual(M.GLYPHS.paused.codePointAt(0), 0xF1360)
+assert.strictEqual(M.GLYPHS.openUi.codePointAt(0), 0xF03CC)
 
 // parse + junk
 assert.strictEqual(M.parseStatus("").state, "off")
