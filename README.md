@@ -14,6 +14,18 @@ No dependency on Omarchy's packages, repo or servers.
 
 Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
 
+## Themes
+
+A theme is a directory with a `colors.toml` palette and a `backgrounds/` folder; every app config is generated from it. Offline, no network:
+
+```bash
+sushi theme switch [<name>|--next|--prev] [--keep-background]   # fzf list with colour swatches, or by name
+sushi theme new <name> [--from <theme>] [--palette <colors.toml>] [--switch]   # scaffold in ~/.config/sushi/themes/
+sushi theme check <name>                                         # every template variable resolves, hex valid, backgrounds present
+```
+
+Key list and details: `desktop/share/default/agents/skills/sushi/theming.md`. Smoke test: `system/tests/theme-check.sh`.
+
 ## Logo
 
 The logo is a maki roll seen end-on, filled with a tiling layout: one big window and a stack of two.
