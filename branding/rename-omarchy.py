@@ -240,7 +240,7 @@ def tree_mode(tops, excludes, dry, names_only=False):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-    ap.add_argument('--tree', action='append'); ap.add_argument('--exclude', action='append', default=[])
+    ap.add_argument('--tree', nargs='+'); ap.add_argument('--exclude', action='append', default=[])
     ap.add_argument('--names-only', action='store_true', help='tree mode: rename and fix symlinks, leave contents')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--only', choices=('renames', 'contents'),
