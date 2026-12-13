@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="sushi">
+  <path d="M26 8H56A5 5 0 0 1 61 13V115A5 5 0 0 1 56 120H26A18 18 0 0 1 8 102V26A18 18 0 0 1 26 8Z" fill="#f9603f"/>
+  <path d="M72 8H102A18 18 0 0 1 120 26V56A5 5 0 0 1 115 61H72A5 5 0 0 1 67 56V13A5 5 0 0 1 72 8Z" fill="#2fa37a"/>
+  <path d="M102 67H115A5 5 0 0 1 120 72V102A18 18 0 0 1 102 120H102A5 5 0 0 1 97 115V72A5 5 0 0 1 102 67Z" fill="#eda02f"/>
+  <path d="M72 97H86A5 5 0 0 1 91 102V115A5 5 0 0 1 86 120H72A5 5 0 0 1 67 115V102A5 5 0 0 1 72 97Z" fill="#f9603f"/>
+  <circle cx="79" cy="79" r="12" fill="#2fa37a"/>
+</svg>

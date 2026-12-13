@@ -1,4 +1,6 @@
-# sushi
+<h1 align="center">
+  <img src="assets/logo/sushi-lockup.svg" alt="sushi" width="360">
+</h1>
 
 Self-contained Arch + Hyprland desktop, converted from Omarchy 4.6.0 (Dec 2026).
 No dependency on Omarchy's packages, repo or servers.
@@ -11,6 +13,16 @@ No dependency on Omarchy's packages, repo or servers.
 - `packages.txt`   explicitly installed packages at conversion time
 
 Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
+
+## Logo
+
+The logo is a salmon nigiri whose fish doubles as a terminal title bar with a `>_` prompt.
+It works on both light and dark backgrounds.
+
+- `assets/logo/sushi-lockup.svg`  icon + wordmark
+- `assets/logo/sushi-mark.svg`    icon only
+- `assets/logo/png/`              PNG exports: icon at 16–1024 px, wordmark at 128/256/512 px high
+- `assets/logo/concepts/`         the other four concepts that were considered
 
 ## Credits
 

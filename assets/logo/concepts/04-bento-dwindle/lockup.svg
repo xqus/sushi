@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 455 128" width="455" height="128" role="img" aria-label="sushi">
+  <path d="M26 8H56A5 5 0 0 1 61 13V115A5 5 0 0 1 56 120H26A18 18 0 0 1 8 102V26A18 18 0 0 1 26 8Z" fill="#f9603f"/>
+  <path d="M72 8H102A18 18 0 0 1 120 26V56A5 5 0 0 1 115 61H72A5 5 0 0 1 67 56V13A5 5 0 0 1 72 8Z" fill="#2fa37a"/>
+  <path d="M102 67H115A5 5 0 0 1 120 72V102A18 18 0 0 1 102 120H102A5 5 0 0 1 97 115V72A5 5 0 0 1 102 67Z" fill="#eda02f"/>
+  <path d="M72 97H86A5 5 0 0 1 91 102V115A5 5 0 0 1 86 120H72A5 5 0 0 1 67 115V102A5 5 0 0 1 72 97Z" fill="#f9603f"/>
+  <circle cx="79" cy="79" r="12" fill="#2fa37a"/>
+  <path d="M195.5 38.5H173.25A12.75 12.75 0 0 0 173.25 64H184.75A12.75 12.75 0 0 1 184.75 89.5H162.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M227.5 38.5V69A20.5 20.5 0 0 0 248 89.5H248A20.5 20.5 0 0 0 268.5 69V38.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M333.5 38.5H311.25A12.75 12.75 0 0 0 311.25 64H322.75A12.75 12.75 0 0 1 322.75 89.5H300.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M365.5 14.5V89.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M365.5 59A20.5 20.5 0 0 1 386 38.5H386A20.5 20.5 0 0 1 406.5 59V89.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M436.5 38.5V89.5" fill="none" stroke="#f9603f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="436.5" cy="15.54" r="7.54" fill="#2fa37a"/>
+</svg>
