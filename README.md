@@ -16,12 +16,13 @@ Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
 
 ## Logo
 
-The logo is a salmon nigiri whose fish doubles as a terminal title bar with a `>_` prompt.
+The logo is a maki roll seen end-on, filled with a tiling layout: one big window and a stack of two.
 It works on both light and dark backgrounds.
 
 - `assets/logo/sushi-lockup.svg`  icon + wordmark
 - `assets/logo/sushi-mark.svg`    icon only
 - `assets/logo/png/`              PNG exports: icon at 16–1024 px, wordmark at 128/256/512 px high
+- Tokyo Night wallpapers with the logo: `desktop/share/themes/tokyo-night/backgrounds/00-sushi-logo.webp` (flat), `8-sushi-alley.webp` and `9-sushi-blossom.webp` (illustrated, generated with Higgsfield)
 - `assets/logo/concepts/`         the other four concepts that were considered
 
 ## Credits
