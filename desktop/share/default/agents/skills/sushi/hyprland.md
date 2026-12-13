@@ -44,7 +44,7 @@ o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle a S
 o.bind("SUPER + N", "Network", { panel = "sushi.network" })      -- toggle a shell panel
 ```
 
-Launch the user's chosen defaults through `{ sushi = "browser" }`, `{ sushi = "editor" }` and `o.launch_terminal()` rather than naming an app, so the binding follows `sushi default ...` (see [`apps.md`](apps.md)). `{ sushi = "files" }` always opens Folio, whatever `inode/directory` is set to; to bind another file manager, name it with `{ launch = ... }`.
+Launch the user's chosen defaults through `{ sushi = "browser" }`, `{ sushi = "editor" }` and `o.launch_terminal()` rather than naming an app, so the binding follows `sushi default ...` (see [`apps.md`](apps.md)). `{ sushi = "files" }` always opens the Sushi file manager, whatever `inode/directory` is set to; to bind another file manager, name it with `{ launch = ... }`.
 
 Prefer `{ menu = ... }` and `{ panel = ... }` over running `sushi-menu toggle ...` or `sushi-shell shell toggle ...` as a command. Routes and panels listed in `$SUSHI_PATH/default/sushi/shortcuts` go straight to the running shell as Hyprland global shortcuts, with no process started on each press; any other route or panel still works, through the command.
 

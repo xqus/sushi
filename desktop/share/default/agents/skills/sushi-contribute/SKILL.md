@@ -1,16 +1,16 @@
 ---
 name: sushi-contribute
 description: >
-  Report a Sushi bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Sushi's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this a Sushi bug, feature request, suggestion, contribute, submit a fix, open a PR to Sushi.
+  Report a Sushi bug, suggest a feature, or submit a fix upstream to xqus/sushi: deciding whether it is Sushi's bug at all, where it belongs (issue, Discussions), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this a Sushi bug, feature request, suggestion, contribute, submit a fix, open a PR to Sushi.
 ---
 
 # Contributing to Sushi
 
-Sushi lives at https://github.com/omacom/omarchy. Route each request to the right place:
+Sushi lives at https://github.com/xqus/sushi. Route each request to the right place:
 
 - **Verified bugs** -> GitHub issues. Issues are for validated bugs only, not support requests.
-- **Feature ideas and suggestions** -> https://github.com/omacom/omarchy/discussions/categories/suggestions
-- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Sushi itself.
+- **Feature ideas and suggestions** -> https://github.com/xqus/sushi/discussions/categories/suggestions
+- **Support and "is this a bug?" questions** -> a GitHub discussion at https://github.com/xqus/sushi/discussions. Start here when the problem isn't clearly a bug in Sushi itself.
 
 ## Is It Even Sushi's Bug?
 
@@ -56,8 +56,8 @@ For screen-recording failures specifically, rerun with `SUSHI_SCREENRECORD_DEBUG
 A duplicate issue costs a maintainer more time than no report at all.
 
 ```bash
-gh search issues --repo omacom/omarchy "<program> <symptom>"
-gh issue list --repo omacom/omarchy --state all --search "<distinctive words>"
+gh search issues --repo xqus/sushi "<program> <symptom>"
+gh issue list --repo xqus/sushi --state all --search "<distinctive words>"
 ```
 
 Search on the program, the symptom, and distinctive details (an error message, a symbol from a backtrace) — not on the wording of the title you were about to write.
@@ -71,7 +71,7 @@ Include **closed** issues. A matching issue closed as fixed, when the bug still 
 If a plausible match comes back, read it properly first:
 
 ```bash
-gh issue view <number> --repo omacom/omarchy --comments
+gh issue view <number> --repo xqus/sushi --comments
 ```
 
 Confirm it is genuinely the same failure. The same program misbehaving is not the same bug if the trigger or the cause differs.
@@ -79,7 +79,7 @@ Confirm it is genuinely the same failure. The same program misbehaving is not th
 If it is the same, add to that issue rather than opening a new one — but only when you have something the thread does not already contain: a different reproduction, a symbolized stack where it has none, a narrower trigger, a version where it regressed. A comment that only says the bug happens to you too is noise. If that is all you have, tell the user so and file nothing.
 
 ```bash
-gh issue comment <number> --repo omacom/omarchy --body "..." [--attach './bug.png#What the bug looks like']
+gh issue comment <number> --repo xqus/sushi --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 ## Filing a New Issue
@@ -87,7 +87,7 @@ gh issue comment <number> --repo omacom/omarchy --body "..." [--attach './bug.pn
 Only when the search turns up nothing that matches:
 
 ```bash
-gh issue create --repo omacom/omarchy --title "..." --body "..." [--attach './bug.png#What the bug looks like']
+gh issue create --repo xqus/sushi --title "..." --body "..." [--attach './bug.png#What the bug looks like']
 ```
 
 Include what happened, what was expected, steps to reproduce, system details, and the debug log URL (or the log itself). For a visual problem, attach the screenshot or recording with `--attach` (repeat it for several files; alt text for an image goes after `#`, and a video has none).
@@ -105,7 +105,7 @@ Use your actual model and harness names. If you are not certain of them, say so 
 Never develop against `/usr/local/share/desktop`. Clone a working copy instead:
 
 ```bash
-gh repo fork omacom/omarchy --clone
+gh repo fork xqus/sushi --clone
 cd sushi
 ```
 

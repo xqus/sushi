@@ -14,7 +14,7 @@ description: >
 
 # Sushi Skill
 
-Manage [Sushi](https://omarchy.org/) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
+Manage [Sushi](https://github.com/xqus/sushi) (a fork of [Omarchy](https://omarchy.org/)) Linux systems - a beautiful, fun, agentic Arch Linux distribution with Hyprland.
 
 This skill is for end-user customization on installed systems.
 It is not for contributing to Sushi source code.
