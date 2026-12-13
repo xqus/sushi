@@ -4,7 +4,6 @@ Name=MiniMax Code
 Comment=Start MiniMax Code in a terminal
 Exec=sushi-agent --agent mcode --app-id=org.sushi.mcode
 Icon=sushi-agent-mcode
-X-Sushi-Titlebar-Icon=sushi-agent-mcode-logo
 StartupWMClass=org.sushi.mcode
 Terminal=false
 Type=Application

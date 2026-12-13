@@ -4,7 +4,6 @@ Name=Ori
 Comment=Start Ori in a terminal
 Exec=sushi-agent --agent ori --app-id=org.sushi.ori
 Icon=sushi-agent-ori
-X-Sushi-Titlebar-Icon=sushi-agent-ori-logo
 StartupWMClass=org.sushi.ori
 Terminal=false
 Type=Application

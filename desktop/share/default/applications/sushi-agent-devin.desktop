@@ -4,7 +4,6 @@ Name=Devin CLI
 Comment=Start Devin CLI in a terminal
 Exec=sushi-agent --agent devin --app-id=org.sushi.devin
 Icon=sushi-agent-devin
-X-Sushi-Titlebar-Icon=sushi-agent-devin-logo
 StartupWMClass=org.sushi.devin
 Terminal=false
 Type=Application

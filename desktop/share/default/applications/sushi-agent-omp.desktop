@@ -4,7 +4,6 @@ Name=Oh My Pi
 Comment=Start Oh My Pi in a terminal
 Exec=sushi-agent --agent omp --app-id=org.sushi.omp
 Icon=sushi-agent-omp
-X-Sushi-Titlebar-Icon=sushi-agent-omp-logo
 StartupWMClass=org.sushi.omp
 Terminal=false
 Type=Application

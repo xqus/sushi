@@ -4,7 +4,6 @@ Name=Cursor CLI
 Comment=Start Cursor CLI in a terminal
 Exec=sushi-agent --agent cursor-agent --app-id=org.sushi.cursor-agent
 Icon=sushi-agent-cursor-agent
-X-Sushi-Titlebar-Icon=sushi-agent-cursor-agent-logo
 StartupWMClass=org.sushi.cursor-agent
 Terminal=false
 Type=Application

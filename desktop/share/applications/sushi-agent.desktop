@@ -4,7 +4,6 @@ Name=Agent
 Comment=Start a coding agent in a terminal
 Exec=sushi-agent --pick
 Icon=sushi-agent
-X-Sushi-Titlebar-Icon=sushi-agent-logo
 StartupWMClass=org.sushi.agent
 Terminal=false
 Type=Application

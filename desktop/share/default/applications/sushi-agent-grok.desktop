@@ -4,7 +4,6 @@ Name=Grok Build
 Comment=Start Grok Build in a terminal
 Exec=sushi-agent --agent grok --app-id=org.sushi.grok
 Icon=sushi-agent-grok
-X-Sushi-Titlebar-Icon=sushi-agent-grok-logo
 StartupWMClass=org.sushi.grok
 Terminal=false
 Type=Application

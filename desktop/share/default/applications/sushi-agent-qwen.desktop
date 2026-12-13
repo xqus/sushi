@@ -4,7 +4,6 @@ Name=Qwen Code
 Comment=Start Qwen Code in a terminal
 Exec=sushi-agent --agent qwen --app-id=org.sushi.qwen
 Icon=sushi-agent-qwen
-X-Sushi-Titlebar-Icon=sushi-agent-qwen-logo
 StartupWMClass=org.sushi.qwen
 Terminal=false
 Type=Application

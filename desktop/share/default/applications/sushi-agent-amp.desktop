@@ -4,7 +4,6 @@ Name=Amp
 Comment=Start Amp in a terminal
 Exec=sushi-agent --agent amp --app-id=org.sushi.amp
 Icon=sushi-agent-amp
-X-Sushi-Titlebar-Icon=sushi-agent-amp-logo
 StartupWMClass=org.sushi.amp
 Terminal=false
 Type=Application

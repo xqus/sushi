@@ -4,7 +4,6 @@ Name=Freebuff
 Comment=Start Freebuff in a terminal
 Exec=sushi-agent --agent freebuff --app-id=org.sushi.freebuff
 Icon=sushi-agent-freebuff
-X-Sushi-Titlebar-Icon=sushi-agent-freebuff-logo
 StartupWMClass=org.sushi.freebuff
 Terminal=false
 Type=Application

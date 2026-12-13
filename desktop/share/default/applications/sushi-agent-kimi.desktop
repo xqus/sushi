@@ -4,7 +4,6 @@ Name=Kimi
 Comment=Start Kimi in a terminal
 Exec=sushi-agent --agent kimi --app-id=org.sushi.kimi
 Icon=sushi-agent-kimi
-X-Sushi-Titlebar-Icon=sushi-agent-kimi-logo
 StartupWMClass=org.sushi.kimi
 Terminal=false
 Type=Application

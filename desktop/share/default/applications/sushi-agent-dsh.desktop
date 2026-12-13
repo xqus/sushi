@@ -4,7 +4,6 @@ Name=DeepSeek Harness
 Comment=Start DeepSeek Harness in a terminal
 Exec=sushi-agent --agent dsh --app-id=org.sushi.dsh
 Icon=sushi-agent-dsh
-X-Sushi-Titlebar-Icon=sushi-agent-dsh-logo
 StartupWMClass=org.sushi.dsh
 Terminal=false
 Type=Application

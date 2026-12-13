@@ -4,7 +4,6 @@ Name=Muse Code
 Comment=Start Muse Code in a terminal
 Exec=sushi-agent --agent muse --app-id=org.sushi.muse
 Icon=sushi-agent-muse
-X-Sushi-Titlebar-Icon=sushi-agent-muse-logo
 StartupWMClass=org.sushi.muse
 Terminal=false
 Type=Application

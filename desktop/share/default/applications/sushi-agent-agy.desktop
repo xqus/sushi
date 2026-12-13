@@ -4,7 +4,6 @@ Name=Antigravity
 Comment=Start Antigravity in a terminal
 Exec=sushi-agent --agent agy --app-id=org.sushi.agy
 Icon=sushi-agent-agy
-X-Sushi-Titlebar-Icon=sushi-agent-agy-logo
 StartupWMClass=org.sushi.agy
 Terminal=false
 Type=Application

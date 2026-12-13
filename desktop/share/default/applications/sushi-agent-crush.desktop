@@ -4,7 +4,6 @@ Name=Crush
 Comment=Start Crush in a terminal
 Exec=sushi-agent --agent crush --app-id=org.sushi.crush
 Icon=sushi-agent-crush
-X-Sushi-Titlebar-Icon=sushi-agent-crush-logo
 StartupWMClass=org.sushi.crush
 Terminal=false
 Type=Application

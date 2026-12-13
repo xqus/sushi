@@ -4,7 +4,6 @@ Name=Herdr
 Comment=Open or reattach to your persistent terminal workspace
 Exec=sushi-launch-terminal-herdr
 Icon=herdr
-X-Sushi-Titlebar-Icon=herdr-app
 Terminal=false
 Type=Application
 StartupWMClass=org.sushi.herdr

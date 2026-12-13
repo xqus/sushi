@@ -4,7 +4,6 @@ Name=Claude Code
 Comment=Start Claude Code in a terminal
 Exec=sushi-agent --agent claude --app-id=org.sushi.claude
 Icon=sushi-agent-claude
-X-Sushi-Titlebar-Icon=sushi-agent-claude-logo
 StartupWMClass=org.sushi.claude
 Terminal=false
 Type=Application

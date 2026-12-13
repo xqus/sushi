@@ -94,7 +94,6 @@ nvim
 obsidian
 omaview
 sushi-nvim
-sushi-hyprland-titlebars
 # Local model recipes and their engine.
 sushi-local-ai
 # Stock power-profiles-daemon has no cppc_cpufreq driver, so profiles do nothing

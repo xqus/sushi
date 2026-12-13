@@ -4,7 +4,6 @@ Name=Codex
 Comment=Start Codex in a terminal
 Exec=sushi-agent --agent codex --app-id=org.sushi.codex
 Icon=sushi-agent-codex
-X-Sushi-Titlebar-Icon=sushi-agent-codex-logo
 StartupWMClass=org.sushi.codex
 Terminal=false
 Type=Application

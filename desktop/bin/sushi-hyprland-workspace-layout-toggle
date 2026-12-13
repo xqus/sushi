@@ -96,9 +96,3 @@ if (( APPLIED )); then
   sushi-shell -q sushi.workspaces refresh
   sushi-shell -q sushi.dock refresh
 fi
-
-# The titlebar plugin is loaded while the config loads, so a session whose config
-# predates that, or that could not load it then, needs a reload to bring it in.
-if (( APPLIED )) && [[ $NEW_MODE == "floating" ]] && ! hyprctl plugin list -j 2>/dev/null | jq -e 'any(.[]?; .name == "hyprbars")' >/dev/null 2>&1; then
-  sushi-restart-hyprctl
-fi

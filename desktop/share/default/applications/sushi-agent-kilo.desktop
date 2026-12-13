@@ -4,7 +4,6 @@ Name=Kilo
 Comment=Start Kilo in a terminal
 Exec=sushi-agent --agent kilo --app-id=org.sushi.kilo
 Icon=sushi-agent-kilo
-X-Sushi-Titlebar-Icon=sushi-agent-kilo-logo
 StartupWMClass=org.sushi.kilo
 Terminal=false
 Type=Application

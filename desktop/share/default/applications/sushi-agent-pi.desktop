@@ -4,7 +4,6 @@ Name=Pi
 Comment=Start Pi in a terminal
 Exec=sushi-agent --agent pi --app-id=org.sushi.pi
 Icon=sushi-agent-pi
-X-Sushi-Titlebar-Icon=sushi-agent-pi-logo
 StartupWMClass=org.sushi.pi
 Terminal=false
 Type=Application

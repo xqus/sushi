@@ -120,7 +120,6 @@ Name=$name
 Comment=Start a coding agent on $name, running on this machine
 Exec=sushi-agent --local-model $recipe --app-id=$app_id
 Icon=$icon
-X-Sushi-Titlebar-Icon=$icon-logo
 StartupWMClass=$app_id
 Terminal=false
 Type=Application
