@@ -28,7 +28,6 @@ User-installed plugins live alongside these conceptually but on disk under
 | Monitor       | `sushi.monitor`         | `bar-widget`            | `panels/monitor/Panel.qml`            |
 | Network       | `sushi.network`         | `bar-widget`            | `panels/network/Panel.qml`            |
 | Power         | `sushi.power`           | `bar-widget`            | `panels/power/Panel.qml`              |
-| Tailscale     | `sushi.tailscale`       | `bar-widget`            | `panels/tailscale/Panel.qml`          |
 | Agents   | `sushi.agents`     | `bar-widget`            | `agents/Panel.qml`               |
 | Local models | `sushi.local-models` | `service`           | `local-models/Models.qml`             |
 | Weather       | `sushi.weather`         | `bar-widget`            | `panels/weather/BarWidget.qml`        |

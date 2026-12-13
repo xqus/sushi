@@ -48,9 +48,6 @@ sushi capture qr      # Select a QR code; its contents go to the clipboard
 sushi share clipboard               # Share the clipboard via LocalSend
 sushi share file <path...>          # Share files with nearby devices
 sushi share folder <path>           # Share a folder
-
-sushi tailscale send <machine> [file...]    # Taildrop to a tailnet machine (picker without files)
-sushi tailscale receive [--once] [directory]  # Save incoming Taildrop files
 ```
 
 Shrink large captures before sharing them:

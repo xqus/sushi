@@ -7,7 +7,6 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "../panels/elsewhen/Model.js" as Reorder
-import "../panels/tailscale" as Tailscale
 
 Panel {
   id: root
@@ -828,7 +827,7 @@ Panel {
   // What a model on this machine offers on its line. One the catalog has
   // moved on from offers its update, running or stopped, but not while it
   // loads, stops or is updated already. Sharing shows only while it runs:
-  // where Tailscale can serve it, or where it's shared already, so it can
+  // where it can be served, or where it's shared already, so it can
   // always be stopped. A stopped model stays shared and is served again when
   // it starts.
   function localActions(model, canShare) {
@@ -3388,9 +3387,9 @@ Panel {
           onClicked: root.runLocalAction(section.local, "toggle")
         }
 
-        // Shares the running model with the tailnet, or stops sharing it: the
-        // Tailscale mark, dim while private, and in the icons' color while
-        // shared, when its tooltip counts the machines using it.
+        // Shares the running model with the tailnet, or stops sharing it: dim
+        // while private, and in the icons' color while shared, when its
+        // tooltip counts the machines using it.
         PanelActionButton {
           outlined: true
           id: localShare
@@ -3398,21 +3397,14 @@ Panel {
           visible: section.localActions.indexOf("share") >= 0
           readonly property bool shared: !!section.localState && section.localState.shared === true
           readonly property int users: shared && root.localModelsService ? (root.localModelsService.shareClients[section.localState.recipe] || 0) : 0
+          iconText: "󰒊"
           tooltipText: users > 0 ? Commons.I18n.tn("localModels.networkSharedUsers", users).arg(Commons.I18n.formatNumber(users))
             : shared ? Commons.I18n.t("localModels.networkStopSharing") : Commons.I18n.t("localModels.networkShare")
-          foreground: root.foreground
+          foreground: shared || _hot ? root.foreground : root.dim
           fontFamily: root.fontFamily
           hasCursor: root.hasKey("localShare", section.providerIndex)
           onHovered: function(isHovered) { if (isHovered) root.hoverAt("localShare", section.providerIndex) }
           onClicked: root.runLocalAction(section.local, "share")
-
-          Tailscale.TailscaleIcon {
-            anchors.centerIn: parent
-            // The mark fills its box where a font glyph leaves padding around
-            // its ink, so it's drawn smaller to sit no larger than the pause.
-            iconSize: Math.round(Style.font.icon * 0.7)
-            color: localShare.shared || localShare._hot ? root.foreground : root.dim
-          }
         }
 
         // The catalog has a newer runtime, weights or settings for this model
@@ -3530,7 +3522,7 @@ Panel {
       wrapMode: Text.Wrap
     }
 
-    // Sharing that Tailscale refused, with the way to fix it.
+    // Sharing that was refused, with the way to fix it.
     Text {
       readonly property string error: section.localState && section.localState.shared === true && root.localModelsService
         ? String(root.localModelsService.localModel.share_error || "") : ""

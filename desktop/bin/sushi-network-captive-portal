@@ -1,38 +1,13 @@
 #!/bin/bash
 
-# sushi:summary=Open a captive portal's sign-in window, pausing any Tailscale exit node until online
+# sushi:summary=Open a captive portal's sign-in window, keeping it open until online
 # sushi:group=network
 # sushi:args=<url>
 
 set -euo pipefail
 
 url=${1:?Usage: sushi-network-captive-portal <url>}
-tailscale_socket=/var/run/tailscale/tailscaled.sock
 lock=${XDG_RUNTIME_DIR:-/run/user/$UID}/sushi-network-captive-portal.lock
-paused_exit_node=0
-
-# An exit node routes the portal's sign-in page into a tunnel the portal is
-# still blocking. tailscaled's own toggle (the one Tailscale's apps use) turns
-# it off and remembers the node, so the same one comes back afterwards.
-exit_node_active() {
-  sushi-cmd-present tailscale && tailscale status --json 2>/dev/null | jq -e '.ExitNodeStatus != null' >/dev/null
-}
-
-set_exit_node_enabled() {
-  curl -fsS --unix-socket "$tailscale_socket" -X POST \
-    "http://local-tailscaled.sock/localapi/v0/set-use-exit-node-enabled?enabled=$1" >/dev/null
-}
-
-restore_exit_node() {
-  if (( paused_exit_node )); then
-    paused_exit_node=0
-    if set_exit_node_enabled true; then
-      sushi-notification-send -g "" "$(sushi-i18n tailscale.exitNodeRestored)" 9>&-
-    else
-      sushi-notification-send -g "" -u critical "$(sushi-i18n tailscale.exitNodeRestoreFailed)" "$(sushi-i18n tailscale.exitNodeRestoreHint)" 9>&-
-    fi
-  fi
-}
 
 # The portal signs in inside a floating web app window (see
 # default/hypr/apps/captive-portal.lua), named by Chromium after the URL's
@@ -50,9 +25,8 @@ open_portal_window() {
 }
 
 # A launcher that failed means there is no window to sign in with, so stop
-# (restoring the exit node) instead of waiting for a sign-in that can't come.
-# One that exited cleanly handed the window to a running browser; one still
-# running is that browser.
+# instead of waiting for a sign-in that can't come. One that exited cleanly
+# handed the window to a running browser; one still running is that browser.
 portal_window_failed() {
   if (( launcher )) && ! kill -0 "$launcher" 2>/dev/null; then
     local status=0
@@ -106,18 +80,11 @@ wait_until_online() {
 
 exec 9>"$lock"
 if flock -n 9; then
-  trap restore_exit_node EXIT
-
-  if exit_node_active && set_exit_node_enabled false; then
-    paused_exit_node=1
-    sushi-notification-send -g "" "$(sushi-i18n tailscale.exitNodePaused)" "$(sushi-i18n tailscale.exitNodePausedForSignIn)" 9>&-
-  fi
-
   open_portal_window
   wait_until_online
   close_portal_window
 else
-  # An earlier click is already holding the pause and watching for the
-  # sign-in, so this one only brings the portal back up.
+  # An earlier click is already watching for the sign-in, so this one only
+  # brings the portal back up.
   open_portal_window
 fi

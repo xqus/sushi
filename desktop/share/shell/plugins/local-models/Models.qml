@@ -76,7 +76,7 @@ Item {
   // The last survey's models, but for when each was last seen, which every
   // survey moves on: an unchanged tailnet leaves the agents panel's lines alone.
   property string networkKey: ""
-  // Whether this machine can share its own models: Tailscale running with
+  // Whether this machine can share its own models: a tailnet running with
   // MagicDNS and HTTPS certificates, as the last survey found it.
   property bool canShare: false
 

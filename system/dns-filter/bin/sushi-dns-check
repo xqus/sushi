@@ -109,10 +109,6 @@ if command -v nmcli >/dev/null; then
     c=$(nmcli -g CONNECTIVITY general 2>/dev/null || true)
     case "$c" in full) pass "NetworkManager connectivity: full";; "") info "NetworkManager connectivity unknown";; *) warn "NetworkManager connectivity is '$c' (its check host must be routable on the link: sudo sushi-dns-enforce apply)";; esac
 fi
-if command -v tailscale >/dev/null && ts=$(tailscale status --json 2>/dev/null) && [ "$(field .BackendState <<<"$ts")" = Running ]; then
-    me=$(field '.Self.DNSName' <<<"$ts" | sed 's/\.$//')
-    if [ -n "$me" ] && resolvectl query --cache=no "$me" >/dev/null 2>&1; then pass "tailnet name resolves (MagicDNS via tailscale0)"; else warn "tailnet name '$me' did not resolve"; fi
-else info "tailscale not running: tailnet test skipped"; fi
 if systemctl is-active docker >/dev/null 2>&1; then
     r=$(probe 172.17.0.1 53 archlinux.org A)
     [ "$(field .ok <<<"$r")" = true ] && pass "Docker bridge stub 172.17.0.1 answers" || warn "Docker bridge stub 172.17.0.1 not answering"
