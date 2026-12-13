@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="sushi">
+  <circle cx="64" cy="64" r="61" fill="#f6f1e4"/>
+  <circle cx="64" cy="64" r="58" fill="#1d3531"/>
+  <circle cx="64" cy="64" r="48" fill="#f6f1e4"/>
+  <rect x="32" y="32" width="29" height="64" rx="7" fill="#f9603f"/>
+  <rect x="67" y="32" width="29" height="29" rx="7" fill="#2fa37a"/>
+  <rect x="67" y="67" width="29" height="29" rx="7" fill="#1d3531"/>
+</svg>

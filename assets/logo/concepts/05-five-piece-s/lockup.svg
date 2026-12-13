@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 128" width="415" height="128" role="img" aria-label="sushi">
+  <rect x="19" y="4" width="90" height="21" rx="6" fill="#f9603f"/>
+  <rect x="19" y="29" width="36" height="21" rx="6" fill="#2fa37a"/>
+  <rect x="19" y="54" width="90" height="21" rx="6" fill="#f9603f"/>
+  <rect x="73" y="79" width="36" height="21" rx="6" fill="#2fa37a"/>
+  <rect x="19" y="104" width="90" height="21" rx="6" fill="#f9603f"/>
+  <path d="M152 34h45v13h-45zM152 47h15v13h-15zM152 60h45v13h-45zM182 73h15v13h-15zM152 86h45v13h-45z" fill="#768390"/>
+  <path d="M211 34h15v13h-15zM241 34h15v13h-15zM211 47h15v13h-15zM241 47h15v13h-15zM211 60h15v13h-15zM241 60h15v13h-15zM211 73h15v13h-15zM241 73h15v13h-15zM211 86h45v13h-45z" fill="#768390"/>
+  <path d="M270 34h45v13h-45zM270 47h15v13h-15zM270 60h45v13h-45zM300 73h15v13h-15zM270 86h45v13h-45z" fill="#768390"/>
+  <path d="M329 8h15v13h-15zM329 21h15v13h-15zM329 34h45v13h-45zM329 47h15v13h-15zM359 47h15v13h-15zM329 60h15v13h-15zM359 60h15v13h-15zM329 73h15v13h-15zM359 73h15v13h-15zM329 86h15v13h-15zM359 86h15v13h-15z" fill="#768390"/>
+  <path d="M388 34h15v65h-15z" fill="#768390"/>
+  <rect x="388" y="8" width="15" height="13" fill="#f9603f"/>
+</svg>
