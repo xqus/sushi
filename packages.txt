@@ -163,7 +163,6 @@ starship
 sudo
 sway
 system-config-printer
-tailscale
 tesseract
 tesseract-data-eng
 thermald
