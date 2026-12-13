@@ -1,0 +1,62 @@
+#!/bin/bash
+# sushi-dns-rollback [--dry-run] [--purge] [--quiet]
+# Undo sushi-dns-install (ROOT): remove drop-ins/dispatcher/watch timer, stop and disable
+# adguardhome + unbound, restore the original unbound.conf, restart resolved, make NetworkManager
+# re-push the link DNS, verify DNS works. Packages and credentials are kept unless --purge
+# (removes the live AdGuard config/state under /var/lib/adguardhome and the credentials file).
+set -euo pipefail
+DRY=0 PURGE=0 QUIET=0
+for a in "$@"; do case "$a" in --dry-run) DRY=1;; --purge) PURGE=1;; --quiet) QUIET=1;;
+    *) echo "usage: $0 [--dry-run] [--purge] [--quiet]" >&2; exit 64;; esac; done
+say() { [ $QUIET = 1 ] || echo "$*"; }
+run() { if [ $DRY = 1 ]; then echo "+ $*"; else "$@"; fi; }
+if [ "$(id -u)" -ne 0 ]; then
+    [ $DRY = 1 ] || { sudo -n true 2>/dev/null || { echo "needs root or passwordless sudo; run: sudo $0" >&2; exit 1; }
+                      exec sudo -n "$0" "$@"; }
+fi
+STATE=/var/lib/sushi-dns-filter
+
+say "== stopping services"
+run systemctl disable --now sushi-dns-watch.timer 2>/dev/null || true
+run systemctl disable --now adguardhome.service 2>/dev/null || true
+run systemctl disable --now unbound.service 2>/dev/null || true
+
+say "== removing configuration"
+for f in /etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf \
+         /etc/systemd/system/adguardhome.service.d/10-sushi.conf \
+         /etc/systemd/system/unbound.service.d/10-sushi.conf \
+         /etc/systemd/system/sushi-dns-watch.service /etc/systemd/system/sushi-dns-watch.timer \
+         /etc/NetworkManager/dispatcher.d/90-sushi-dns-filter \
+         /etc/unbound/unbound.conf.d/10-root-hints.conf; do
+    [ -e "$f" ] && run rm -f "$f"
+done
+if [ -f "$STATE/unbound.conf.orig" ]; then run install -m 644 "$STATE/unbound.conf.orig" /etc/unbound/unbound.conf; fi
+run rmdir /etc/systemd/system/adguardhome.service.d /etc/systemd/system/unbound.service.d 2>/dev/null || true
+run systemctl daemon-reload
+
+say "== restoring resolved and NetworkManager state"
+run systemctl restart systemd-resolved
+if [ $DRY = 0 ]; then
+    sleep 2
+    # NetworkManager re-pushes per-link DNS (and default-route) when resolved reappears; reapply to be sure
+    for dev in $(nmcli -t -f DEVICE,STATE device 2>/dev/null | awk -F: '$2=="connected"{print $1}'); do
+        nmcli device reapply "$dev" >/dev/null 2>&1 || true
+    done
+    sleep 2
+fi
+
+if [ $PURGE = 1 ]; then
+    say "== purging state and credentials"
+    run rm -rf /var/lib/adguardhome "$STATE"
+    for h in /home/*; do [ -f "$h/.config/sushi/dns-filter.env" ] && run rm -f "$h/.config/sushi/dns-filter.env"; done
+fi
+# scripts and shared data in /usr/local stay (harmless, no services); remove them by hand if wanted.
+
+say "== verifying DNS"
+if [ $DRY = 1 ]; then echo "+ resolvectl query archlinux.org"; exit 0; fi
+for _ in 1 2 3 4 5 6; do
+    if resolvectl query --cache=no archlinux.org >/dev/null 2>&1; then say "DNS works with the original configuration."; exit 0; fi
+    sleep 2
+done
+echo "WARNING: archlinux.org does not resolve after rollback. Try: sudo systemctl restart NetworkManager systemd-resolved" >&2
+exit 1

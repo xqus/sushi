@@ -1,0 +1,7 @@
+[Unit]
+Description=sushi dns-filter: keep systemd-resolved pointed at the filter
+After=systemd-resolved.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sushi-dns-enforce watch

@@ -1,0 +1,23 @@
+# STRICT profile variant. Not a standalone config: it is the set of differences from
+# AdGuardHome.yaml.tmpl. Switch with `sushi-dns-profile strict` (API: filtering/set_url per id,
+# ids listed in profiles.json), or paste the `filters:` block over the live config while stopped.
+# Expect breakage: Pro++ and full TIF block more aggressively, DoH/VPN/proxy bypass blocks VPN
+# and proxy provider domains too. Memory: roughly 1.2M rules (about 2 GB RAM headroom advised for
+# full TIF per HaGeZi); the adguardhome unit drop-in caps MemoryMax at 2G.
+filters:
+  - {enabled: false, id: 1001, name: "HaGeZi Pro"}
+  - {enabled: false, id: 1002, name: "HaGeZi Threat Intelligence Feeds (Medium)"}
+  - {enabled: false, id: 1003, name: "HaGeZi Encrypted DNS/DoH servers"}
+  - {enabled: true,  id: 1004, name: "HaGeZi Native Tracker: TikTok"}
+  - {enabled: true,  id: 1010, name: "HaGeZi Pro++"}
+  - {enabled: true,  id: 1011, name: "HaGeZi Threat Intelligence Feeds (Full)"}
+  - {enabled: true,  id: 1012, name: "HaGeZi DoH/VPN/Tor/Proxy bypass (complete)"}
+  - {enabled: true,  id: 1013, name: "HaGeZi Fake"}
+  - {enabled: true,  id: 1020, name: "HaGeZi Native Tracker: Apple"}
+  - {enabled: true,  id: 1021, name: "HaGeZi Native Tracker: Microsoft"}
+  - {enabled: true,  id: 1022, name: "HaGeZi Native Tracker: Samsung"}
+  - {enabled: true,  id: 1023, name: "HaGeZi Native Tracker: Amazon"}
+  - {enabled: true,  id: 1024, name: "HaGeZi Native Tracker: Xiaomi"}
+  - {enabled: true,  id: 1025, name: "HaGeZi Native Tracker: TikTok (aggressive)"}
+# Optional, off by default even in strict (policy lists, not security): Gambling, Social, NSFW,
+# Anti-Piracy at https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/{gambling,social,nsfw,anti.piracy}.txt

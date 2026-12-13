@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Send one DNS query straight to SERVER:PORT (no resolver in between) and print JSON.
+
+usage: sushi-dns-probe SERVER PORT NAME [TYPE] [--timeout SECONDS] [--dnssec]
+Prints {"ok": bool, "rcode": "NOERROR|NXDOMAIN|SERVFAIL|...", "ad": bool, "answers": [...],
+"ms": float, "error": str|null}. Exit 0 when a response arrived, 2 on timeout/error.
+"""
+import json, random, socket, struct, sys, time
+
+RCODES = ["NOERROR", "FORMERR", "SERVFAIL", "NXDOMAIN", "NOTIMP", "REFUSED"]
+TYPES = {"A": 1, "NS": 2, "CNAME": 5, "SOA": 6, "TXT": 16, "AAAA": 28, "DS": 43, "DNSKEY": 48}
+
+
+def build(name, qtype, dnssec):
+    hdr = struct.pack(">HHHHHH", random.randint(0, 65535), 0x0100, 1, 0, 0, 1 if dnssec else 0)
+    q = b"".join(bytes([len(p)]) + p.encode() for p in name.strip(".").split(".")) + b"\0"
+    q += struct.pack(">HH", qtype, 1)
+    if dnssec:  # EDNS0 OPT with DO bit
+        q += b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0)
+    return hdr + q
+
+
+def skip_name(buf, off):
+    while True:
+        n = buf[off]
+        if n == 0:
+            return off + 1
+        if n & 0xC0 == 0xC0:
+            return off + 2
+        off += 1 + n
+
+
+def read_name(buf, off):
+    parts, jumped, end = [], False, off
+    while True:
+        n = buf[off]
+        if n == 0:
+            off += 1
+            break
+        if n & 0xC0 == 0xC0:
+            ptr = ((n & 0x3F) << 8) | buf[off + 1]
+            if not jumped:
+                end = off + 2
+            jumped, off = True, ptr
+            continue
+        parts.append(buf[off + 1:off + 1 + n].decode(errors="replace"))
+        off += 1 + n
+    return ".".join(parts), (end if jumped else off)
+
+
+def parse(buf):
+    _id, flags, qd, an, _ns, _ar = struct.unpack(">HHHHHH", buf[:12])
+    off = 12
+    for _ in range(qd):
+        off = skip_name(buf, off) + 4
+    answers = []
+    for _ in range(an):
+        _n, off = read_name(buf, off)
+        rtype, _cls, _ttl, rdlen = struct.unpack(">HHIH", buf[off:off + 10])
+        off += 10
+        rd = buf[off:off + rdlen]
+        if rtype == 1 and rdlen == 4:
+            answers.append(socket.inet_ntoa(rd))
+        elif rtype == 28 and rdlen == 16:
+            answers.append(socket.inet_ntop(socket.AF_INET6, rd))
+        elif rtype in (2, 5):
+            answers.append(read_name(buf, off)[0])
+        off += rdlen
+    rc = flags & 0xF
+    return (RCODES[rc] if rc < len(RCODES) else str(rc)), bool(flags & 0x20), answers
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    timeout = 3.0
+    if "--timeout" in argv:
+        timeout = float(argv[argv.index("--timeout") + 1])
+        args = [a for a in args if a != argv[argv.index("--timeout") + 1]]
+    if len(args) < 3:
+        print(__doc__, file=sys.stderr)
+        return 64
+    server, port, name = args[0], int(args[1]), args[2]
+    qtype = TYPES.get(args[3].upper(), 1) if len(args) > 3 else 1
+    out = {"ok": False, "rcode": None, "ad": False, "answers": [], "ms": None, "error": None}
+    pkt = build(name, qtype, True)
+    t0 = time.monotonic()
+    try:
+        s = socket.socket(socket.AF_INET6 if ":" in server else socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(timeout)
+        s.sendto(pkt, (server, port))
+        buf, _ = s.recvfrom(4096)
+        if buf[2] & 0x02:  # truncated: retry over TCP
+            s.close()
+            s = socket.create_connection((server, port), timeout=timeout)
+            s.sendall(struct.pack(">H", len(pkt)) + pkt)
+            ln = struct.unpack(">H", s.recv(2))[0]
+            buf = b""
+            while len(buf) < ln:
+                buf += s.recv(ln - len(buf))
+        out["rcode"], out["ad"], out["answers"] = parse(buf)
+        out["ok"] = True
+    except (OSError, IndexError, struct.error) as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+    out["ms"] = round((time.monotonic() - t0) * 1000, 1)
+    print(json.dumps(out))
+    return 0 if out["ok"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

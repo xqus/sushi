@@ -1,0 +1,5 @@
+{
+  "_comment": "Filter list ids (see AdGuardHome.yaml.tmpl) enabled per profile. All other ids are disabled.",
+  "balanced": [1001, 1002, 1003, 1004],
+  "strict": [1004, 1010, 1011, 1012, 1013, 1020, 1021, 1022, 1023, 1024, 1025]
+}

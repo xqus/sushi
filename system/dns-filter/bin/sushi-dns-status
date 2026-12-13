@@ -1,0 +1,55 @@
+#!/bin/bash
+# sushi-dns-status: one JSON object for the bar widget. Never fails: when AdGuard Home is down
+# or unreachable the state is "off" (resolution then runs on the fail-open servers).
+# State: protected | paused | degraded | off
+#   degraded = AdGuard up but unbound not answering (fallback DoT in use), lists failed to
+#              update for > 3 days, or a link leaks ordinary queries around the filter.
+set -uo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+PROBE="$(dirname "$(readlink -f "$0")")/sushi-dns-probe"
+[ -x "$PROBE" ] || PROBE=$(command -v sushi-dns-probe || true)
+
+off() { jq -cn --arg why "$1" '{state:"off",service_active:false,protection_enabled:false,paused_until:null,pause_remaining_s:0,
+    queries_today:0,blocked_today:0,blocked_percent:0,upstream:{unbound:null,filter:false},lists:[],lists_oldest_age_h:null,leak:null,reason:$why}'; exit 0; }
+
+command -v jq >/dev/null || { echo '{"state":"off","reason":"jq missing"}'; exit 0; }
+[ -r "$ENV_FILE" ] && [ "$(stat -c %a "$ENV_FILE")" = 600 ] || off "no credentials"
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+api() { curl -fsS --max-time 4 -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") "$SUSHI_DNS_API$1"; }
+
+active=$(systemctl is-active adguardhome 2>/dev/null || true)
+status=$(api /control/status 2>/dev/null) || off "api unreachable (unit: ${active:-unknown})"
+stats=$(api /control/stats 2>/dev/null || echo '{}')
+filt=$(api /control/filtering/status 2>/dev/null || echo '{}')
+
+unbound=null
+if [ -n "$PROBE" ]; then
+    if "$PROBE" 127.0.0.1 "${SUSHI_DNS_UNBOUND_PORT:-5335}" example.com A --timeout 2 2>/dev/null | grep -q '"rcode": "NOERROR"'; then unbound=true; else unbound=false; fi
+fi
+# a link whose default route is on while DNS servers are configured leaks queries around the filter
+leak=false
+if resolvectl status 2>/dev/null | awk '/^Link /{l=$0} /Default Route: yes/{print l}' | grep -vqE 'tailscale|docker|br-|veth|lo\)'; then leak=true; fi
+
+jq -cn --argjson st "$status" --argjson stats "$stats" --argjson f "$filt" \
+    --argjson unbound "$unbound" --argjson leak "$leak" --arg active "$active" --argjson now "$(date +%s)" '
+  ($st.protection_enabled // false) as $on
+  | (($st.protection_disabled_duration // 0) / 1000 | floor) as $rem
+  | ($stats.num_dns_queries // 0) as $q
+  | ($stats.num_blocked_filtering // 0) as $b
+  | [($f.filters // [])[] | select(.enabled) | {id, name, rules: .rules_count, last_updated,
+        age_h: (if .last_updated then (($now - (.last_updated | sub("\\.[0-9]+";"") | fromdateiso8601? // $now)) / 3600 | floor) else null end)}] as $lists
+  | ([$lists[].age_h | select(. != null)] | max) as $oldest
+  | { state: (if $on | not then (if $rem > 0 then "paused" else "off" end)
+              elif ($unbound == false) or $leak or (($oldest // 0) > 72) then "degraded"
+              else "protected" end),
+      service_active: ($active == "active"),
+      protection_enabled: $on,
+      paused_until: (if $rem > 0 then ($now + $rem | todate) else null end),
+      pause_remaining_s: $rem,
+      queries_today: $q, blocked_today: $b,
+      blocked_percent: (if $q > 0 then (($b * 1000 / $q | floor) / 10) else 0 end),
+      avg_processing_ms: ((($stats.avg_processing_time // 0) * 1000 * 10 | floor) / 10),
+      upstream: { unbound: $unbound, filter: true },
+      lists: $lists, lists_oldest_age_h: $oldest, leak: $leak,
+      version: ($st.version // null) }'

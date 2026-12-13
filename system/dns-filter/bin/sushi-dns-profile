@@ -1,0 +1,28 @@
+#!/bin/bash
+# sushi-dns-profile balanced|strict|show : switch the enabled filter lists (API, no root).
+# Profiles are the id sets in profiles.json; the live list URLs/names stay as rendered.
+set -euo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+HERE=$(dirname "$(readlink -f "$0")")
+PROFILES=${SUSHI_DNS_PROFILES:-/usr/local/share/sushi-dns-filter/profiles.json}
+[ -r "$PROFILES" ] || PROFILES="$HERE/../adguardhome/profiles.json"
+[ -r "$ENV_FILE" ] && [ "$(stat -c %a "$ENV_FILE")" = 600 ] || { echo "credentials file missing or not 0600: $ENV_FILE" >&2; exit 3; }
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+api() { curl -fsS --max-time 20 -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") -H 'Content-Type: application/json' "${@:2}" "$SUSHI_DNS_API$1"; }
+
+case "${1:-show}" in
+  show) api /control/filtering/status | jq -c '[.filters[] | select(.enabled) | .id]' ;;
+  balanced|strict)
+    want=$(jq -c --arg p "$1" '.[$p]' "$PROFILES")
+    api /control/filtering/status | jq -c '.filters[] | {id,name,url,enabled}' | while read -r f; do
+        id=$(jq .id <<<"$f"); en=$(jq --argjson w "$want" --argjson id "$id" -n '$w | index($id) != null')
+        [ "$(jq .enabled <<<"$f")" = "$en" ] && continue
+        body=$(jq -c --argjson en "$en" '{url, whitelist: false, data: {name, url, enabled: $en}}' <<<"$f")
+        api /control/filtering/set_url -X POST -d "$body" >/dev/null
+        echo "list $id enabled=$en"
+    done
+    api /control/filtering/refresh -X POST -d '{"whitelist":false}' >/dev/null
+    echo "profile $1 active" ;;
+  *) echo "usage: $0 balanced|strict|show" >&2; exit 64 ;;
+esac

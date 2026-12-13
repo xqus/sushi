@@ -1,0 +1,132 @@
+#!/bin/bash
+# sushi-dns-check [--wait] [--failover] [--quiet]
+# Non-destructive health and bypass test for the DNS filter. Exit 0 = all required tests passed.
+#   --wait      wait up to 3 min for the filter lists to finish downloading before the block test
+#   --failover  ALSO stop adguardhome for 10 s (needs `sudo -n`), confirm resolution keeps working
+#               through the fail-open servers, restart it and confirm the filter takes over again
+set -uo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+PROBE="$(dirname "$(readlink -f "$0")")/sushi-dns-probe"
+[ -x "$PROBE" ] || PROBE=$(command -v sushi-dns-probe)
+WAIT=0 FAILOVER=0 QUIET=0
+for a in "$@"; do case "$a" in --wait) WAIT=1;; --failover) FAILOVER=1;; --quiet) QUIET=1;;
+    *) echo "usage: $0 [--wait] [--failover] [--quiet]" >&2; exit 64;; esac; done
+
+FAILS=0 WARNS=0
+pass() { [ $QUIET = 1 ] || printf '  PASS  %s\n' "$*"; }
+fail() { printf '  FAIL  %s\n' "$*"; FAILS=$((FAILS + 1)); }
+warn() { printf '  warn  %s\n' "$*"; WARNS=$((WARNS + 1)); }
+info() { [ $QUIET = 1 ] || printf '  info  %s\n' "$*"; }
+probe() { "$PROBE" "$@" 2>/dev/null || true; }   # always prints JSON
+field() { jq -r "$1" 2>/dev/null; }
+
+# shellcheck disable=SC1090
+[ -r "$ENV_FILE" ] && [ "$(stat -c %a "$ENV_FILE")" = 600 ] && . "$ENV_FILE"
+AGH_PORT=${SUSHI_DNS_PORT:-5300}; UB_PORT=${SUSHI_DNS_UNBOUND_PORT:-5335}
+api() { curl -fsS --max-time 6 -K <(printf 'user = "%s:%s"\n' "${SUSHI_DNS_USER:-}" "${SUSHI_DNS_PASS:-}") "${SUSHI_DNS_API:-http://127.0.0.1:3053}$1"; }
+# a name the lists block (verified present as ||app-measurement.com^ in HaGeZi Pro 2026-12-13; override with SUSHI_DNS_TEST_BLOCKED)
+BLOCKED_NAME=${SUSHI_DNS_TEST_BLOCKED:-app-measurement.com}
+
+echo "1. services"
+for u in unbound adguardhome systemd-resolved; do
+    if [ "$(systemctl is-active $u 2>/dev/null)" = active ]; then pass "$u active"; else fail "$u not active"; fi
+done
+
+echo "2. direct upstream chain"
+r=$(probe 127.0.0.1 "$UB_PORT" example.com A)
+[ "$(field .rcode <<<"$r")" = NOERROR ] && pass "unbound answers on 127.0.0.1:$UB_PORT ($(field .ms <<<"$r") ms)" || fail "unbound not answering: $r"
+r=$(probe 127.0.0.1 "$AGH_PORT" example.com A)
+[ "$(field .rcode <<<"$r")" = NOERROR ] && pass "AdGuard Home answers on 127.0.0.1:$AGH_PORT" || fail "AdGuard Home not answering: $r"
+
+echo "3. DNSSEC (validation happens in unbound)"
+r=$(probe 127.0.0.1 "$UB_PORT" cloudflare.com A)
+[ "$(field .ad <<<"$r")" = true ] && pass "signed zone returns the AD flag" || warn "no AD flag for cloudflare.com: $r"
+bad=0
+for n in dnssec-failed.org sigfail.verteiltesysteme.net; do
+    r=$(probe 127.0.0.1 "$UB_PORT" "$n" A)
+    case "$(field .rcode <<<"$r")" in SERVFAIL) pass "$n -> SERVFAIL (bogus signature rejected)"; bad=1;; NOERROR) info "$n resolved (test domain may be gone)";; *) info "$n: $r";; esac
+done
+[ $bad = 1 ] || fail "no deliberately broken DNSSEC domain was rejected: validation may be off"
+
+echo "4. filtering"
+if [ -z "${SUSHI_DNS_PASS:-}" ]; then
+    warn "no credentials file; API based tests skipped"
+else
+    if [ $WAIT = 1 ]; then
+        for _ in $(seq 36); do
+            n=$(api /control/filtering/status 2>/dev/null | jq '[.filters[]? | select(.enabled) | .rules_count] | add // 0')
+            [ "${n:-0}" -gt 1000 ] && break; sleep 5
+        done
+    fi
+    n=$(api /control/filtering/status 2>/dev/null | jq '[.filters[]? | select(.enabled) | .rules_count] | add // 0')
+    [ "${n:-0}" -gt 1000 ] && pass "$n rules loaded" || fail "lists not loaded yet (${n:-0} rules); rerun with --wait"
+    r=$(api "/control/filtering/check_host?name=$BLOCKED_NAME" 2>/dev/null)
+    case "$(field .reason <<<"$r")" in Filtered*) pass "$BLOCKED_NAME is blocked by a list (check_host: $(field '.rules[0].text // "-"' <<<"$r"))";;
+        *) fail "$BLOCKED_NAME not filtered (check_host: $r)";; esac
+    s=$(api /control/status 2>/dev/null)
+    PROT=$(field .protection_enabled <<<"$s")
+    [ "$PROT" = true ] && pass "protection enabled" || warn "protection is paused/off"
+fi
+r=$(probe 127.0.0.1 "$AGH_PORT" "$BLOCKED_NAME" A)
+ans=$(field '.answers|join(",")' <<<"$r")
+if [ "$(field .ok <<<"$r")" != true ]; then fail "AdGuard did not answer the block test query"
+elif [ "$(field .rcode <<<"$r")" = NXDOMAIN ] || [ "$ans" = 0.0.0.0 ] || [ -z "$ans" ]; then pass "AdGuard answers the block response for $BLOCKED_NAME (${ans:-NXDOMAIN})"
+else warn "AdGuard resolved $BLOCKED_NAME to $ans (protection paused or lists still loading)"; fi
+r=$(probe 127.0.0.1 "$AGH_PORT" archlinux.org A)
+[ "$(field '.answers|length' <<<"$r")" -gt 0 ] && pass "normal domain (archlinux.org) resolves through the filter" || fail "archlinux.org does not resolve: $r"
+
+echo "5. system path (the real bypass test: apps use resolved)"
+if command -v resolvectl >/dev/null; then
+    out=$(resolvectl query --cache=no -4 "$BLOCKED_NAME" 2>&1 || true)
+    if grep -qE '0\.0\.0\.0|NXDOMAIN|not found|No appropriate' <<<"$out"; then pass "system lookup of $BLOCKED_NAME is blocked: ordinary queries reach the filter"
+    elif [ "${PROT:-true}" = false ]; then warn "protection is paused, so $BLOCKED_NAME was not blocked"
+    else fail "system lookup of $BLOCKED_NAME was NOT blocked (bypass?): $(tr '\n' ' ' <<<"$out" | cut -c1-160)"; fi
+    resolvectl query --cache=no -4 archlinux.org >/dev/null 2>&1 && pass "system lookup of a normal domain works" || fail "system lookup of archlinux.org failed"
+    leaks=$(resolvectl status 2>/dev/null | awk '/^Link /{l=$0;gsub(/^Link [0-9]+ \(|\)$/,"",l)} /Default Route: yes/{print l}' | grep -vE '^(tailscale|docker|br-|veth|lo$)' || true)
+    [ -z "$leaks" ] && pass "no link is a DNS default route (nothing bypasses the filter)" || fail "link(s) with Default Route yes: $(tr '\n' ' ' <<<"$leaks"): run sudo sushi-dns-enforce apply"
+    cur=$(resolvectl status 2>/dev/null | awk '/^Global/{g=1;next} /^Link /{g=0} g&&/Current DNS Server:/{print $4;exit}')
+    case "$cur" in 127.0.0.1*|"") pass "resolved is using the filter (${cur:-no query yet})";; *) warn "resolved is on fail-open server $cur (the watch timer moves it back)";; esac
+else warn "resolvectl missing"; fi
+
+echo "6. local, tailnet and Docker names still route correctly"
+doms=$(resolvectl domain 2>/dev/null | grep -v '^Global' || true)
+if grep -qE '\blan\b' <<<"$doms"; then
+    lnk=$(awk '/lan/{gsub(/^Link [0-9]+ \(|\):.*/,"");print;exit}' <<<"$doms")
+    srv=$(resolvectl dns "$lnk" 2>/dev/null | sed 's/^[^:]*: *//' | awk '{print $1}')
+    if [ -n "$srv" ]; then
+        r=$(probe "$srv" 53 example.com A)
+        [ "$(field .ok <<<"$r")" = true ] && pass "domain 'lan' is routed to the router resolver on $lnk (it answers)" || warn "router resolver $srv does not answer on $lnk"
+    else warn "'lan' routing domain on $lnk but no DNS server"; fi
+else info "no 'lan' domain on any link (not on a DHCP network with that domain): skipped"; fi
+if command -v tailscale >/dev/null && ts=$(tailscale status --json 2>/dev/null) && [ "$(field .BackendState <<<"$ts")" = Running ]; then
+    me=$(field '.Self.DNSName' <<<"$ts" | sed 's/\.$//')
+    if [ -n "$me" ] && resolvectl query --cache=no "$me" >/dev/null 2>&1; then pass "tailnet name resolves (MagicDNS via tailscale0)"; else warn "tailnet name '$me' did not resolve"; fi
+else info "tailscale not running: tailnet test skipped"; fi
+if systemctl is-active docker >/dev/null 2>&1; then
+    r=$(probe 172.17.0.1 53 archlinux.org A)
+    [ "$(field .ok <<<"$r")" = true ] && pass "Docker bridge stub 172.17.0.1 answers" || warn "Docker bridge stub 172.17.0.1 not answering"
+fi
+
+if [ $FAILOVER = 1 ]; then
+    echo "7. FAILOVER: stopping adguardhome for 10 s"
+    if ! sudo -n true 2>/dev/null; then fail "failover test needs sudo -n"; else
+        trap 'sudo -n systemctl start adguardhome' EXIT
+        sudo -n systemctl stop adguardhome
+        sleep 2
+        ok=0; t0=$(date +%s)
+        for _ in 1 2 3 4; do resolvectl query --cache=no -4 example.com >/dev/null 2>&1 && { ok=1; break; }; sleep 1; done
+        [ $ok = 1 ] && pass "resolution works with the filter down (fail-open after $(( $(date +%s) - t0 )) s)" || fail "NO resolution while adguardhome is stopped: not fail-open"
+        sleep 6
+        sudo -n systemctl start adguardhome; trap - EXIT
+        back=0
+        for _ in $(seq 40); do
+            out=$(resolvectl query --cache=no -4 "$BLOCKED_NAME" 2>&1 || true)
+            grep -qE '0\.0\.0\.0|NXDOMAIN|not found' <<<"$out" && { back=1; break; }; sleep 2
+        done
+        [ $back = 1 ] && pass "filter active again after restart (blocked name blocked)" || fail "filter did not take over again within 80 s (resolved stuck on fail-open server; sudo sushi-dns-enforce kick)"
+    fi
+fi
+
+echo
+if [ $FAILS -eq 0 ]; then echo "RESULT: OK ($WARNS warnings)"; else echo "RESULT: $FAILS FAILED ($WARNS warnings)"; fi
+[ $FAILS -eq 0 ]

@@ -1,0 +1,179 @@
+# AdGuard Home config template, profile "Balanced".
+# Rendered by sushi-dns-install (plain string substitution of the tokens below) into
+# /var/lib/adguardhome/AdGuardHome.yaml (mode 0600, owner adguardhome), OUTSIDE the repo.
+# No secrets live here: the password field is a bcrypt hash generated locally.
+# Tokens (surrounded by at-signs): HTTP_ADDR DNS_PORT UNBOUND_ADDR ADMIN_USER ADMIN_PASSWORD_HASH USER_RULES
+#
+# NOTE: AdGuard Home rewrites this file while running (stats, pause state, UI edits).
+# The installer therefore only renders it once; it never overwrites a live config.
+# Keys follow the AdGuardHome master config structs (schema 35); AGH migrates older
+# schemas itself. Verify with:  adguardhome --check-config -w /var/lib/adguardhome
+http:
+  pprof:
+    port: 6060
+    enabled: false
+  address: "@HTTP_ADDR@"          # loopback only, e.g. 127.0.0.1:3053
+  session_ttl: 720h
+users:
+  - name: "@ADMIN_USER@"
+    password: "@ADMIN_PASSWORD_HASH@"
+auth_attempts: 5
+block_auth_min: 15
+http_proxy: ""
+language: en
+theme: auto
+dns:
+  bind_hosts:
+    - 127.0.0.1
+  port: @DNS_PORT@                # NOT 5353: that UDP port is taken by an mDNS listener on this laptop
+  anonymize_client_ip: true
+  ratelimit: 0                    # loopback clients only
+  ratelimit_subnet_len_ipv4: 24
+  ratelimit_subnet_len_ipv6: 56
+  ratelimit_whitelist: []
+  refuse_any: true
+  # Primary upstream: local unbound (recursive from the roots, DNSSEC validating).
+  upstream_dns:
+    - "@UNBOUND_ADDR@"
+  upstream_dns_file: ""
+  # Bootstrap resolves hostnames of DoT upstreams and list download hosts. Plain DNS to
+  # Quad9: it only ever sees dns.mullvad.net / dns.quad9.net / cdn.jsdelivr.net lookups.
+  bootstrap_dns:
+    - 9.9.9.9
+    - 149.112.112.112
+  # Used only when every upstream fails (e.g. unbound is down): DNS-over-TLS.
+  # Mullvad: dns.mullvad.net (194.242.2.2 / 2a07:e340::2), port 853 (mullvad.net/en/help/dns-over-https-and-dns-over-tls)
+  fallback_dns:
+    - tls://dns.mullvad.net
+    - tls://dns.quad9.net
+  upstream_mode: load_balance
+  fastest_timeout: 1s
+  upstream_timeout: 10s
+  allowed_clients: []
+  disallowed_clients: []
+  blocked_hosts:
+    - version.bind
+    - id.server
+    - hostname.bind
+  trusted_proxies:
+    - 127.0.0.0/8
+    - ::1/128
+  cache_enabled: true
+  cache_size: 4194304
+  cache_ttl_min: 0
+  cache_ttl_max: 0
+  cache_optimistic: true          # serve stale + refresh: hides unbound cold-start latency
+  cache_optimistic_answer_ttl: 30s
+  cache_optimistic_max_age: 12h
+  bogus_nxdomain: []
+  aaaa_disabled: false
+  enable_dnssec: true             # only sets the DO bit upstream; validation happens in unbound
+  edns_client_subnet:
+    custom_ip: ""
+    enabled: false
+    use_custom: false
+  max_goroutines: 300
+  handle_ddr: false
+  ipset: []
+  ipset_file: ""
+  bootstrap_prefer_ipv6: false
+  use_private_ptr_resolvers: false   # no rDNS leaks to the LAN router
+  local_ptr_upstreams: []
+  use_dns64: false
+  serve_http3: false
+  use_http3_upstreams: false
+  hostsfile_enabled: true
+tls:
+  enabled: false
+querylog:
+  enabled: true                   # needed for "recent blocks" in the widget
+  file_enabled: false             # RAM only: nothing persisted to disk
+  interval: 24h
+  size_memory: 1000
+  ignored: []
+  ignored_enabled: false
+statistics:
+  enabled: true                   # aggregated counters only (data/stats.db in the work dir)
+  interval: 24h
+  ignored: []
+  ignored_enabled: false
+clients:
+  runtime_sources:                # no outbound whois/rDNS lookups for clients
+    whois: false
+    arp: false
+    rdns: false
+    dhcp: false
+    hosts: true
+  persistent: []
+# ---- Filter lists (adblock syntax). IDs are stable: scripts/profile switching key on them. ----
+# Balanced = 1001 + 1002 + 1003 + 1004.   Strict = see strict.yaml.part / profiles.json.
+filters:
+  - {enabled: true,  id: 1001, name: "HaGeZi Pro",                url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt"}
+  - {enabled: true,  id: 1002, name: "HaGeZi Threat Intelligence Feeds (Medium)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.medium.txt"}
+  - {enabled: true,  id: 1003, name: "HaGeZi Encrypted DNS/DoH servers (bypass prevention)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh.txt"}
+  - {enabled: true,  id: 1004, name: "HaGeZi Native Tracker: TikTok", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.tiktok.txt"}
+  # Available but off in Balanced (toggle in the widget):
+  - {enabled: false, id: 1010, name: "HaGeZi Pro++",              url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt"}
+  - {enabled: false, id: 1011, name: "HaGeZi Threat Intelligence Feeds (Full)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt"}
+  - {enabled: false, id: 1012, name: "HaGeZi DoH/VPN/Tor/Proxy bypass (complete)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh-vpn-proxy-bypass.txt"}
+  - {enabled: false, id: 1013, name: "HaGeZi Fake",               url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt"}
+  - {enabled: false, id: 1020, name: "HaGeZi Native Tracker: Apple (can affect Apple services)",   url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.apple.txt"}
+  - {enabled: false, id: 1021, name: "HaGeZi Native Tracker: Microsoft (Windows/Office/MSN; can affect M365 web)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.winoffice.txt"}
+  - {enabled: false, id: 1022, name: "HaGeZi Native Tracker: Samsung", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.samsung.txt"}
+  - {enabled: false, id: 1023, name: "HaGeZi Native Tracker: Amazon",  url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.amazon.txt"}
+  - {enabled: false, id: 1024, name: "HaGeZi Native Tracker: Xiaomi",  url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.xiaomi.txt"}
+  - {enabled: false, id: 1025, name: "HaGeZi Native Tracker: TikTok (aggressive)", url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.tiktok.extended.txt"}
+whitelist_filters: []
+# Allow rules from adblock syntax (@@||domain^), rendered from adguardhome/allowlist.txt plus the
+# local, uncommitted ~/.config/sushi/dns-allowlist.txt.
+user_rules:
+@USER_RULES@
+dhcp:
+  enabled: false
+filtering:
+  blocking_ipv4: ""
+  blocking_ipv6: ""
+  blocked_services:
+    schedule:
+      time_zone: Local
+    ids: []
+  protection_disabled_until: null
+  safe_search:
+    enabled: false                # safe-search off
+    bing: true
+    duckduckgo: true
+    ecosia: true
+    google: true
+    pixabay: true
+    yandex: true
+    youtube: true
+  blocking_mode: null_ip          # blocked names answer 0.0.0.0 / :: (fast failure, no retries)
+  parental_block_host: family-block.dns.adguard.com
+  safebrowsing_block_host: standard-block.dns.adguard.com
+  rewrites: []
+  safe_fs_patterns:
+    - /var/lib/adguardhome/userfilters/*
+  safebrowsing_cache_size: 1048576
+  safesearch_cache_size: 1048576
+  parental_cache_size: 1048576
+  cache_time: 30
+  filters_update_interval: 12     # hours
+  blocked_response_ttl: 10
+  filtering_enabled: true
+  parental_enabled: false         # parental control off (no outbound lookups to AdGuard)
+  safebrowsing_enabled: false     # browsing security off (no outbound hash lookups)
+  protection_enabled: true
+log:
+  enabled: true
+  file: ""
+  max_backups: 0
+  max_size: 100
+  max_age: 3
+  compress: false
+  local_time: false
+  verbose: false
+os:
+  group: ""
+  user: ""
+  rlimit_nofile: 0
+schema_version: 35

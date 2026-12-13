@@ -1,0 +1,88 @@
+#!/bin/bash
+# sushi-dns-enforce: keep ordinary DNS queries on the filter (ROOT; run by the NetworkManager
+# dispatcher, the sushi-dns-watch timer and the adguardhome unit).
+#
+#   apply    per-link DNS keeps serving only its routing/search domains: turn "default route" off
+#            on every link that has DNS servers and no explicit "~." domain.
+#   kick     apply + make resolved return to the filter if it is stuck on a fail-open server.
+#   watch    like kick, but only acts when the filter is healthy (timer entry point).
+#   release  [seconds]  captive-portal mode: default-route back on for the link(s) (router DNS
+#            gets ordinary queries) for N seconds (default 600), then re-apply automatically.
+#   status   print what resolved currently does.
+set -euo pipefail
+
+FILTER_ADDR=127.0.0.1
+FILTER_PORT=5300
+PROBE="$(dirname "$(readlink -f "$0")")/sushi-dns-probe"
+[ -x "$PROBE" ] || PROBE=$(command -v sushi-dns-probe)
+
+log() { logger -t sushi-dns-enforce -- "$*" 2>/dev/null || true; echo "$*" >&2; }
+
+# Links worth touching: not loopback, not container bridges/veths, not the tailnet interface
+# (its "~." / MagicDNS routing is intentionally managed by Tailscale).
+links() {
+    local d n
+    for d in /sys/class/net/*; do
+        n=${d##*/}
+        case "$n" in lo|docker*|br-*|veth*|virbr*|tailscale*|tun*|wg*) continue ;; esac
+        echo "$n"
+    done
+}
+
+link_has_dns() { [ -n "$(resolvectl dns "$1" 2>/dev/null | sed 's/^[^:]*: *//')" ]; }
+link_has_root_domain() { resolvectl domain "$1" 2>/dev/null | grep -q '~\.'; }
+
+set_default_route() { # link yes|no
+    resolvectl default-route "$1" "$2" 2>/dev/null || log "could not set default-route $2 on $1"
+}
+
+apply() {
+    local l
+    for l in $(links); do
+        link_has_dns "$l" || continue
+        if link_has_root_domain "$l"; then
+            log "$l carries an explicit '~.' domain (VPN or manual): left alone"
+            continue
+        fi
+        set_default_route "$l" no
+    done
+}
+
+filter_healthy() {
+    "$PROBE" "$FILTER_ADDR" "$FILTER_PORT" example.com A --timeout 3 2>/dev/null | grep -q '"ok": true'
+}
+
+current_global_server() {
+    resolvectl status 2>/dev/null | awk '/^Global/{g=1;next} /^Link /{g=0} g&&/Current DNS Server:/{print $4; exit}'
+}
+
+kick() {
+    apply
+    local cur
+    cur=$(current_global_server || true)
+    case "$cur" in
+        ""|"$FILTER_ADDR"|"$FILTER_ADDR:$FILTER_PORT") ;;
+        *) log "resolved is on fail-open server $cur; filter healthy: restarting resolved"
+           systemctl restart systemd-resolved
+           sleep 3
+           # NetworkManager re-pushes link DNS when resolved reappears; wait for it, then apply.
+           local i
+           for i in 1 2 3 4 5 6 7 8; do apply; sleep 1; done ;;
+    esac
+}
+
+case "${1:-status}" in
+    apply) apply ;;
+    kick|watch)
+        if filter_healthy; then kick; else
+            [ "$1" = kick ] && sleep 5 && filter_healthy && kick || log "filter not answering; fail-open servers in use"
+        fi ;;
+    release)
+        secs=${2:-600}
+        for l in $(links); do link_has_dns "$l" && set_default_route "$l" yes; done
+        log "captive-portal mode: router DNS receives ordinary queries for ${secs}s"
+        systemd-run --no-block --collect --on-active="$secs" "$0" apply >/dev/null ;;
+    status)
+        resolvectl status | sed -n '/^Global/,$p' | grep -E 'Link |DNS Server|Default Route|DNS Domain|Global|Current' ;;
+    *) echo "usage: $0 apply|kick|watch|release [seconds]|status" >&2; exit 64 ;;
+esac

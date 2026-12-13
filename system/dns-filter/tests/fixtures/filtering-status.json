@@ -1,0 +1,7 @@
+{"enabled":true,"interval":12,"user_rules":["@@||nmcheck.gnome.org^","@@||archlinux.org^"],
+ "whitelist_filters":[],
+ "filters":[
+  {"id":1001,"name":"HaGeZi Pro","url":"https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt","enabled":true,"rules_count":233709,"last_updated":"2026-12-13T07:50:12+01:00"},
+  {"id":1002,"name":"HaGeZi Threat Intelligence Feeds (Medium)","url":"https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.medium.txt","enabled":true,"rules_count":264208,"last_updated":"2026-12-13T07:50:14+01:00"},
+  {"id":1003,"name":"HaGeZi Encrypted DNS/DoH servers (bypass prevention)","url":"https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh.txt","enabled":true,"rules_count":3592,"last_updated":"2026-12-13T07:50:15+01:00"},
+  {"id":1010,"name":"HaGeZi Pro++","url":"https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt","enabled":false,"rules_count":0}]}

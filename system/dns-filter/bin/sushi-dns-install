@@ -1,0 +1,223 @@
+#!/bin/bash
+# sushi-dns-install [--dry-run] [--user NAME] [--no-snapshot] [--reset-config] [--sync-allowlist]
+#
+# ROOT step: sets up the system-wide DNS filter (unbound -> AdGuard Home -> systemd-resolved).
+# Idempotent. With --dry-run it only prints what it would do and needs no root.
+#   1. snapper snapshot (root config) so the whole change can be reverted at filesystem level
+#   2. pacman -S --needed adguardhome unbound python-bcrypt
+#   3. unbound: root trust anchor (unbound-anchor), root hints, unbound.conf (original backed up)
+#   4. AdGuard Home: local admin credentials -> ~/.config/sushi/dns-filter.env (0600, never in the
+#      repo); render AdGuardHome.yaml (0600) from the template unless a live config exists
+#   5. drop-ins: resolved, adguardhome, unbound; NetworkManager dispatcher; watch timer; scripts
+#   6. enable + start unbound, adguardhome; switch resolved over; sushi-dns-enforce apply
+#   7. sushi-dns-check --wait; if it fails the change is rolled back automatically
+# --sync-allowlist: (no root) merge adguardhome/allowlist.txt + ~/.config/sushi/dns-allowlist.txt
+#                   into the live user rules through the API, then exit.
+set -euo pipefail
+
+DRY=0 NOSNAP=0 RESET=0 SYNC=0 TARGET_USER="" RENDER_TEST=""
+while [ $# -gt 0 ]; do case "$1" in
+    --dry-run) DRY=1;; --no-snapshot) NOSNAP=1;; --reset-config) RESET=1;; --sync-allowlist) SYNC=1;;
+    --render-test) RENDER_TEST=${2:?--render-test needs an output file}; shift;;
+    --user) TARGET_USER=${2:?--user needs a name}; shift;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0;;
+    *) echo "unknown option $1 (see --help)" >&2; exit 64;; esac; shift; done
+
+HERE=$(dirname "$(readlink -f "$0")")
+SRC=$(dirname "$HERE")
+HTTP_ADDR=127.0.0.1:3053
+DNS_PORT=5300
+UB_PORT=5335
+STATE=/var/lib/sushi-dns-filter
+AGH_DIR=/var/lib/adguardhome
+SHARE=/usr/local/share/sushi-dns-filter
+
+[ -z "$TARGET_USER" ] && TARGET_USER=${SUDO_USER:-}
+[ -z "$TARGET_USER" ] && [ "$(id -u)" -ne 0 ] && TARGET_USER=$(id -un)
+[ -n "$TARGET_USER" ] || { echo "cannot tell which user owns the credentials file; pass --user NAME" >&2; exit 64; }
+UHOME=$(getent passwd "$TARGET_USER" | cut -d: -f6 || true)
+[ -n "$UHOME" ] || [ -n "$RENDER_TEST" ] || { echo "no such user: $TARGET_USER" >&2; exit 64; }
+ENV_DIR=$UHOME/.config/sushi
+ENV_FILE=$ENV_DIR/dns-filter.env
+LOCAL_ALLOW=$ENV_DIR/dns-allowlist.txt
+
+say() { printf '%s\n' "$*"; }
+run() { if [ $DRY = 1 ]; then printf '+ %s\n' "$*"; else "$@"; fi; }
+put() { # put MODE OWNER SRCFILE DEST  (installs a file, creating parent dirs)
+    if [ $DRY = 1 ]; then printf '+ install -D -m %s -o/-g %s %s -> %s\n' "$1" "$2" "${3#"$SRC"/}" "$4"
+    else install -D -m "$1" -o "${2%%:*}" -g "${2##*:}" "$3" "$4"; fi
+}
+
+rules_json() { # allowlist files -> JSON array of rules
+    python3 -I - "$SRC/adguardhome/allowlist.txt" "$LOCAL_ALLOW" <<'PY'
+import json, os, sys
+out = []
+for p in sys.argv[1:]:
+    if os.path.isfile(p):
+        for l in open(p, encoding="utf-8"):
+            l = l.strip()
+            if l and not l.startswith("#") and l not in out:
+                out.append(l)
+print(json.dumps(out))
+PY
+}
+
+render_config() { # DEST USER BCRYPT_HASH
+    SUSHI_HASH=$3 SUSHI_USER=$2 RULES=$(rules_json) \
+    SUSHI_HTTP=$HTTP_ADDR SUSHI_DNS_PORT=$DNS_PORT SUSHI_UB=127.0.0.1:$UB_PORT \
+    python3 -I - "$SRC/adguardhome/AdGuardHome.yaml.tmpl" "$1" <<'PY'
+import json, os, sys
+t = open(sys.argv[1], encoding="utf-8").read()
+rules = "\n".join("  - " + json.dumps(r) for r in json.loads(os.environ["RULES"])) or "  []"
+for k, v in {"@HTTP_ADDR@": os.environ["SUSHI_HTTP"], "@DNS_PORT@": os.environ["SUSHI_DNS_PORT"],
+             "@UNBOUND_ADDR@": os.environ["SUSHI_UB"], "@ADMIN_USER@": os.environ["SUSHI_USER"],
+             "@ADMIN_PASSWORD_HASH@": os.environ["SUSHI_HASH"], "@USER_RULES@": rules}.items():
+    t = t.replace(k, v)
+import re
+left = re.findall(r"@[A-Z_]+@", "\n".join(l.split("#")[0] for l in t.splitlines()))
+assert not left, "unrendered token: %r" % left
+open(sys.argv[2], "w", encoding="utf-8").write(t)
+PY
+}
+
+if [ -n "$RENDER_TEST" ]; then   # no root, no side effects: render with placeholder credentials
+    render_config "$RENDER_TEST" tester '$2b$12$PLACEHOLDER-NOT-A-REAL-HASH'
+    say "rendered $RENDER_TEST"; exit 0
+fi
+
+if [ $SYNC = 1 ]; then
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
+    cur=$(curl -fsS -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") "$SUSHI_DNS_API/control/filtering/status" | jq -c '.user_rules // []')
+    merged=$(jq -cn --argjson a "$cur" --argjson b "$(rules_json)" '$a + ($b - $a)')
+    curl -fsS -X POST -H 'Content-Type: application/json' -d "{\"rules\": $(jq -c 'join("\n")' <<<"$merged" | jq -c 'split("\n")')}" \
+        -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") "$SUSHI_DNS_API/control/filtering/set_rules"
+    say "user rules now: $(jq length <<<"$merged")"; exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ] && [ $DRY = 0 ]; then
+    sudo -n true 2>/dev/null || { echo "root needed: run with passwordless sudo available (sudo -n true failed), e.g.  sudo $0 $*" >&2; exit 1; }
+    exec sudo -n "$0" --user "$TARGET_USER" "$@"
+fi
+[ $DRY = 1 ] && say "DRY RUN: nothing is changed. Steps that need root are marked with +"
+
+# ---------------------------------------------------------------- 1. snapshot
+say "== 1/7 snapshot"
+if [ $NOSNAP = 1 ]; then say "skipped (--no-snapshot)"
+else run snapper -c root create --type single --cleanup-algorithm number --description "before sushi-dns-install" ; fi
+
+# ---------------------------------------------------------------- 2. packages
+say "== 2/7 packages"
+run pacman -S --needed --noconfirm adguardhome unbound python-bcrypt
+
+# ---------------------------------------------------------------- 3. unbound
+say "== 3/7 unbound"
+run install -d -m 755 "$STATE" /etc/unbound/unbound.conf.d
+if [ $DRY = 1 ] || [ ! -f "$STATE/unbound.conf.orig" ]; then
+    [ -f /etc/unbound/unbound.conf ] && run cp -p /etc/unbound/unbound.conf "$STATE/unbound.conf.orig"
+fi
+put 644 root:root "$SRC/unbound/unbound.conf" /etc/unbound/unbound.conf
+# root trust anchor (exit status 1 = anchor was (re)written, which is fine; the file must exist)
+run bash -c 'unbound-anchor -a /etc/unbound/root.key || true; test -s /etc/unbound/root.key'
+run chown unbound:unbound /etc/unbound/root.key
+if [ $DRY = 1 ]; then say "+ curl https://www.internic.net/domain/named.root -> /etc/unbound/root.hints (+ 10-root-hints.conf drop-in if it parses)"
+else
+    tmp=$(mktemp)
+    if curl -fsS --max-time 20 -o "$tmp" https://www.internic.net/domain/named.root && grep -q '^\.[[:space:]]*3600000[[:space:]]*NS[[:space:]]*A\.ROOT-SERVERS\.NET\.' "$tmp"; then
+        install -m 644 "$tmp" /etc/unbound/root.hints
+        printf 'server:\n    root-hints: "/etc/unbound/root.hints"\n' > /etc/unbound/unbound.conf.d/10-root-hints.conf
+    else say "root hints download failed: using unbound's built-in hints"; fi
+    rm -f "$tmp"
+fi
+[ $DRY = 1 ] || unbound-checkconf /etc/unbound/unbound.conf
+
+# ---------------------------------------------------------------- 4. AdGuard Home config + credentials
+say "== 4/7 AdGuard Home credentials and config"
+if [ $DRY = 1 ]; then
+    say "+ generate admin user/password (random) -> $ENV_FILE (mode 0600, owner $TARGET_USER)"
+    say "+ render adguardhome/AdGuardHome.yaml.tmpl -> $AGH_DIR/AdGuardHome.yaml (0600 adguardhome) unless it already exists"
+else
+    install -d -m 700 -o "$TARGET_USER" -g "$(id -gn "$TARGET_USER")" "$ENV_DIR"
+    if [ -f "$ENV_FILE" ]; then
+        # shellcheck disable=SC1090
+        . "$ENV_FILE"
+    else
+        SUSHI_DNS_USER=sushi
+        SUSHI_DNS_PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 24)
+        ( umask 077; cat > "$ENV_FILE" <<ENVEOF
+# sushi dns-filter local credentials: never commit. Used by sushi-dns-{status,pause,check,profile}.
+SUSHI_DNS_API=http://$HTTP_ADDR
+SUSHI_DNS_USER=$SUSHI_DNS_USER
+SUSHI_DNS_PASS=$SUSHI_DNS_PASS
+SUSHI_DNS_PORT=$DNS_PORT
+SUSHI_DNS_UNBOUND_PORT=$UB_PORT
+ENVEOF
+        )
+    fi
+    chown "$TARGET_USER:$(id -gn "$TARGET_USER")" "$ENV_FILE"; chmod 600 "$ENV_FILE"
+    if [ ! -f "$AGH_DIR/AdGuardHome.yaml" ] || [ $RESET = 1 ]; then
+        [ -f "$AGH_DIR/AdGuardHome.yaml" ] && cp -p "$AGH_DIR/AdGuardHome.yaml" "$STATE/AdGuardHome.yaml.bak"
+        install -d -m 750 -o adguardhome -g adguardhome "$AGH_DIR"
+        hash=$(SUSHI_PW=$SUSHI_DNS_PASS python3 -I -c 'import bcrypt,os;print(bcrypt.hashpw(os.environ["SUSHI_PW"].encode(),bcrypt.gensalt(12)).decode())')
+        render_config "$AGH_DIR/AdGuardHome.yaml" "$SUSHI_DNS_USER" "$hash"
+        chown adguardhome:adguardhome "$AGH_DIR/AdGuardHome.yaml"; chmod 600 "$AGH_DIR/AdGuardHome.yaml"
+    else say "live AdGuardHome.yaml exists: kept (use --reset-config to re-render; --sync-allowlist for rules)"; fi
+fi
+
+# ---------------------------------------------------------------- 5. drop-ins and scripts
+say "== 5/7 drop-ins, dispatcher, watch timer, scripts"
+put 644 root:root "$SRC/systemd/resolved.conf.d/30-sushi-dns-filter.conf" /etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf.new
+# the resolved drop-in is activated in step 6 (only after the filter answers): rename then
+put 644 root:root "$SRC/systemd/adguardhome.service.d/10-sushi.conf" /etc/systemd/system/adguardhome.service.d/10-sushi.conf
+put 644 root:root "$SRC/systemd/unbound.service.d/10-sushi.conf" /etc/systemd/system/unbound.service.d/10-sushi.conf
+put 644 root:root "$SRC/systemd/system/sushi-dns-watch.service" /etc/systemd/system/sushi-dns-watch.service
+put 644 root:root "$SRC/systemd/system/sushi-dns-watch.timer" /etc/systemd/system/sushi-dns-watch.timer
+put 755 root:root "$SRC/networkmanager/dispatcher.d/90-sushi-dns-filter" /etc/NetworkManager/dispatcher.d/90-sushi-dns-filter
+put 644 root:root "$SRC/adguardhome/profiles.json" "$SHARE/profiles.json"
+for s in sushi-dns-install sushi-dns-rollback sushi-dns-check sushi-dns-pause sushi-dns-status sushi-dns-profile sushi-dns-enforce sushi-dns-probe; do
+    put 755 root:root "$SRC/bin/$s" "/usr/local/bin/$s"
+done
+run systemctl daemon-reload
+run systemctl enable NetworkManager-dispatcher.service
+
+# ---------------------------------------------------------------- 6. start + switch over
+say "== 6/7 start services and switch systemd-resolved to the filter"
+SWITCHED=0
+rollback_on_failure() {
+    rc=$?
+    if [ $SWITCHED = 1 ] && [ $rc -ne 0 ]; then
+        echo "install failed after the switch-over: rolling back" >&2
+        /usr/local/bin/sushi-dns-rollback --quiet || true
+    fi
+    exit $rc
+}
+trap rollback_on_failure EXIT
+run systemctl enable --now unbound.service
+if [ $DRY = 0 ]; then
+    for _ in $(seq 30); do /usr/local/bin/sushi-dns-probe 127.0.0.1 $UB_PORT example.com A --timeout 2 | grep -q '"rcode": "NOERROR"' && break; sleep 1; done
+    /usr/local/bin/sushi-dns-probe 127.0.0.1 $UB_PORT example.com A --timeout 2 | grep -q '"rcode": "NOERROR"' || { echo "unbound does not resolve; nothing was switched" >&2; exit 1; }
+fi
+run systemctl enable --now adguardhome.service
+if [ $DRY = 0 ]; then
+    for _ in $(seq 30); do /usr/local/bin/sushi-dns-probe 127.0.0.1 $DNS_PORT example.com A --timeout 2 | grep -q '"ok": true' && break; sleep 1; done
+    /usr/local/bin/sushi-dns-probe 127.0.0.1 $DNS_PORT example.com A --timeout 2 | grep -q '"ok": true' || { echo "AdGuard Home does not answer; nothing was switched" >&2; exit 1; }
+fi
+SWITCHED=1
+run mv -f /etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf.new /etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf
+run systemctl restart systemd-resolved
+if [ $DRY = 0 ]; then
+    sleep 3
+    for _ in 1 2 3 4 5 6; do /usr/local/bin/sushi-dns-enforce apply 2>/dev/null; sleep 1; done   # NetworkManager re-pushes link DNS after the restart
+fi
+run systemctl enable --now sushi-dns-watch.timer
+
+# ---------------------------------------------------------------- 7. verify
+say "== 7/7 verification (lists download can take a minute)"
+if [ $DRY = 1 ]; then
+    say "+ sudo -u $TARGET_USER sushi-dns-check --wait   (automatic rollback if it fails)"
+else
+    sudo -u "$TARGET_USER" /usr/local/bin/sushi-dns-check --wait
+    SWITCHED=0
+    say "Done. Web UI: http://$HTTP_ADDR (credentials in $ENV_FILE)."
+    say "Optional: sushi-dns-check --failover"
+fi

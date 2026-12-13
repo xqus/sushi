@@ -1,0 +1,10 @@
+{"time_units":"hours","num_dns_queries":9876,"num_blocked_filtering":1234,"num_replaced_safebrowsing":0,"num_replaced_safesearch":0,"num_replaced_parental":0,"avg_processing_time":0.0123,
+ "top_queried_domains":[{"archlinux.org":412},{"github.com":301}],
+ "top_clients":[{"127.0.0.1":9876}],
+ "top_blocked_domains":[{"app-measurement.com":210},{"ad.ar.doubleclick.net":97}],
+ "top_upstreams_responses":[{"127.0.0.1:5335":9100}],
+ "top_upstreams_avg_time":[{"127.0.0.1:5335":0.021}],
+ "dns_queries":[310,402,388,120,96,80,60,75,140,300,520,610,700,650,580,540,500,480,430,390,350,330,300,295],
+ "blocked_filtering":[40,52,48,15,10,9,6,8,18,38,66,80,91,84,75,70,66,62,55,50,45,42,38,37],
+ "replaced_safebrowsing":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ "replaced_parental":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}

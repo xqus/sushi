@@ -1,0 +1,29 @@
+#!/bin/bash
+# sushi-dns-pause <seconds|off|on>
+#   <seconds>  disable filtering for N seconds (AdGuard Home re-enables itself)
+#   off        disable filtering until `on` (resolution keeps working, nothing is blocked)
+#   on         enable filtering now
+# Talks to the AdGuard Home API with the credentials in ~/.config/sushi/dns-filter.env (0600).
+set -euo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+
+load_env() {
+    [ -r "$ENV_FILE" ] || { echo "no credentials file: $ENV_FILE (run sushi-dns-install)" >&2; exit 3; }
+    [ "$(stat -c %a "$ENV_FILE")" = 600 ] || { echo "$ENV_FILE must be mode 600" >&2; exit 3; }
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
+}
+api() { # method path [json]
+    curl -fsS --max-time 8 -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") \
+        -X "$1" -H 'Content-Type: application/json' ${3:+-d "$3"} "$SUSHI_DNS_API$2"
+}
+
+[ $# -eq 1 ] || { echo "usage: $0 <seconds|off|on>" >&2; exit 64; }
+load_env
+case "$1" in
+    on)  api POST /control/protection '{"enabled":true}' ;;
+    off) api POST /control/protection '{"enabled":false}' ;;
+    ''|*[!0-9]*) echo "usage: $0 <seconds|off|on>" >&2; exit 64 ;;
+    *)   api POST /control/protection "{\"enabled\":false,\"duration\":$(($1 * 1000))}" ;;
+esac
+echo "ok"

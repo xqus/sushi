@@ -1,0 +1,4 @@
+Drop-in directory (installed to /etc/unbound/unbound.conf.d/). Every *.conf here is included at
+the end of unbound.conf. The installer writes 10-root-hints.conf here (root-hints:
+"/etc/unbound/root.hints"). Put machine-local overrides (e.g. a `stub-zone:` for an internal
+domain, `domain-insecure:`) in files named 50-*.conf. Nothing here is ever overwritten except 10-*.

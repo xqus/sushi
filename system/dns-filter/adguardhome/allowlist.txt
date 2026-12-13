@@ -1,0 +1,38 @@
+# Allow rules applied to every profile (adblock syntax, `@@||domain^` also allows subdomains).
+# One justified rule per entry; keep this small. Per-machine additions go in the uncommitted
+# ~/.config/sushi/dns-allowlist.txt. Re-apply after editing: sushi-dns-install --sync-allowlist
+# Lines starting with # are comments (kept out of the rendered config).
+
+# --- Connectivity / captive-portal probes (a blocked probe makes NetworkManager report "no internet")
+@@||nmcheck.gnome.org^
+@@||connectivity-check.ubuntu.com^
+@@||ping.archlinux.org^
+@@||detectportal.firefox.com^
+@@||connectivitycheck.gstatic.com^
+@@||clients3.google.com^
+@@||www.msftconnecttest.com^
+@@||captive.apple.com^
+
+# --- Arch Linux: package mirrors and infrastructure (pacman must never be filtered)
+@@||archlinux.org^
+@@||geo.mirror.pkgbuild.com^
+@@||mirror.pkgbuild.com^
+
+# --- Source hosting and package registries (blocklists occasionally list CDNs/usercontent hosts)
+@@||github.com^
+@@||githubusercontent.com^
+@@||githubassets.com^
+@@||objects.githubusercontent.com^
+
+# --- Our own DNS providers' hostnames (the DoH list also contains them; AGH resolves them
+#     through bootstrap, but a stray client lookup should not fail)
+@@||dns.mullvad.net^
+@@||dns.quad9.net^
+
+# --- Norwegian infrastructure that tracker lists sometimes catch (public knowledge, add only if
+#     you see a breakage and confirm with the widget's check-host first)
+@@||bankid.no^
+@@||vipps.no^
+@@||hey.com^
+@@||proton.me^
+@@||protonmail.com^

@@ -1,0 +1,12 @@
+#!/bin/sh
+# NetworkManager dispatcher: after a link comes up or its DHCP/RA lease changes, NetworkManager has
+# re-pushed per-link DNS to systemd-resolved with "Default Route: yes". That would send every
+# ordinary query to the router in parallel with the filter. Turn the default route off again.
+# Installed as /etc/NetworkManager/dispatcher.d/90-sushi-dns-filter (root:root 0755).
+case "$2" in
+    up|dhcp4-change|dhcp6-change|reapply|connectivity-change|vpn-up|vpn-down)
+        /usr/bin/systemd-run --no-block --collect --on-active=1 /usr/local/bin/sushi-dns-enforce apply >/dev/null 2>&1
+        /usr/local/bin/sushi-dns-enforce apply >/dev/null 2>&1 || true
+        ;;
+esac
+exit 0
