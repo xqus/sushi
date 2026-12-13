@@ -1,131 +1,173 @@
 #!/usr/bin/python3 -I
-"""Generate sushi branding assets from one pixel-font definition.
+"""Generate every sushi branding asset from assets/logo/sushi-{lockup,mark}.svg.
 
-Usage: make-logo.py <outdir> [accent-hex, default 9ece6a]
-Writes: logo.svg logo.txt icon.txt icon.png logo.png wordmark.path mask.txt
+Usage: make-logo.py <outdir>
+Needs: inkscape, rsvg-convert, magick (ImageMagick), python-fonttools.
+Writes: logo.svg logo.png logo.txt icon.png icon.txt shutdown.png shutdown-4k.png
+        Logo.qml sushi.ttf
 """
-import colorsys, os, subprocess, sys
+import os, re, shutil, subprocess, sys, tempfile
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, "..", "assets", "logo")
 OUT = sys.argv[1]
-ACCENT = (sys.argv[2] if len(sys.argv) > 2 else "9ece6a").lstrip("#")
 os.makedirs(OUT, exist_ok=True)
-
-SCALE, CELL = 3, 10  # font pixel -> 3x3 grid cells, 10 units per cell
-FONT = {
-    "s": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-    "u": ["#...#", "#...#", "#...#", "#...#", "#...#", "#..##", ".##.#"],
-    "h": ["#....", "#....", "#.##.", "##..#", "#...#", "#...#", "#...#"],
-    "i": ["#", ".", "#", "#", "#", "#", "#"],
-}
-WORD = "sushi"
-
-# 15x15 nigiri (fish over rice) used for the shutdown and about icons.
-MASK = (
-    "...............",
-    "...............",
-    "....#######....",
-    "..###########..",
-    ".#############.",
-    "###############",
-    "###############",
-    ".#############.",
-    "...............",
-    "..###########..",
-    ".#############.",
-    ".#############.",
-    ".#############.",
-    "..###########..",
-    "...............",
-)
+TMP = tempfile.mkdtemp()
 
 
-def wordmark_grid():
-    cols = []
-    rows = 7
-    for n, ch in enumerate(WORD):
-        glyph = FONT[ch]
-        for x in range(len(glyph[0])):
-            cols.append([glyph[y][x] == "#" for y in range(rows)])
-        if n != len(WORD) - 1:
-            cols.append([False] * rows)
-    grid = [[cols[x][y] for x in range(len(cols))] for y in range(rows)]
-    big = []
-    for row in grid:
-        wide = [c for c in row for _ in range(SCALE)]
-        big.extend([wide] * SCALE)
-    return big
+def sh(*a):
+    subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def runs(grid):
-    """Horizontal runs per row -> (x, y, w) in cells."""
-    for y, row in enumerate(grid):
-        x = 0
-        while x < len(row):
-            if row[x]:
-                x0 = x
-                while x < len(row) and row[x]:
-                    x += 1
-                yield x0, y, x - x0
-            else:
-                x += 1
+def plain_paths(svg):
+    """Strokes and shapes -> filled paths, as [(d, fill)] in viewBox units."""
+    out = os.path.join(TMP, os.path.basename(svg))
+    sh("inkscape", svg, f"--actions=select-all:all;object-to-path;object-stroke-to-path;"
+       f"export-filename:{out};export-plain-svg;export-do")
+    text = open(out).read()
+    res = []
+    for p in re.findall(r"<path[^>]*>", text, re.S):
+        d = re.search(r'\sd="([^"]*)"', p).group(1)
+        fill = re.search(r"fill:(#[0-9a-fA-F]{6})", p).group(1)
+        res.append((" ".join(d.split()), fill))
+    return res
 
 
-def bands(accent):
-    r, g, b = (int(accent[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    mid = max(0.45, min(0.72, l))
-    ls = (min(0.92, mid + (1 - mid) * 0.62), min(0.84, mid + (1 - mid) * 0.30), mid,
-          max(0.28, mid * 0.66), max(0.18, mid * 0.38))
-    ss = (s, s, s, s * 0.65, s * 0.50)
-    out = []
-    for li, si in zip(ls, ss):
-        rr, gg, bb = colorsys.hls_to_rgb(h, li, si)
-        out.append("#%02x%02x%02x" % (round(rr * 255), round(gg * 255), round(bb * 255)))
-    return out
+lockup_svg = os.path.join(SRC, "sushi-lockup.svg")
+mark_svg = os.path.join(SRC, "sushi-mark.svg")
+paths = plain_paths(lockup_svg)
+
+# -- plain image assets -------------------------------------------------------
+shutil.copy(lockup_svg, os.path.join(OUT, "logo.svg"))
+sh("rsvg-convert", "-w", "750", "-o", os.path.join(OUT, "logo.png"), lockup_svg)
+sh("rsvg-convert", "-w", "300", "-h", "300", "-o", os.path.join(OUT, "icon.png"), mark_svg)
+mark180 = os.path.join(TMP, "mark180.png")
+sh("rsvg-convert", "-w", "180", "-h", "180", "-o", mark180, mark_svg)
+sh("magick", "-background", "black", mark180, "-flatten", "-alpha", "off", os.path.join(OUT, "shutdown.png"))
+mark360 = os.path.join(TMP, "mark360.png")
+sh("rsvg-convert", "-w", "360", "-h", "360", "-o", mark360, mark_svg)
+sh("magick", "-size", "3840x2160", "xc:black", mark360, "-gravity", "center", "-composite",
+   "-alpha", "off", os.path.join(OUT, "shutdown-4k.png"))
 
 
-def write(name, text):
-    with open(os.path.join(OUT, name), "w") as f:
-        f.write(text)
+# -- terminal art (half blocks; foreground = anything that is not cream) -------
+def half_blocks(svg, cols):
+    png = os.path.join(TMP, "t.png")
+    sh("rsvg-convert", "-w", str(cols), "-o", png, svg)
+    raw = subprocess.run(["magick", png, "-background", "white", "-alpha", "remove",
+                          "-colorspace", "gray", "-depth", "8", "pgm:-"],
+                         check=True, capture_output=True).stdout
+    parts = raw.split(b"\n", 3)
+    w, h = map(int, parts[1].split())
+    px = parts[3]
+    fg = lambda x, y: y < h and px[y * w + x] < 205  # cream (#f6f1e4) and white stay background
+    lines = []
+    for y in range(0, h, 2):
+        line = ""
+        for x in range(w):
+            t, b = fg(x, y), fg(x, y + 1)
+            line += "█" if t and b else "▀" if t else "▄" if b else " "
+        lines.append(line.rstrip())
+    return "\n".join(lines) + "\n"
 
 
-grid = wordmark_grid()
-H, W = len(grid), len(grid[0])
-U = CELL
-path = "".join(f"M{x * U} {y * U}h{w * U}v{U}h-{w * U}z" for x, y, w in runs(grid))
-write("wordmark.path", path)
-write("logo.svg", f'<svg fill="none" height="{H * U}" viewBox="0 0 {W * U} {H * U}" width="{W * U}" '
-      f'xmlns="http://www.w3.org/2000/svg"><g fill="#000"><path d="{path}"/></g></svg>')
+open(os.path.join(OUT, "logo.txt"), "w").write(half_blocks(lockup_svg, 100))
+open(os.path.join(OUT, "icon.txt"), "w").write(half_blocks(mark_svg, 40))
 
-# terminal logo: half blocks, two grid rows per line
-lines = []
-for y in range(0, H, 2):
-    top, bot = grid[y], grid[y + 1] if y + 1 < H else [False] * W
-    lines.append("".join("█" if t and b else "▀" if t else "▄" if b else " " for t, b in zip(top, bot)))
-write("logo.txt", "\n".join(lines) + "\n")
+# -- splash Logo.qml: filled paths only (Qt Quick's software backend, no SVG plugin) --
+W, H = 456, 128
+shapes = "\n".join(
+    f'    ShapePath {{\n      fillColor: "{fill}"\n      strokeColor: "transparent"\n'
+    f'      scale: Qt.size(logo.width / {W}, logo.height / {H})\n'
+    f'      PathSvg {{ path: "{d}" }}\n    }}' for d, fill in paths)
+open(os.path.join(OUT, "Logo.qml"), "w").write(f"""import QtQuick
+import QtQuick.Shapes
 
-# banded colour logo for Plymouth (same five-band shading as the splash)
-cols = bands(ACCENT)
-edges = [0, 6, 8, 12, 16, H]  # 21-row grid, proportional to the original 19-row bands
-svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * U}" height="{H * U}" viewBox="0 0 {W * U} {H * U}">']
-for i, c in enumerate(cols):
-    y0, y1 = edges[i] * U, edges[i + 1] * U
-    svg.append(f'<clipPath id="b{i}"><rect x="0" y="{y0}" width="{W * U}" height="{y1 - y0}"/></clipPath>')
-    svg.append(f'<path clip-path="url(#b{i})" fill="{c}" d="{path}"/>')
-svg.append("</svg>")
-write("logo-color.svg", "".join(svg))
-subprocess.run(["rsvg-convert", "-o", os.path.join(OUT, "logo.png"), os.path.join(OUT, "logo-color.svg")], check=True)
+// The sushi logo (assets/logo/sushi-lockup.svg, regenerated by branding/make-logo.py).
+// Drawn from filled paths so it renders on Qt Quick's software backend in the
+// initramfs, which carries no SVG plugin. The colors are the logo's own.
+Item {{
+  id: logo
 
-# icon (about screen + pixmap): the nigiri mask, banded by row
-band_for_row = (0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4)
-isvg = ['<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 15 15" shape-rendering="crispEdges">']
-for y, row in enumerate(MASK):
-    for x, ch in enumerate(row):
-        if ch == "#":
-            isvg.append(f'<rect x="{x}" y="{y}" width="1" height="1" fill="{cols[band_for_row[y]]}"/>')
-isvg.append("</svg>")
-write("icon.svg", "".join(isvg))
-subprocess.run(["rsvg-convert", "-o", os.path.join(OUT, "icon.png"), os.path.join(OUT, "icon.svg")], check=True)
-write("icon.txt", "\n".join("".join("██" if c == "#" else "  " for c in row) for row in MASK) + "\n")
-write("mask.txt", "\n".join(MASK) + "\n")
-print(f"wordmark {W}x{H} cells -> {W * U}x{H * U}; bands {cols}")
+  // Kept so Splash.qml's interface is unchanged; the logo has fixed colors.
+  property color color
+
+  width: {W}
+  height: {H}
+
+  Shape {{
+    anchors.fill: parent
+{shapes.replace(chr(10), chr(10))}
+  }}
+}}
+""")
+
+# -- bar glyph: ring + three tiles, one color, U+E900 ---------------------------
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+UPM, ASC, DESC = 1000, 850, -150
+S = UPM / 128.0
+K = 0.5522847498
+
+
+def fx(x): return x * S
+def fy(y): return (128 - y) * S + DESC  # svg y-down -> font y-up
+
+
+tt = TTGlyphPen(None)
+pen = Cu2QuPen(tt, 1.0)
+
+
+def circle(cx, cy, r, clockwise=True):
+    cx, cy, r = fx(cx), fy(cy), r * S
+    k = K * r
+    top, right, bottom, left = (cx, cy + r), (cx + r, cy), (cx, cy - r), (cx - r, cy)
+    if clockwise:
+        pen.moveTo(top)
+        pen.curveTo((cx + k, cy + r), (cx + r, cy + k), right)
+        pen.curveTo((cx + r, cy - k), (cx + k, cy - r), bottom)
+        pen.curveTo((cx - k, cy - r), (cx - r, cy - k), left)
+        pen.curveTo((cx - r, cy + k), (cx - k, cy + r), top)
+    else:
+        pen.moveTo(top)
+        pen.curveTo((cx - k, cy + r), (cx - r, cy + k), left)
+        pen.curveTo((cx - r, cy - k), (cx - k, cy - r), bottom)
+        pen.curveTo((cx + k, cy - r), (cx + r, cy - k), right)
+        pen.curveTo((cx + r, cy + k), (cx + k, cy + r), top)
+    pen.closePath()
+
+
+def rrect(x, y, w, h, r):  # svg coords, clockwise in font space
+    x0, x1 = fx(x), fx(x + w)
+    y1, y0 = fy(y), fy(y + h)
+    r = r * S
+    k = K * r
+    pen.moveTo((x0 + r, y1))
+    pen.lineTo((x1 - r, y1)); pen.curveTo((x1 - r + k, y1), (x1, y1 - r + k), (x1, y1 - r))
+    pen.lineTo((x1, y0 + r)); pen.curveTo((x1, y0 + r - k), (x1 - r + k, y0), (x1 - r, y0))
+    pen.lineTo((x0 + r, y0)); pen.curveTo((x0 + r - k, y0), (x0, y0 + r - k), (x0, y0 + r))
+    pen.lineTo((x0, y1 - r)); pen.curveTo((x0, y1 - r + k), (x0 + r - k, y1), (x0 + r, y1))
+    pen.closePath()
+
+
+circle(64, 64, 58)
+circle(64, 64, 48, clockwise=False)
+rrect(32, 32, 29, 64, 7)
+rrect(67, 32, 29, 29, 7)
+rrect(67, 67, 29, 29, 7)
+
+fb = FontBuilder(UPM, isTTF=True)
+fb.setupGlyphOrder([".notdef", "sushi"])
+fb.setupCharacterMap({0xE900: "sushi"})
+fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "sushi": tt.glyph()})
+fb.setupHorizontalMetrics({".notdef": (500, 0), "sushi": (UPM, 0)})
+fb.setupHorizontalHeader(ascent=ASC, descent=DESC)
+fb.setupNameTable({"familyName": "sushi", "styleName": "Regular"})
+fb.setupOS2(sTypoAscender=ASC, sTypoDescender=DESC, usWinAscent=ASC, usWinDescent=-DESC)
+fb.setupPost()
+fb.save(os.path.join(OUT, "sushi.ttf"))
+
+shutil.rmtree(TMP, ignore_errors=True)
+print("wrote", ", ".join(sorted(os.listdir(OUT))))
