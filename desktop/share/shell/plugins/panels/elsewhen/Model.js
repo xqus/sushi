@@ -718,12 +718,36 @@ function placeRegion(result) {
 // in a loop.
 var GEOCODE_COUNT = 10
 
+// Kartverket's place-name register answers {navn: [...]}; each hit is turned
+// into the {name, latitude, longitude, timezone, admin1, country_code} shape
+// the rest of this file reads. Everything it knows is in Norway.
+var PLACE_KINDS = { "By": 0, "Tettsted": 0, "Tettbebyggelse": 1, "Bygd": 1, "Kommune": 2, "Bydel": 2, "Grend": 3 }
+
 function geocodeResults(text) {
   var payload
   try { payload = JSON.parse(text) } catch (e) { return null }
-  var results = payload && payload.results
-  if (results === undefined || results === null) return []
-  return Array.isArray(results) ? results.slice(0, GEOCODE_COUNT) : []
+  var hits = payload && payload.navn
+  if (hits === undefined || hits === null) return []
+  if (!Array.isArray(hits)) return []
+  var out = []
+  for (var i = 0; i < hits.length && out.length < GEOCODE_COUNT; i++) {
+    var h = hits[i] || {}
+    var names = h.stedsnavn
+    var point = h.representasjonspunkt
+    if (!names || !names[0] || !point) continue
+    if (PLACE_KINDS[h.navneobjekttype] === undefined) continue
+    out.push({
+      name: names[0]["skrivem\u00e5te"],
+      latitude: point.nord,
+      longitude: point["\u00f8st"],
+      timezone: "Europe/Oslo",
+      admin1: h.fylker && h.fylker[0] ? h.fylker[0].fylkesnavn : "",
+      country_code: "NO",
+      kind: PLACE_KINDS[h.navneobjekttype]
+    })
+  }
+  out.sort(function(a, b) { return a.kind - b.kind })
+  return out
 }
 
 // Geocoder answer -> picker options carrying the place, [] when it failed.
@@ -928,8 +952,8 @@ function factsKey(zone) {
 var WEATHER_TTL_MS = 20 * 60 * 1000
 
 function geocodeUrl(label) {
-  return "https://geocoding-api.open-meteo.com/v1/search?count=" + GEOCODE_COUNT + "&language=en&format=json&name="
-    + encodeURIComponent(label)
+  return "https://ws.geonorge.no/stedsnavn/v1/sted?fuzzy=true&utkoordsys=4258&treffPerSide=" + GEOCODE_COUNT
+    + "&sok=" + encodeURIComponent(label)
 }
 
 // { place, answered }: a place in the row's own zone beats the top result, and
@@ -939,7 +963,6 @@ function pickGeocode(text, zone) {
   if (!results) return { place: null, answered: false }
   var best = null
   for (var i = 0; i < results.length && !best; i++) if (results[i] && results[i].timezone === zone) best = results[i]
-  if (!best && results.length > 0 && results[0] && typeof results[0] === "object") best = results[0]
   return { place: best ? { lat: best.latitude, lon: best.longitude } : null, answered: true }
 }
 
@@ -957,24 +980,31 @@ function zoneTabCoords(tabText, zone) {
   return null
 }
 
-function forecastUrl(points) {
-  return "https://api.open-meteo.com/v1/forecast?current=temperature_2m,weather_code&temperature_unit=celsius"
-    + "&latitude=" + points.map(function(p) { return p.lat }).join(",")
-    + "&longitude=" + points.map(function(p) { return p.lon }).join(",")
+// MET Norway (yr.no) Locationforecast takes one point per request; 4 decimals is what it asks for.
+function forecastUrls(points) {
+  return points.map(function(p) {
+    return "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + Number(p.lat).toFixed(4)
+      + "&lon=" + Number(p.lon).toFixed(4)
+  })
 }
 
-// Open-Meteo answers one point as an object and several as an array, in request order.
-// `points`, when given, are the coordinates each reading was asked for; a
-// reading remembers them, so a city that moves does not keep another's weather.
+// The answers arrive one after another, each followed by an ASCII record
+// separator line, in request order. `points`, when given, are the coordinates
+// each reading was asked for; a reading remembers them, so a city that moves
+// does not keep another's weather. `w` is the yr.no symbol, e.g. "partlycloudy_day".
 function parseForecast(text, keys, nowMs, points) {
-  var payload
-  try { payload = JSON.parse(text) } catch (e) { return {} }
-  if (!Array.isArray(payload)) payload = [payload]
+  var answers = String(text || "").split("\n\u001e\n")
   var out = {}
-  for (var i = 0; i < keys.length && i < payload.length; i++) {
-    var current = (payload[i] && payload[i].current) || {}
-    if (current.temperature_2m === undefined || current.temperature_2m === null) continue
-    out[keys[i]] = { c: Math.round(current.temperature_2m * 10) / 10, w: current.weather_code, at: nowMs }
+  for (var i = 0; i < keys.length && i < answers.length; i++) {
+    var payload
+    try { payload = JSON.parse(answers[i]) } catch (e) { continue }
+    var series = payload && payload.properties && payload.properties.timeseries
+    var entry = series && series[0] && series[0].data
+    var details = entry && entry.instant && entry.instant.details
+    if (!details || details.air_temperature === undefined || details.air_temperature === null) continue
+    var block = entry.next_1_hours || entry.next_6_hours || entry.next_12_hours
+    var symbol = block && block.summary ? String(block.summary.symbol_code || "") : ""
+    out[keys[i]] = { c: Math.round(details.air_temperature * 10) / 10, w: symbol, at: nowMs }
     if (points && points[i]) { out[keys[i]].lat = points[i].lat; out[keys[i]].lon = points[i].lon }
   }
   return out
@@ -1037,20 +1067,15 @@ function tempLabel(facts, units, words) {
   return facts ? formatTemp(facts.c, units, words) : ""
 }
 
-// WMO present-weather codes collapsed to the five glyphs a row can show.
+// yr.no symbol codes collapsed to the five glyphs a row can show.
 function weatherKind(code) {
-  // Number(null) is 0, which means "clear".
   if (code === null || code === undefined || code === "") return ""
-  var c = Number(code)
-  if (!isFinite(c)) return ""
-  if (c <= 1) return "sunny"
-  if (c === 2) return "partly"
-  if (c === 3 || c === 45 || c === 48) return "cloudy"
-  if (c >= 71 && c <= 77) return "snow"
-  if (c === 85 || c === 86) return "snow"
-  if (c >= 51 && c <= 67) return "rain"
-  if (c >= 80 && c <= 82) return "rain"
-  if (c >= 95 && c <= 99) return "rain"
+  var s = String(code).replace(/_(day|night|polartwilight)$/, "")
+  if (s === "clearsky" || s === "fair") return "sunny"
+  if (s === "partlycloudy") return "partly"
+  if (s === "cloudy" || s === "fog") return "cloudy"
+  if (/snow|sleet/.test(s)) return "snow"
+  if (/rain|thunder/.test(s)) return "rain"
   return ""
 }
 
@@ -1366,7 +1391,7 @@ if (typeof module !== "undefined") {
     geocodeUrl: geocodeUrl,
     pickGeocode: pickGeocode,
     zoneTabCoords: zoneTabCoords,
-    forecastUrl: forecastUrl,
+    forecastUrls: forecastUrls,
     parseForecast: parseForecast,
     weatherStale: weatherStale,
     mergeFacts: mergeFacts,

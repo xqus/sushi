@@ -1,32 +1,26 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a weather condition icon, adjusted for live sunrise and sunset.
+# omarchy:summary=Returns a weather condition icon for the current conditions, day or night.
 
-# Only consult the helper when a location is stored. Its dynamic fallback would
-# cost an extra wttr.in request when nothing is set; the bare j1 fetch already
-# auto-detects by IP.
-query=""
-if [[ -s "$HOME/.local/state/omarchy/settings/weather.json" ]]; then
-  location=$(omarchy-weather-location 2>/dev/null)
-  [[ -n $location ]] && query=$(jq -rn --arg location "$location" '$location | @uri')
-fi
+symbol=$(omarchy-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data | (.next_1_hours // .next_6_hours // .next_12_hours).summary.symbol_code' 2>/dev/null) || exit 1
+[[ $symbol =~ ^[a-z]+(_(day|night|polartwilight))?$ ]] || exit 1
 
-weather_data=$(curl -fsS --max-time 3 "https://wttr.in/${query}?format=j1" 2>/dev/null | jq -er '[.current_condition[0].weatherCode, .weather[0].astronomy[0].sunrise, .weather[0].astronomy[0].sunset] | select(all(. != null and . != "")) | @tsv' 2>/dev/null) || exit 1
+# yr.no's symbol already says whether it is night.
+[[ $symbol == *_night ]] && night=true || night=false
 
-IFS=$'\t' read -r weather_code sunrise sunset <<< "$weather_data"
-if [[ ! $weather_code =~ ^[0-9]+$ || ! $sunrise =~ ^[0-9]{1,2}:[0-9]{2}\ [AP]M$ || ! $sunset =~ ^[0-9]{1,2}:[0-9]{2}\ [AP]M$ ]]; then
-  exit 1
-fi
-
-now_epoch=$(date +%s)
-sunrise_epoch=$(date -d "today $sunrise" +%s 2>/dev/null || echo 0)
-sunset_epoch=$(date -d "today $sunset" +%s 2>/dev/null || echo 0)
-
-if (( sunrise_epoch > 0 && sunset_epoch > 0 && (now_epoch < sunrise_epoch || now_epoch >= sunset_epoch) )); then
-  night=true
-else
-  night=false
-fi
+# yr.no symbol -> the weather codes the glyph table below is keyed by.
+case ${symbol%_*} in
+  *thunder*) weather_code=389 ;;
+  *sleet*) weather_code=317 ;;
+  *snow*) weather_code=338 ;;
+  lightrain*) weather_code=266 ;;
+  *rain*) weather_code=296 ;;
+  clearsky) weather_code=113 ;;
+  fair|partlycloudy) weather_code=116 ;;
+  cloudy) weather_code=119 ;;
+  fog) weather_code=143 ;;
+  *) weather_code=119 ;;
+esac
 
 case $weather_code in
   113) [[ $night == "true" ]] && icon="" || icon="" ;;

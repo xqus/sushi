@@ -9,8 +9,7 @@ if [[ -z $place ]]; then
   exit 1
 fi
 
-query=$(jq -rn --arg place "$place" '$place | @uri')
-weather=$(curl -fsS --max-time 4 "https://wttr.in/${query}?format=%t|%w" 2>/dev/null | tr -d '\n')
+weather=$(omarchy-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data.instant.details | "\(.air_temperature | round)°C|\((.wind_speed * 3.6) | round) km/h"' 2>/dev/null)
 
 if [[ -z $weather ]]; then
   omarchy-i18n weather.unavailable
@@ -19,6 +18,5 @@ fi
 
 IFS='|' read -r temperature wind <<< "$weather"
 place=${place^}
-temperature=${temperature#+}
 
 omarchy-i18n weather.status "$place" "$temperature" "$wind"

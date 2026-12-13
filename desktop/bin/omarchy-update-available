@@ -1,46 +1,62 @@
 #!/bin/bash
 
-# omarchy:summary=Check whether Omarchy updates are available.
+# omarchy:summary=Check the package sources we use for updates (pacman, AUR, composer global, mise).
+#
+# Prints one "source: name old -> new" line per pending update and exits 0, or
+# prints "Everything is up to date" and exits 1. Sources that are not installed
+# or cannot be reached are skipped, so one failing source never hides the rest.
+#
+#   pacman    official repositories (checkupdates, from pacman-contrib)
+#   aur       only the packages listed in ~/.config/omarchy/update-aur.list, one
+#             name per line. Never "all foreign packages": some share a name with
+#             unrelated AUR software and would show updates that are not ours.
+#   composer  `composer global` packages the user asked for directly
+#   mise      tools mise manages (node, ...)
+#
+# --quiet prints nothing, only the exit code.
 
-set -euo pipefail
+set -uo pipefail
 
+quiet=false
+[[ ${1:-} == --quiet ]] && quiet=true
+
+AUR_LIST="$HOME/.config/omarchy/update-aur.list"
+TIMEOUT=${UPDATE_CHECK_TIMEOUT:-40}
 updates=()
 
-if [[ $OMARCHY_PATH != "/usr/local/share/desktop" ]]; then
-  upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-  if [[ -n $upstream ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet 2>/dev/null || true
+have() { command -v "$1" >/dev/null 2>&1; }
 
-    behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
-    if (( behind > 0 )); then
-      commit_label=commits
-      (( behind == 1 )) && commit_label=commit
-      updates+=("omarchy-dev-checkout $behind new $commit_label on $upstream")
-    fi
-  fi
+if have checkupdates; then
+  while IFS= read -r line; do
+    [[ -n $line ]] && updates+=("pacman: $line")
+  done < <(timeout "$TIMEOUT" checkupdates --nocolor 2>/dev/null)
 fi
 
-package=""
-if pacman -Qq omarchy-dev >/dev/null 2>&1; then
-  package=omarchy-dev
-elif pacman -Qq omarchy >/dev/null 2>&1; then
-  package=omarchy
+if have yay && [[ -s $AUR_LIST ]]; then
+  while IFS= read -r line; do
+    [[ -n $line ]] && updates+=("aur: ${line%% \[*}")
+  done < <(timeout "$TIMEOUT" yay -Qua 2>/dev/null |
+    awk 'NR == FNR { if ($1 !~ /^#/ && NF) want[$1] = 1; next } ($1 in want)' "$AUR_LIST" -)
 fi
 
-# Until the first omarchy update, any package counts: a machine installed from
-# older media needs one even when Omarchy's own package is current.
-if ! omarchy-done check first-update; then
-  mapfile -t pending < <(checkupdates --nocolor 2>/dev/null || true)
-  updates+=("${pending[@]}")
-elif [[ -n $package ]]; then
-  update=$(checkupdates --nocolor 2>/dev/null | awk -v package="$package" '$1 == package { print; exit }' || true)
-  [[ -z $update ]] || updates+=("$update")
+if have composer && have jq; then
+  while IFS= read -r line; do
+    [[ -n $line ]] && updates+=("composer: $line")
+  done < <(timeout "$TIMEOUT" composer global outdated --direct --no-interaction --format=json 2>/dev/null |
+    jq -r '(.installed // [])[] | select(.["latest-status"] != "up-to-date") | "\(.name) \(.version) -> \(.latest)"' 2>/dev/null)
 fi
 
-if (( ${#updates[@]} > 0 )); then
-  printf '%s\n' "${updates[@]}"
+if have mise && have jq; then
+  while IFS= read -r line; do
+    [[ -n $line ]] && updates+=("mise: $line")
+  done < <(timeout "$TIMEOUT" mise outdated --json 2>/dev/null |
+    jq -r 'to_entries[] | "\(.key) \(.value.current // "none") -> \(.value.latest)"' 2>/dev/null)
+fi
+
+if ((${#updates[@]} > 0)); then
+  $quiet || printf '%s\n' "${updates[@]}"
   exit 0
-else
-  echo "Omarchy is up to date"
-  exit 1
 fi
+
+$quiet || echo "Everything is up to date"
+exit 1

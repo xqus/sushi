@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# omarchy:summary=Print the MET Norway (yr.no) forecast JSON for the current weather location.
+#
+# The place comes from omarchy-weather-location's state file. With coordinates
+# it is used as is; with only a name, Kartverket's place-name register supplies
+# them; with nothing stored it is Oslo. Output is api.met.no's Locationforecast
+# compact JSON, or nothing and a non-zero exit when unreachable.
+
+LOC_FILE="$HOME/.local/state/omarchy/settings/weather.json"
+UA="sushi-weather/1.0"
+lat=59.9139
+lon=10.7522
+
+if [[ -s $LOC_FILE ]]; then
+  stored=$(jq -r '[.latitude, .longitude, .name] | map(. // "" | tostring) | join("|")' "$LOC_FILE" 2>/dev/null)
+  IFS='|' read -r s_lat s_lon s_name <<<"$stored"
+  if [[ $s_lat =~ ^-?[0-9]+(\.[0-9]+)?$ && $s_lon =~ ^-?[0-9]+(\.[0-9]+)?$ ]]; then
+    lat=$s_lat
+    lon=$s_lon
+  elif [[ -n $s_name ]]; then
+    found=$(curl -fsS --max-time 5 --get --data-urlencode "sok=$s_name" \
+      "https://ws.geonorge.no/stedsnavn/v1/sted?fuzzy=true&utkoordsys=4258&treffPerSide=1" 2>/dev/null |
+      jq -r '.navn[0].representasjonspunkt | select(. != null) | "\(.nord)|\(.["øst"])"' 2>/dev/null)
+    [[ -n $found ]] || exit 1
+    IFS='|' read -r lat lon <<<"$found"
+  fi
+fi
+
+printf -v lat '%.4f' "$lat"
+printf -v lon '%.4f' "$lon"
+exec curl -fsS --max-time "${WEATHER_TIMEOUT:-6}" -A "$UA" \
+  "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=$lat&lon=$lon"

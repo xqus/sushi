@@ -640,7 +640,8 @@ Panel {
     if (stale.length === 0) { publishFacts(); return }
     weatherProc.keys = stale
     weatherProc.points = stale.map(coordsFor)
-    weatherProc.command = ["curl", "-fsS", "--max-time", "8", Model.forecastUrl(stale.map(coordsFor))]
+    weatherProc.command = ["bash", "-c", 'for url; do curl -fsS --max-time 8 -A "sushi-weather/1.0" "$url"; printf "\\n\\036\\n"; done', "bash"]
+      .concat(Model.forecastUrls(stale.map(coordsFor)))
     weatherProc.running = true
   }
 

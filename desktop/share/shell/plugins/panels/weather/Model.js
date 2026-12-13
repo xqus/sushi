@@ -30,53 +30,76 @@ function parseLocationFile(raw) {
   }
 }
 
-// True when weather.json names no place: the panel then reports for wherever
-// geo.omarchy.org places this network.
+// A neutral Norwegian default (Oslo) for when weather.json names no place.
+// There is deliberately no IP lookup: pick your own place in the panel.
+var DEFAULT_LOCATION = { name: "Oslo", latitude: 59.9139, longitude: 10.7522, country: "NO" }
+
+// True when weather.json names no place.
 function isAutoLocation(state) {
   var s = state || {}
   return String(s.name || "") === "" && (s.latitude === null || s.latitude === undefined)
 }
 
-// The location to report for: the stored one, or with none stored, the one
-// geo.omarchy.org detected. geo.omarchy.org answers in weather.json's shape, so
-// both come from parseLocationFile.
-function effectiveLocation(configured, detected) {
-  return isAutoLocation(configured) && detected ? detected : configured
+// The location to report for: the stored one, or the default.
+function effectiveLocation(configured) {
+  return isAutoLocation(configured) ? DEFAULT_LOCATION : configured
 }
 
-// wttr.in path segment for a configured location: exact coordinates when
-// both are present, the URL-encoded name as a fallback (hand-edited
-// weather.loc files may only carry a name), empty for IP auto-detect.
-function wttrLocationQuery(location, latitude, longitude) {
+// Stable "lat,lon" key (4 decimals, which is what api.met.no asks for) used to
+// notice location changes. Empty when the place has no coordinates.
+function locationQuery(latitude, longitude) {
   var lat = parseFloat(String(latitude))
   var lon = parseFloat(String(longitude))
-  if (!isNaN(lat) && !isNaN(lon)) return lat + "," + lon
-
-  var name = String(location || "").replace(/^\s+|\s+$/g, "")
-  return name === "" ? "" : encodeURIComponent(name)
+  if (isNaN(lat) || isNaN(lon)) return ""
+  return lat.toFixed(4) + "," + lon.toFixed(4)
 }
 
-// Open-Meteo geocoding response → suggestion rows for the location picker.
+// MET Norway (yr.no) Locationforecast 2.0, compact format.
+function metForecastUrl(latitude, longitude) {
+  var q = locationQuery(latitude, longitude).split(",")
+  return "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + q[0] + "&lon=" + q[1]
+}
+
+// Kartverket place-name search (Sentralt stedsnavnregister).
+function geocodingUrl(query) {
+  return "https://ws.geonorge.no/stedsnavn/v1/sted?sok=" + encodeURIComponent(String(query || "")) +
+    "&fuzzy=true&treffPerSide=8&utkoordsys=4258"
+}
+
+// Kartverket response → suggestion rows for the location picker. Prefers
+// populated places over farms and terrain with the same name.
+var PLACE_RANK = { "By": 0, "Tettsted": 0, "Tettbebyggelse": 1, "Bygd": 1, "Kommune": 2, "Bydel": 2, "Grend": 3 }
 function parseGeocodingResults(raw) {
   try {
     var data = JSON.parse(String(raw || "{}"))
-    var results = data.results
-    if (!results || !results.length) return []
+    var places = data.navn
+    if (!places || !places.length) return []
 
-    var out = []
-    for (var i = 0; i < results.length; i++) {
-      var r = results[i]
-      if (!r || !r.name || r.latitude === undefined || r.longitude === undefined) continue
-      var region = [r.admin1, r.country].filter(function(part) { return !!part }).join(", ")
-      out.push({
-        name: String(r.name),
-        description: region,
-        latitude: r.latitude,
-        longitude: r.longitude,
-        country: countryCode(r.country_code)
+    var rows = []
+    for (var i = 0; i < places.length; i++) {
+      var p = places[i]
+      var point = p && p.representasjonspunkt
+      var names = p && p.stedsnavn
+      if (!point || !names || !names.length) continue
+      var name = names[0]["skrivem\u00e5te"]
+      var lat = point.nord
+      var lon = point["\u00f8st"]
+      if (!name || lat === undefined || lon === undefined) continue
+      var kommune = p.kommuner && p.kommuner[0] ? p.kommuner[0].kommunenavn : ""
+      var fylke = p.fylker && p.fylker[0] ? p.fylker[0].fylkesnavn : ""
+      var rank = PLACE_RANK[p.navneobjekttype]
+      rows.push({
+        name: String(name),
+        description: [kommune !== String(name) ? kommune : "", fylke].filter(function(x) { return !!x }).join(", "),
+        latitude: lat,
+        longitude: lon,
+        country: "NO",
+        rank: rank === undefined ? 9 : rank,
+        order: i
       })
     }
-    return out
+    rows.sort(function(a, b) { return a.rank - b.rank || a.order - b.order })
+    return rows.slice(0, 5)
   } catch (e) {
     return []
   }
@@ -165,80 +188,118 @@ function dayName(dateString, formatter) {
   return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()]
 }
 
-function openMeteoForecastDays(dailyForecastReport, todayString) {
-  var daily = dailyForecastReport && dailyForecastReport.daily ? dailyForecastReport.daily : null
-  if (!daily || !daily.time) return []
+function pad2(n) { return (n < 10 ? "0" : "") + n }
+
+// "yyyy-MM-dd" in the machine's local time zone.
+function localDateString(date) {
+  return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate())
+}
+
+function metTimeseries(report) {
+  var props = report && report.properties
+  return props && props.timeseries ? props.timeseries : []
+}
+
+// "Feels like": wind chill (Environment Canada formula, the one yr.no style
+// reports use) in cold wind; the air temperature otherwise.
+function feelsLike(tempC, windMs) {
+  var t = Number(tempC)
+  var v = Number(windMs) * 3.6
+  if (isNaN(t) || isNaN(v)) return t
+  if (t > 10 || v <= 4.8) return t
+  var p = Math.pow(v, 0.16)
+  return 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p
+}
+
+function metSymbolOf(data) {
+  if (!data) return ""
+  var block = data.next_1_hours || data.next_6_hours || data.next_12_hours
+  return block && block.summary ? String(block.summary.symbol_code || "") : ""
+}
+
+// Current conditions in the shape the panel reads: the latest forecast hour
+// that has started. Metric in, both unit systems out.
+function metCurrentCondition(report, nowMs) {
+  var series = metTimeseries(report)
+  if (!series.length) return null
+  var now = nowMs === undefined ? Date.now() : nowMs
+  var entry = series[0]
+  for (var i = 0; i < series.length; ++i) {
+    if (new Date(series[i].time).getTime() > now) break
+    entry = series[i]
+  }
+  var d = entry.data && entry.data.instant && entry.data.instant.details
+  if (!d || d.air_temperature === undefined) return null
+
+  var windMs = d.wind_speed === undefined ? 0 : d.wind_speed
+  var feels = feelsLike(d.air_temperature, windMs)
+  var symbol = metSymbolOf(entry.data)
+  return {
+    temp_C: roundedTemp(d.air_temperature),
+    temp_F: roundedTemp(celsiusToFahrenheit(d.air_temperature)),
+    FeelsLikeC: roundedTemp(feels),
+    FeelsLikeF: roundedTemp(celsiusToFahrenheit(feels)),
+    windspeedKmph: roundedTemp(windMs * 3.6),
+    windspeedMiles: roundedTemp(windMs * 2.236936),
+    humidity: roundedTemp(d.relative_humidity),
+    symbol: symbol,
+    isDay: /_night$/.test(symbol) ? 0 : 1
+  }
+}
+
+// The next three days after today: min/max over each local calendar day, and
+// the symbol nearest midday.
+function metForecastDays(report, todayString) {
+  var series = metTimeseries(report)
+  var byDate = {}
+  var order = []
+  for (var i = 0; i < series.length; ++i) {
+    var when = new Date(series[i].time)
+    if (isNaN(when.getTime())) continue
+    var date = localDateString(when)
+    if (!isFutureForecastDate(date, todayString)) continue
+    var data = series[i].data || {}
+    var details = data.instant && data.instant.details
+    if (!details || details.air_temperature === undefined) continue
+
+    var day = byDate[date]
+    if (!day) {
+      day = byDate[date] = { date: date, max: -Infinity, min: Infinity, bestDist: 99, symbol: "" }
+      order.push(date)
+    }
+    var six = data.next_6_hours && data.next_6_hours.details
+    var hi = six && six.air_temperature_max !== undefined ? six.air_temperature_max : details.air_temperature
+    var lo = six && six.air_temperature_min !== undefined ? six.air_temperature_min : details.air_temperature
+    day.max = Math.max(day.max, hi, details.air_temperature)
+    day.min = Math.min(day.min, lo, details.air_temperature)
+
+    var symbol = data.next_6_hours && data.next_6_hours.summary ? data.next_6_hours.summary.symbol_code
+      : (data.next_12_hours && data.next_12_hours.summary ? data.next_12_hours.summary.symbol_code : "")
+    var dist = Math.abs(when.getHours() + when.getMinutes() / 60 - 13)
+    if (symbol && dist < day.bestDist) {
+      day.bestDist = dist
+      day.symbol = String(symbol)
+    }
+  }
 
   var result = []
-  for (var i = 0; i < daily.time.length && result.length < 3; ++i) {
-    var date = daily.time[i]
-    if (!isFutureForecastDate(date, todayString)) continue
-
-    var maxC = daily.temperature_2m_max ? daily.temperature_2m_max[i] : ""
-    var minC = daily.temperature_2m_min ? daily.temperature_2m_min[i] : ""
+  for (var j = 0; j < order.length && result.length < 3; ++j) {
+    var d = byDate[order[j]]
     result.push({
-      date: date,
-      maxtempC: roundedTemp(maxC),
-      mintempC: roundedTemp(minC),
-      maxtempF: roundedTemp(celsiusToFahrenheit(maxC)),
-      mintempF: roundedTemp(celsiusToFahrenheit(minC)),
-      openMeteoWeatherCode: daily.weather_code ? daily.weather_code[i] : null
+      date: d.date,
+      maxtempC: roundedTemp(d.max),
+      mintempC: roundedTemp(d.min),
+      maxtempF: roundedTemp(celsiusToFahrenheit(d.max)),
+      mintempF: roundedTemp(celsiusToFahrenheit(d.min)),
+      symbol: d.symbol
     })
   }
   return result
 }
 
-// Open-Meteo bundles current conditions with the daily forecast request and
-// answers far faster than wttr.in. Normalize them to wttr's
-// current_condition shape so the panel can use either source
-// interchangeably. Open-Meteo reports metric (°C, km/h).
-function openMeteoCurrentCondition(dailyForecastReport) {
-  var current = dailyForecastReport && dailyForecastReport.current ? dailyForecastReport.current : null
-  if (!current || current.temperature_2m === undefined || current.temperature_2m === null) return null
-  return {
-    temp_C: roundedTemp(current.temperature_2m),
-    temp_F: roundedTemp(celsiusToFahrenheit(current.temperature_2m)),
-    FeelsLikeC: roundedTemp(current.apparent_temperature),
-    FeelsLikeF: roundedTemp(celsiusToFahrenheit(current.apparent_temperature)),
-    windspeedKmph: roundedTemp(current.wind_speed_10m),
-    windspeedMiles: roundedTemp(current.wind_speed_10m * 0.621371),
-    humidity: roundedTemp(current.relative_humidity_2m),
-    openMeteoWeatherCode: current.weather_code,
-    isDay: current.is_day
-  }
-}
-
 function currentIcon(current, fallback) {
-  if (!current) return fallback || ""
-  if (current.openMeteoWeatherCode !== undefined && current.openMeteoWeatherCode !== null)
-    return iconForOpenMeteoCode(current.openMeteoWeatherCode, Number(current.isDay) === 0)
-  if (current.weatherCode !== undefined && current.weatherCode !== null)
-    return iconForCode(current.weatherCode, false)
-  return fallback || ""
-}
-
-// wttr.in has no day/night flag. Use its icon only to fill an empty initial
-// state, never to replace a day/night-aware icon resolved by Open-Meteo.
-function provisionalCurrentIcon(current, resolvedIcon) {
-  return resolvedIcon || currentIcon(current, "")
-}
-
-function weatherResponseCompletesSave(hasConfiguredCoordinates, source) {
-  return hasConfiguredCoordinates ? source === "open-meteo" : source === "wttr"
-}
-
-function wttrNextForecastDays(report, todayString) {
-  var days = report && report.weather ? report.weather : []
-  var result = []
-  for (var i = 0; i < days.length && result.length < 3; ++i) {
-    if (isFutureForecastDate(days[i].date, todayString)) result.push(days[i])
-  }
-  return result
-}
-
-function buildForecastDays(report, dailyForecastReport, todayString) {
-  var days = openMeteoForecastDays(dailyForecastReport, todayString)
-  return days.length > 0 ? days : wttrNextForecastDays(report, todayString)
+  if (!current || !current.symbol) return fallback || ""
+  return iconForMetSymbol(current.symbol)
 }
 
 function bareTempForDay(day, kind, useImperial, fmt) {
@@ -251,34 +312,25 @@ function bareTempForDay(day, kind, useImperial, fmt) {
 }
 
 function dayIcon(day) {
-  if (!day) return ""
-  if (day.openMeteoWeatherCode !== undefined && day.openMeteoWeatherCode !== null)
-    return iconForOpenMeteoCode(day.openMeteoWeatherCode)
-  if (!day.hourly || day.hourly.length === 0) return ""
-
-  var best = day.hourly[0]
-  var bestDist = 9999
-  for (var i = 0; i < day.hourly.length; ++i) {
-    var t = parseInt(String(day.hourly[i].time || "0"), 10)
-    var dist = Math.abs(t - 1200)
-    if (dist < bestDist) {
-      bestDist = dist
-      best = day.hourly[i]
-    }
-  }
-  return iconForCode(best.weatherCode, false)
+  return day && day.symbol ? iconForMetSymbol(day.symbol) : ""
 }
 
-function iconForOpenMeteoCode(code, night) {
-  var c = parseInt(String(code || "0"), 10)
-  if (c === 0) return iconForCode(113, night)
-  if (c === 1 || c === 2) return iconForCode(116, night)
-  if (c === 3) return iconForCode(119, night)
-  if (c === 45 || c === 48) return iconForCode(143, night)
-  if (c === 51 || c === 53 || c === 55 || c === 56 || c === 57 || c === 61) return iconForCode(266, night)
-  if (c === 63 || c === 65 || c === 66 || c === 67 || c === 80 || c === 81 || c === 82) return iconForCode(308, night)
-  if (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return iconForCode(338, night)
-  if (c === 95 || c === 96 || c === 99) return iconForCode(389, night)
+// yr.no symbol codes ("partlycloudy_night", "lightrainandthunder", ...) → the
+// weather-code glyph table below. Night variants only change sun/moon glyphs.
+function iconForMetSymbol(symbol) {
+  var s = String(symbol || "")
+  var night = /_night$/.test(s)
+  var base = s.replace(/_(day|night|polartwilight)$/, "")
+  if (base === "") return iconForCode(119, false)
+  if (/thunder/.test(base)) return iconForCode(389, night)
+  if (/sleet/.test(base)) return iconForCode(317, night)
+  if (/snow/.test(base)) return iconForCode(338, night)
+  if (/^lightrain/.test(base)) return iconForCode(266, night)
+  if (/rain/.test(base)) return iconForCode(296, night)
+  if (base === "clearsky") return iconForCode(113, night)
+  if (base === "fair" || base === "partlycloudy") return iconForCode(116, night)
+  if (base === "cloudy") return iconForCode(119, night)
+  if (base === "fog") return iconForCode(143, night)
   return iconForCode(119, night)
 }
 
@@ -305,7 +357,9 @@ if (typeof module !== "undefined") {
     parseLocationFile: parseLocationFile,
     isAutoLocation: isAutoLocation,
     effectiveLocation: effectiveLocation,
-    wttrLocationQuery: wttrLocationQuery,
+    locationQuery: locationQuery,
+    metForecastUrl: metForecastUrl,
+    geocodingUrl: geocodingUrl,
     parseGeocodingResults: parseGeocodingResults,
     locationCommit: locationCommit,
     isFutureForecastDate: isFutureForecastDate,
@@ -318,16 +372,14 @@ if (typeof module !== "undefined") {
     measurementLocale: measurementLocale,
     shouldUseImperial: shouldUseImperial,
     dayName: dayName,
-    openMeteoForecastDays: openMeteoForecastDays,
-    openMeteoCurrentCondition: openMeteoCurrentCondition,
+    feelsLike: feelsLike,
+    metCurrentCondition: metCurrentCondition,
+    metForecastDays: metForecastDays,
     currentIcon: currentIcon,
-    provisionalCurrentIcon: provisionalCurrentIcon,
-    weatherResponseCompletesSave: weatherResponseCompletesSave,
-    wttrNextForecastDays: wttrNextForecastDays,
-    buildForecastDays: buildForecastDays,
     bareTempForDay: bareTempForDay,
     dayIcon: dayIcon,
-    iconForOpenMeteoCode: iconForOpenMeteoCode,
-    iconForCode: iconForCode
+    iconForMetSymbol: iconForMetSymbol,
+    iconForCode: iconForCode,
+    DEFAULT_LOCATION: DEFAULT_LOCATION
   }
 }
