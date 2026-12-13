@@ -14,13 +14,12 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Files | Yazi (terminal, app-id `org.sushi.files`); pcmanfm-qt opens folder links | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Yazi |
 | Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |
 | PDF | Papers | `xdg-mime default <app>.desktop application/pdf` |
-| Email links | HEY web app | `xdg-mime default <app>.desktop x-scheme-handler/mailto` |
 
 Each `sushi default` command prints the current choice when run without an argument, and the same choices are in the menu under Setup > Defaults. `sushi install terminal <name>` installs a terminal and switches to it; `sushi install browser <name>` only installs, so change the browser with `sushi default browser <name>`, which installs a missing one first. The terminal is reached through `xdg-terminal-exec` (`$TERMINAL`), and every editor through `sushi-launch-editor` (`$EDITOR`), so bindings and scripts that use those follow the choice.
 
 `xdg-mime default` writes `~/.config/mimeapps.list`, which overrides Sushi's defaults in `/usr/share/applications/mimeapps.list`. Leave `~/.config/hyprland-mimeapps.list` alone: it routes web links through `sushi-browser.desktop`, which opens them in whichever browser is the default.
 
-Sushi also ships Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the HEY, ChatGPT and Grok web apps. `sushi menu keybindings --print` shows which of them have hotkeys.
+Sushi also ships Obsidian, LibreOffice, Pinta, LocalSend, btop (Activity), and the ChatGPT and Grok web apps. `sushi menu keybindings --print` shows which of them have hotkeys.
 
 ## Web Apps and TUIs
 

@@ -38,7 +38,7 @@ o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")  -- a
 o.bind("SUPER + SHIFT + B", "Browser", { sushi = "browser" })     -- runs sushi-launch-browser (the default browser)
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian" })    -- launch wraps with uwsm-app
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })  -- focus the window if it's already open
-o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://app.hey.com" })  -- open a URL as a web app (add focus = true to reuse its window)
+o.bind("SUPER + SHIFT + E", "Email", { webapp = "https://mail.example.com" })  -- open a URL as a web app (add focus = true to reuse its window)
 o.bind("SUPER + SHIFT + D", "Docker", { tui = "lazydocker" })       -- run a TUI in the default terminal (add focus = true to reuse its window)
 o.bind("SUPER + M", "Theme menu", { menu = "theme" })              -- toggle a Sushi menu route
 o.bind("SUPER + N", "Network", { panel = "sushi.network" })      -- toggle a shell panel
@@ -62,7 +62,7 @@ Example - rebinding SUPER+F (which is bound to fullscreen by default):
 o.rebind("SUPER + F", "File manager", { sushi = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) are on by default. To drop them, uncomment `sushi_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.sushi")` line, or it's read too late); `sushi_default_bindings = false` there drops every Sushi binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the ChatGPT web app, and so on) are on by default. To drop them, uncomment `sushi_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.sushi")` line, or it's read too late); `sushi_default_bindings = false` there drops every Sushi binding.
 
 ## Look and Feel
 
