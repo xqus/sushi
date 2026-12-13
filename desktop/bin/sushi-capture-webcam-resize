@@ -1,20 +1,20 @@
 #!/bin/bash
 
-# omarchy:summary=Resize the active webcam recording overlay
-# omarchy:group=capture
-# omarchy:args=<smaller|larger|reset|small|medium|large>
-# omarchy:examples=omarchy capture webcam resize smaller | omarchy-capture-webcam-resize reset
+# sushi:summary=Resize the active webcam recording overlay
+# sushi:group=capture
+# sushi:args=<smaller|larger|reset|small|medium|large>
+# sushi:examples=sushi capture webcam resize smaller | sushi-capture-webcam-resize reset
 
 set -euo pipefail
 
 readonly MARGIN=40
-# Has to resolve to whatever omarchy-capture-screenrecording writes, fallback
+# Has to resolve to whatever sushi-capture-screenrecording writes, fallback
 # included, or a recording without a session runtime dir anchors the camera to
 # the whole monitor instead of the region it recorded.
-readonly REGION_FILE="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy}/omarchy-screenrecord-region"
+readonly REGION_FILE="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sushi}/sushi-screenrecord-region"
 
 usage() {
-  echo "Usage: omarchy-capture-webcam-resize <smaller|larger|reset|small|medium|large>" >&2
+  echo "Usage: sushi-capture-webcam-resize <smaller|larger|reset|small|medium|large>" >&2
   exit 1
 }
 

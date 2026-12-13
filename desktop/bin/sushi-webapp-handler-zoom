@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Open Zoom web meetings from browser protocol links
-# omarchy:args=[url]
+# sushi:summary=Open Zoom web meetings from browser protocol links
+# sushi:args=[url]
 
 url="${1:-}"
 web_url="https://app.zoom.us/wc/home"
@@ -22,4 +22,4 @@ if [[ $url != *[[:cntrl:]]* && ${url,,} =~ ^zoom(mtg|us):// ]]; then
   fi
 fi
 
-exec omarchy-launch-webapp "$web_url"
+exec sushi-launch-webapp "$web_url"

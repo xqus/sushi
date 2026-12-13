@@ -1,24 +1,24 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set how dates, times, numbers and units are written
-# omarchy:args=[<code>|list|default]
-# omarchy:examples=omarchy region formats | omarchy region formats en-DK | omarchy region formats default | omarchy region formats list
+# sushi:summary=Show or set how dates, times, numbers and units are written
+# sushi:args=[<code>|list|default]
+# sushi:examples=sushi region formats | sushi region formats en-DK | sushi region formats default | sushi region formats list
 
 set -euo pipefail
 
-locales_json=$OMARCHY_PATH/default/i18n/locales.json
-regions_json=$OMARCHY_PATH/default/i18n/regions.json
-samples_json=$OMARCHY_PATH/default/i18n/format-samples.json
+locales_json=$SUSHI_PATH/default/i18n/locales.json
+regions_json=$SUSHI_PATH/default/i18n/regions.json
+samples_json=$SUSHI_PATH/default/i18n/format-samples.json
 
-source omarchy-locale-session
+source sushi-locale-session
 
 # The categories that say how things are written. LANG and LC_MESSAGES stay
 # with the language, so the interface keeps speaking it.
 categories=(LC_TIME LC_NUMERIC LC_MONETARY LC_MEASUREMENT LC_PAPER)
 
-# uwsm sources this at login after 50-omarchy-language, so these win over the
+# uwsm sources this at login after 50-sushi-language, so these win over the
 # LANG it sets for the categories they name.
-session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/51-omarchy-region
+session_env=${XDG_CONFIG_HOME:-$HOME/.config}/uwsm/env.d/51-sushi-region
 
 # Every code a format choice can name: the regions, then the languages, whose
 # locales are their own regions'.
@@ -64,9 +64,9 @@ set_region() {
   local code=$1 locale name
   locale=$(locale_for "$code")
   if [[ -z $locale ]]; then
-    echo "Usage: omarchy-region-formats [<code>|list|default]" >&2
+    echo "Usage: sushi-region-formats [<code>|list|default]" >&2
     echo "Unknown region code: $code" >&2
-    echo "Run 'omarchy-region-formats list' to see the available codes." >&2
+    echo "Run 'sushi-region-formats list' to see the available codes." >&2
     exit 1
   fi
   name=$(name_for "$code")
@@ -81,19 +81,19 @@ set_region() {
   done
   mkdir -p "$(dirname "$session_env")"
   {
-    echo "# How dates, times, numbers and units are written, set by omarchy-region-formats (Setup > Region > Formats)."
+    echo "# How dates, times, numbers and units are written, set by sushi-region-formats (Setup > Region > Formats)."
     printf 'export %s\n' "${assignments[@]}"
   } >"$session_env"
   apply_session_env "${assignments[@]}"
 
-  omarchy-notification-send -g 󰃰 "$(omarchy-i18n region.changed "$name")" "$(omarchy-i18n language.newApps)"
+  sushi-notification-send -g 󰃰 "$(sushi-i18n region.changed "$name")" "$(sushi-i18n language.newApps)"
 }
 
 follow_language() {
   rm -f "$session_env"
   apply_session_env "${categories[@]/%/=}"
 
-  omarchy-notification-send -g 󰃰 "$(omarchy-i18n region.followsLanguage)" "$(omarchy-i18n language.newApps)"
+  sushi-notification-send -g 󰃰 "$(sushi-i18n region.followsLanguage)" "$(sushi-i18n language.newApps)"
 }
 
 case "${1:-}" in

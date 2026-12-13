@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or adjust brightness on the focused display.
-# omarchy:args=[--no-osd] [--monitor name] [+N%|N%-|N%|off|on]
-# omarchy:examples=omarchy brightness display | omarchy brightness display +5% | omarchy brightness display --monitor DP-1 50% | omarchy brightness display off | omarchy brightness display on
+# sushi:summary=Show or adjust brightness on the focused display.
+# sushi:args=[--no-osd] [--monitor name] [+N%|N%-|N%|off|on]
+# sushi:examples=sushi brightness display | sushi brightness display +5% | sushi brightness display --monitor DP-1 50% | sushi brightness display off | sushi brightness display on
 
 no_osd=0
 monitor=""
@@ -40,14 +40,14 @@ backlight_brightness() {
   parse_brightnessctl_percent "$out"
 }
 
-[[ -n $monitor ]] || monitor="$(omarchy-hyprland-monitor-focused 2>/dev/null || true)"
+[[ -n $monitor ]] || monitor="$(sushi-hyprland-monitor-focused 2>/dev/null || true)"
 
 monitor_is_internal() {
   [[ $monitor =~ ^(eDP|LVDS|DSI)- ]]
 }
 
 use_apple_display() {
-  ! monitor_is_internal && omarchy-hyprland-monitor-focused-apple "$monitor"
+  ! monitor_is_internal && sushi-hyprland-monitor-focused-apple "$monitor"
 }
 
 use_ddc_display() {
@@ -79,16 +79,16 @@ use_backlight_display() {
 
 if (( $# == 0 )); then
   if use_apple_display; then
-    omarchy-brightness-display-apple
+    sushi-brightness-display-apple
     exit
   elif use_ddc_display; then
-    omarchy-brightness-display-ddc "$monitor"
+    sushi-brightness-display-ddc "$monitor"
     exit
   elif ! use_backlight_display; then
     exit 1
   fi
 
-  device="$(omarchy-hw-display)" || exit 1
+  device="$(sushi-hw-display)" || exit 1
   backlight_brightness "$device"
   exit
 fi
@@ -97,11 +97,11 @@ step="$1"
 
 # The battery service counts screen-on time for the power panel's usage history.
 if [[ $step == "off" ]]; then
-  omarchy-shell -q battery screen off >/dev/null 2>&1 &
+  sushi-shell -q battery screen off >/dev/null 2>&1 &
   hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' >/dev/null 2>&1
   exit 0
 elif [[ $step == "on" ]]; then
-  omarchy-shell -q battery screen on >/dev/null 2>&1 &
+  sushi-shell -q battery screen on >/dev/null 2>&1 &
   # Skip the dispatch when every active display is already lit: a redundant
   # DPMS enable right after system resume forces another modeset, which blanks
   # the panel for a beat (visible flash at the unlock screen).
@@ -112,23 +112,23 @@ fi
 
 # Drop overlapping brightness key events so concurrent invocations do not race.
 # Hardware key repeat present on some devices can otherwise glitch OSD rendering.
-exec {lock_fd}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-brightness-display.lock"
+exec {lock_fd}>"${XDG_RUNTIME_DIR:-/tmp}/sushi-brightness-display.lock"
 flock -n "$lock_fd" || exit 0
 
 if use_apple_display; then
   if (( no_osd )); then
-    omarchy-brightness-display-apple --no-osd "$step"
+    sushi-brightness-display-apple --no-osd "$step"
   else
-    omarchy-brightness-display-apple "$step"
+    sushi-brightness-display-apple "$step"
   fi
 elif use_ddc_display; then
-  brightness="$(omarchy-brightness-display-ddc "$monitor" "$step")" || exit 1
-  (( no_osd )) || omarchy-osd -i brightness -p "$brightness"
+  brightness="$(sushi-brightness-display-ddc "$monitor" "$step")" || exit 1
+  (( no_osd )) || sushi-osd -i brightness -p "$brightness"
 elif ! use_backlight_display; then
   exit 1
 else
   # Current device highlighted
-  device="$(omarchy-hw-display)" || exit 1
+  device="$(sushi-hw-display)" || exit 1
 
   # Current brightness percentage
   current=$(backlight_brightness "$device") || exit 1
@@ -162,6 +162,6 @@ else
   # Show the new brightness in OSD
   if (( !no_osd )); then
     new_percent=$(parse_brightnessctl_percent "$set_out") || new_percent=$(backlight_brightness "$device")
-    omarchy-osd -i brightness -p "$new_percent"
+    sushi-osd -i brightness -p "$new_percent"
   fi
 fi

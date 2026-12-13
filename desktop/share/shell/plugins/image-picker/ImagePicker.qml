@@ -12,15 +12,15 @@ import "ImagePickerModel.js" as ImagePickerModel
 Item {
   id: root
 
-  // Injected by omarchy-shell; defaults to the session OMARCHY_PATH.
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  // Injected by sushi-shell; defaults to the session SUSHI_PATH.
+  property string sushiPath: Quickshell.env("SUSHI_PATH")
   property string stateHome: Quickshell.env("HOME") + "/.local/state"
-  property string userThemesPath: Quickshell.env("HOME") + "/.config/omarchy/themes"
-  property string imageDirs: Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIRS") || Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIR") || Quickshell.env("OMARCHY_STOCK_BACKGROUNDS_DIR") || (stateHome + "/omarchy/current/theme/backgrounds")
+  property string userThemesPath: Quickshell.env("HOME") + "/.config/sushi/themes"
+  property string imageDirs: Quickshell.env("SUSHI_IMAGE_SELECTOR_DIRS") || Quickshell.env("SUSHI_IMAGE_SELECTOR_DIR") || Quickshell.env("SUSHI_STOCK_BACKGROUNDS_DIR") || (stateHome + "/sushi/current/theme/backgrounds")
   property string imageRows: ""
   property string loadedImageRows: ""
-  property string selectionFile: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTION_FILE") || Quickshell.env("OMARCHY_BACKGROUND_SELECTION_FILE")
-  property string selectedImage: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTED")
+  property string selectionFile: Quickshell.env("SUSHI_IMAGE_SELECTOR_SELECTION_FILE") || Quickshell.env("SUSHI_BACKGROUND_SELECTION_FILE")
+  property string selectedImage: Quickshell.env("SUSHI_IMAGE_SELECTOR_SELECTED")
   property int selectedIndex: 0
   property bool imagesLoaded: false
   property bool opened: false
@@ -97,7 +97,7 @@ Item {
   }
 
   function scriptPath(name) {
-    return omarchyPath + "/shell/plugins/image-picker/" + name
+    return sushiPath + "/shell/plugins/image-picker/" + name
   }
 
   function focusPicker() {
@@ -244,7 +244,7 @@ Item {
     if (themeMode) {
       themeMode = false
       root.opened = false
-      if (path) Util.execArgv(["omarchy-theme-set", nameForPath(path)])
+      if (path) Util.execArgv(["sushi-theme-set", nameForPath(path)])
       return
     }
 
@@ -253,7 +253,7 @@ Item {
       root.opened = false
       if (path) {
         root.currentBackgroundPath = path
-        Util.execArgv(["omarchy-theme-bg-set", path])
+        Util.execArgv(["sushi-theme-bg-set", path])
       }
       return
     }
@@ -395,7 +395,7 @@ Item {
     onTriggered: {
       if (root.opened && root.themeMode && !introPrepare.running) {
         introPrepare.theme = root.nameForPath(root.currentPath())
-        introPrepare.command = ["omarchy-theme-bg-boot-intro", "--prepare-theme", root.nameForPath(root.currentPath())]
+        introPrepare.command = ["sushi-theme-bg-boot-intro", "--prepare-theme", root.nameForPath(root.currentPath())]
         introPrepare.running = true
       }
     }
@@ -487,7 +487,7 @@ Item {
       if (rows) {
         openBackgroundRows()
       } else {
-        Util.execDetached("omarchy-notification-send \"$(omarchy-i18n theme.noBackground)\" -t 2000")
+        Util.execDetached("sushi-notification-send \"$(sushi-i18n theme.noBackground)\" -t 2000")
       }
     } else if (changed && backgroundMode && opened) {
       if (rows) {
@@ -497,7 +497,7 @@ Item {
       } else {
         backgroundMode = false
         root.opened = false
-        Util.execDetached("omarchy-notification-send \"$(omarchy-i18n theme.noBackground)\" -t 2000")
+        Util.execDetached("sushi-notification-send \"$(sushi-i18n theme.noBackground)\" -t 2000")
       }
     }
   }
@@ -538,7 +538,7 @@ Item {
     pendingDeleteTheme = ""
   }
 
-  // Removal itself is omarchy-theme-remove's job (including its guards and
+  // Removal itself is sushi-theme-remove's job (including its guards and
   // notification); the picker only refreshes its rows once it finishes.
   function confirmDeleteTheme() {
     var name = pendingDeleteTheme
@@ -547,7 +547,7 @@ Item {
     if (!name || deleteThemeProc.running) return
     // Keep the user's place in the list once the deleted theme is gone.
     if (name === selectedThemeName()) deleteSelectionPath = ImagePickerModel.replacementSelectionPath(imageArray, selectedIndex, filterText)
-    deleteThemeProc.command = ["omarchy-theme-remove", name]
+    deleteThemeProc.command = ["sushi-theme-remove", name]
     deleteThemeProc.running = true
   }
 
@@ -572,7 +572,7 @@ Item {
 
   FileView {
     id: themeNameFile
-    path: root.stateHome + "/omarchy/current/theme.name"
+    path: root.stateHome + "/sushi/current/theme.name"
     watchChanges: true
     onFileChanged: {
       reload()
@@ -591,7 +591,7 @@ Item {
     id: backgroundRowsProc
     property bool queued: false
     property int activeGeneration: 0
-    command: [root.omarchyPath + "/bin/omarchy-theme-bg-switcher", "--print-rows"]
+    command: [root.sushiPath + "/bin/sushi-theme-bg-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: {
         if (backgroundRowsProc.activeGeneration !== root.backgroundRowsGeneration) return
@@ -611,7 +611,7 @@ Item {
     id: currentBackgroundProc
     property bool queued: false
     property int activeGeneration: 0
-    command: ["readlink", "-f", root.stateHome + "/omarchy/current/background"]
+    command: ["readlink", "-f", root.stateHome + "/sushi/current/background"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -619,7 +619,7 @@ Item {
         var resolved = String(text || "").trim()
         if (!resolved) return
         root.currentBackgroundPath = resolved
-        // If an external command (e.g. omarchy-theme-bg-next) changed the
+        // If an external command (e.g. sushi-theme-bg-next) changed the
         // wallpaper before this open, move the highlight to the current one as
         // long as the user hasn't navigated away from the initial selection.
         if (root.opened && root.backgroundMode && resolved !== root.selectedImage && root.currentPath() === root.initialBackgroundSelection) {
@@ -641,7 +641,7 @@ Item {
   Process {
     id: themeRowsProc
     property bool queued: false
-    command: [root.omarchyPath + "/bin/omarchy-theme-switcher", "--print-rows"]
+    command: [root.sushiPath + "/bin/sushi-theme-switcher", "--print-rows"]
     stdout: StdioCollector {
       onStreamFinished: root.updateThemeRows(String(text || "").trim())
     }
@@ -653,7 +653,7 @@ Item {
     }
   }
 
-  // The same listing omarchy-theme-remove offers interactively: real
+  // The same listing sushi-theme-remove offers interactively: real
   // directories under the user themes path, never symlinked working copies.
   Process {
     id: extraThemesProc
@@ -672,7 +672,7 @@ Item {
 
   Process {
     id: stockThemesProc
-    command: ["find", root.omarchyPath + "/themes", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\n"]
+    command: ["find", root.sushiPath + "/themes", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\n"]
     stdout: StdioCollector {
       onStreamFinished: root.stockThemeNames = ImagePickerModel.parseThemeNames(String(text || ""))
     }
@@ -736,7 +736,7 @@ Item {
     }
   }
 
-  // Lifecycle hooks invoked by omarchy-shell summon/hide. shell.summon(id,
+  // Lifecycle hooks invoked by sushi-shell summon/hide. shell.summon(id,
   // payloadJson) hands the JSON to open() here; shell.hide(id) calls close().
   // The shell host owns the stable `image-selector` IPC target and forwards
   // those lower-level positional calls here.
@@ -810,7 +810,7 @@ Item {
     id: panel
     shown: root.opened
     shownKeyboardFocus: root.imagesLoaded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.namespace: "omarchy-image-selector"
+    WlrLayershell.namespace: "sushi-image-selector"
 
     MouseArea {
       anchors.fill: parent

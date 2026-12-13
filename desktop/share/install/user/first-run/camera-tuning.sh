@@ -6,4 +6,4 @@
 
 set -euo pipefail
 
-omarchy-camera-tuning on
+sushi-camera-tuning on

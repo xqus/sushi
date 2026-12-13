@@ -1,9 +1,9 @@
 echo "Replace imv and mpv with Omaview"
 
-omarchy-pkg-add omaview
+sushi-pkg-add omaview
 
-# Omarchy's own Image Viewer (imv) and Media Player (mpv) launchers give way to
-# Omaview's Media Viewer. Only a copy still as Omarchy shipped it goes, so one
+# Sushi's own Image Viewer (imv) and Media Player (mpv) launchers give way to
+# Omaview's Media Viewer. Only a copy still as Sushi shipped it goes, so one
 # the user changed, or linked from their dotfiles, stays theirs.
 applications="$HOME/.local/share/applications"
 for entry in imv.desktop mpv.desktop; do
@@ -22,7 +22,7 @@ if [[ -d $applications ]]; then
   update-desktop-database "$applications"
 fi
 
-# imv and mpv-mpris go. mpv stays, as Omarchy's wallpaper engine, owe, plays
+# imv and mpv-mpris go. mpv stays, as Sushi's wallpaper engine, owe, plays
 # video wallpapers through it. A mimeapps.list line naming imv.desktop stops
-# resolving, and Omarchy's default, Omaview, opens those files instead.
-omarchy-pkg-drop imv mpv-mpris
+# resolving, and Sushi's default, Omaview, opens those files instead.
+sushi-pkg-drop imv mpv-mpris

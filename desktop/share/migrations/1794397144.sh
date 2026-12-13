@@ -27,7 +27,7 @@ if [[ -d $yaru && ! -e $yaru/index.theme ]] && ! pacman -Qqo "$yaru" &>/dev/null
   done
 fi
 
-# GTK and Qt apps that named a Yaru colour, Omarchy's old default, get the
+# GTK and Qt apps that named a Yaru colour, Sushi's old default, get the
 # Adwaita icons every theme uses now. An icon theme the user picked themselves
 # stays, and so
 # does the rest of their GTK appearance. Without a session bus the setting waits
@@ -38,5 +38,5 @@ fi
 
 qt_config="${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json"
 if [[ -f $qt_config && $(jq -r '.theme.iconTheme // empty' "$qt_config") == Yaru* ]]; then
-  omarchy-theme-set-qt
+  sushi-theme-set-qt
 fi

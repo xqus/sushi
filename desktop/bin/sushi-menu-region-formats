@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Pick how dates, times, numbers and units are written
-# omarchy:group=menu
-# omarchy:name=region
+# sushi:summary=Pick how dates, times, numbers and units are written
+# sushi:group=menu
+# sushi:name=region
 
 set -euo pipefail
 
-current=$(omarchy-region-formats)
+current=$(sushi-region-formats)
 icon=󰃰
 
 # Each row shows a sample, so the choice is made by what it looks like.
@@ -18,20 +18,20 @@ mark() {
   fi
 }
 
-same_label=$(omarchy-i18n region.sameAsLanguage)
-same_sample=$(jq -r --arg locale "$(omarchy-language locale)" '.[$locale] // empty' "$OMARCHY_PATH/default/i18n/format-samples.json")
+same_label=$(sushi-i18n region.sameAsLanguage)
+same_sample=$(jq -r --arg locale "$(sushi-language locale)" '.[$locale] // empty' "$SUSHI_PATH/default/i18n/format-samples.json")
 
 rows=("$(mark default)"$'\t'"$same_label"$'\t'"$same_sample")
 declare -A codes
 while IFS=$'\t' read -r code name sample; do
   rows+=("$(mark "$code")"$'\t'"$name"$'\t'"$sample")
   codes["$name"$'\t'"$sample"]=$code
-done < <(omarchy-region-formats list)
+done < <(sushi-region-formats list)
 
-selection=$(printf '%s\n' "${rows[@]}" | omarchy-menu-select "$(omarchy-i18n region.formatsTitle)" -- --width 520 --maxheight 520) || exit 0
+selection=$(printf '%s\n' "${rows[@]}" | sushi-menu-select "$(sushi-i18n region.formatsTitle)" -- --width 520 --maxheight 520) || exit 0
 
 if [[ ${selection%%$'\t'*} == "$same_label" ]]; then
-  omarchy-region-formats default
+  sushi-region-formats default
 elif [[ -n ${codes[$selection]:-} ]]; then
-  omarchy-region-formats "${codes[$selection]}"
+  sushi-region-formats "${codes[$selection]}"
 fi

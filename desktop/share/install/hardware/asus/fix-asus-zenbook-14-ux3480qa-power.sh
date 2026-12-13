@@ -1,8 +1,8 @@
 # Power management on the ASUS Zenbook 14 UX3480QA/UX3480QAB (Snapdragon X
 # X1-26-100, Qualcomm WCN6855).
 #
-# 1. Wi-Fi 6E power save: Omarchy disables Wi-Fi power save globally in
-#    omarchy-wifi-powersave.conf because Intel BE200/BE211 firmware drops links
+# 1. Wi-Fi 6E power save: Sushi disables Wi-Fi power save globally in
+#    sushi-wifi-powersave.conf because Intel BE200/BE211 firmware drops links
 #    and many cards add 20-300 ms latency spikes. On the UX3480QA's WCN6855
 #    (ath11k_pci, 6 GHz 160 MHz), power save drops settled idle power from
 #    2.37 W to 1.92 W (-0.45 to -0.48 W) with 4.9-14.1 ms idle-link latency.
@@ -16,15 +16,15 @@
 #    suspending them during pmic_glink USB-C negotiation causes "HS-PHY not in
 #    L2" / "HC died" with zero wakeup IRQs, killing USB-C docks and Ethernet.
 
-nm_conf_dir=${OMARCHY_ZENBOOK_UX3480QA_NM_CONF_DIR:-/etc/NetworkManager/conf.d}
-udev_rules_dir=${OMARCHY_ZENBOOK_UX3480QA_UDEV_RULES_DIR:-/etc/udev/rules.d}
-run_udev_dir=${OMARCHY_ZENBOOK_UX3480QA_RUN_UDEV_DIR:-/run/udev}
-platform_devices_dir=${OMARCHY_ZENBOOK_UX3480QA_PLATFORM_DEVICES_DIR:-/sys/bus/platform/devices}
+nm_conf_dir=${SUSHI_ZENBOOK_UX3480QA_NM_CONF_DIR:-/etc/NetworkManager/conf.d}
+udev_rules_dir=${SUSHI_ZENBOOK_UX3480QA_UDEV_RULES_DIR:-/etc/udev/rules.d}
+run_udev_dir=${SUSHI_ZENBOOK_UX3480QA_RUN_UDEV_DIR:-/run/udev}
+platform_devices_dir=${SUSHI_ZENBOOK_UX3480QA_PLATFORM_DEVICES_DIR:-/sys/bus/platform/devices}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "UX3480QA"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "UX3480QA"; then
   mkdir -p "$nm_conf_dir"
   cat >"$nm_conf_dir/zz-zenbook-14-ux3480qa-wifi-powersave.conf" <<'CONF'
-# Override omarchy-wifi-powersave.conf on the ASUS Zenbook 14 UX3480QA (WCN6855):
+# Override sushi-wifi-powersave.conf on the ASUS Zenbook 14 UX3480QA (WCN6855):
 # saves ~0.45-0.48 W on 6 GHz 160 MHz with 4.9-14.1 ms idle-link ping latency.
 [connection]
 wifi.powersave = 3
@@ -56,9 +56,9 @@ LABEL="zenbook_ux3480qa_power_end"
 RULES
 
   # Apply the rules immediately on a live booted system (first-boot setup,
-  # omarchy-apply-hardware, and upgrades), skipping install chroots where
+  # sushi-apply-hardware, and upgrades), skipping install chroots where
   # /run/udev is bind-mounted from the live ISO.
-  if [[ ($udev_rules_dir == "/etc/udev/rules.d" || -n ${OMARCHY_ZENBOOK_UX3480QA_RUN_UDEV_DIR:-}) && -d $run_udev_dir ]] &&
+  if [[ ($udev_rules_dir == "/etc/udev/rules.d" || -n ${SUSHI_ZENBOOK_UX3480QA_RUN_UDEV_DIR:-}) && -d $run_udev_dir ]] &&
     ! systemd-detect-virt --chroot -q 2>/dev/null &&
     command -v udevadm >/dev/null 2>&1; then
     udevadm control --reload >/dev/null 2>&1 || true

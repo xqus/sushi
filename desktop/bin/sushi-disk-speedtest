@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Measure live disk read and write speed
-# omarchy:args=[target-dir]
+# sushi:summary=Measure live disk read and write speed
+# sushi:args=[target-dir]
 
 set -e
 
 if [[ -n ${1:-} && ! -d $1 ]]; then
-  echo "Usage: omarchy-disk-speedtest [target-dir]" >&2
+  echo "Usage: sushi-disk-speedtest [target-dir]" >&2
   exit 2
 fi
 
-target_dir="${1:-${XDG_CACHE_HOME:-$HOME/.cache}/omarchy}"
+target_dir="${1:-${XDG_CACHE_HOME:-$HOME/.cache}/sushi}"
 phase_seconds=8
 parallel=4
 chunk_mb=4
@@ -125,7 +125,7 @@ echo "disk ${model:-$disk}"
 # back to the page cache -- and it makes every rewrite land in place instead
 # of churning the extent allocator, which run-to-run reproducibility depends
 # on.
-pending_file=$(mktemp /dev/shm/omarchy-disk-speedtest-XXXXXX.src)
+pending_file=$(mktemp /dev/shm/sushi-disk-speedtest-XXXXXX.src)
 exec {chunk_fd}<>"$pending_file"
 rm -f "$pending_file"
 pending_file=""

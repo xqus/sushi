@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# omarchy:summary=Configure the app dock
-# omarchy:group=dock
-# omarchy:subcommand=position [top|bottom|left|right] — Set the dock position, or print it when given none
-# omarchy:subcommand=visibility [always|first-app|hidden|off] — Keep the dock out always, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
-# omarchy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
-# omarchy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
-# omarchy:subcommand=pin <desktop-id> — Keep an app in the dock
-# omarchy:subcommand=unpin <desktop-id> — Remove an app from the dock
-# omarchy:subcommand=defaults — Restore the default dock settings and pinned apps
-# omarchy:examples=omarchy dock position left | omarchy dock visibility always | omarchy dock pin folio
+# sushi:summary=Configure the app dock
+# sushi:group=dock
+# sushi:subcommand=position [top|bottom|left|right] — Set the dock position, or print it when given none
+# sushi:subcommand=visibility [always|first-app|hidden|off] — Keep the dock out always, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
+# sushi:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
+# sushi:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
+# sushi:subcommand=pin <desktop-id> — Keep an app in the dock
+# sushi:subcommand=unpin <desktop-id> — Remove an app from the dock
+# sushi:subcommand=defaults — Restore the default dock settings and pinned apps
+# sushi:examples=sushi dock position left | sushi dock visibility always | sushi dock pin folio
 
 set -euo pipefail
 
-source omarchy-shell-config
+source sushi-shell-config
 
 usage() {
   cat <<USAGE
-Usage: omarchy dock <command> [args...]
+Usage: sushi dock <command> [args...]
 
   position [top|bottom|left|right]     Dock position; prints the current one
                                        when given none
@@ -66,7 +66,7 @@ restore_minimized() {
     hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", follow = false, window = \"address:$address\" })" >/dev/null
   done < <(hyprctl clients -j 2>/dev/null | jq -r '.[]
     | select(.workspace.name == "special:minimized")
-    | "\(.address) \(first((.tags // [])[] | select(test("^omarchy-minimized-from-[0-9]+$")) | sub("^omarchy-minimized-from-"; "")))"')
+    | "\(.address) \(first((.tags // [])[] | select(test("^sushi-minimized-from-[0-9]+$")) | sub("^sushi-minimized-from-"; "")))"')
 }
 
 # A shell.json from before this setting said autohide, which hid the dock
@@ -129,7 +129,7 @@ cmd_unpin() {
 # only when it changes. The toggle sits where Hyprland reads it, under XDG_STATE_HOME, as the
 # bar's does. A shell.json that can't be read changes nothing.
 sync_glass() {
-  local dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr"
+  local dir="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/toggles/hypr"
   local flag="$dir/dock-glassy.lua"
   local background visibility
 
@@ -137,7 +137,7 @@ sync_glass() {
   [[ -n $background && -n $visibility ]] || return 1
   if [[ $background != "none" && $visibility != "off" ]]; then
     [[ ! -f $flag ]] || return 0
-    mkdir -p "$dir" && cp "$OMARCHY_PATH/default/hypr/toggles/dock-glassy.lua" "$flag" || return 1
+    mkdir -p "$dir" && cp "$SUSHI_PATH/default/hypr/toggles/dock-glassy.lua" "$flag" || return 1
   else
     [[ -f $flag ]] || return 0
     rm -f "$flag" || return 1
@@ -145,7 +145,7 @@ sync_glass() {
 
   # The shell syncs as it starts, which an update does right after replacing
   # Hyprland's binary; that session picks the toggle up when it next reloads.
-  OMARCHY_RELOAD_SKIP_REPLACED=1 omarchy-restart-hyprctl
+  SUSHI_RELOAD_SKIP_REPLACED=1 sushi-restart-hyprctl
 }
 
 # The dock background is auto, glassy or none, and auto when never

@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Omarchy defaults.
+# sushi:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Sushi defaults.
 
-omarchy-refresh-config hypr/.luarc.json
-omarchy-refresh-config hypr/autostart.lua
-omarchy-refresh-config hypr/bindings.lua
-omarchy-refresh-config hypr/input.lua
-omarchy-refresh-config hypr/looknfeel.lua
-omarchy-refresh-config hypr/hyprland.lua
-omarchy-refresh-config hypr/monitors.lua
+sushi-refresh-config hypr/.luarc.json
+sushi-refresh-config hypr/autostart.lua
+sushi-refresh-config hypr/bindings.lua
+sushi-refresh-config hypr/input.lua
+sushi-refresh-config hypr/looknfeel.lua
+sushi-refresh-config hypr/hyprland.lua
+sushi-refresh-config hypr/monitors.lua
 
-mkdir -p ~/.local/state/omarchy/toggles/hypr
-cp "$OMARCHY_PATH/default/hypr/toggles/flags.lua" ~/.local/state/omarchy/toggles/hypr/
+mkdir -p ~/.local/state/sushi/toggles/hypr
+cp "$SUSHI_PATH/default/hypr/toggles/flags.lua" ~/.local/state/sushi/toggles/hypr/

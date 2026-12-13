@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Derive the app icon colors from a resolved theme palette
-# omarchy:args=< key<TAB>value lines from omarchy-theme-color --all, and its --raw lines prefixed raw_
-# omarchy:hidden=true
+# sushi:summary=Derive the app icon colors from a resolved theme palette
+# sushi:args=< key<TAB>value lines from sushi-theme-color --all, and its --raw lines prefixed raw_
+# sushi:hidden=true
 
-# Omarchy's own app icons are drawn from a few roles rather than raw palette
+# Sushi's own app icons are drawn from a few roles rather than raw palette
 # keys, because the same key means different things across themes: magenta is
 # Tokyo Night's violet but Gruvbox's and Nord's pink, and bright_foreground is
 # the lightest color of a dark theme but the darkest of a light one.

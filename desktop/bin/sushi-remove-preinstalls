@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Remove preinstalled Omarchy applications (web apps, TUIs, and selected packages).
+# sushi:summary=Remove preinstalled Sushi applications (web apps, TUIs, and selected packages).
 
-if gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n preinstalls.confirmRemove)"; then
-  echo -e "Removing preinstalled Omarchy applications...\n"
+if gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$(sushi-i18n preinstalls.confirmRemove)"; then
+  echo -e "Removing preinstalled Sushi applications...\n"
 
-  omarchy-webapp-remove-all
-  omarchy-tui-remove-all
+  sushi-webapp-remove-all
+  sushi-tui-remove-all
 
-  mkdir -p ~/.local/state/omarchy
-  touch ~/.local/state/omarchy/preinstalls-removed
-  omarchy-restart-hyprctl
+  mkdir -p ~/.local/state/sushi
+  touch ~/.local/state/sushi/preinstalls-removed
+  sushi-restart-hyprctl
 
-  omarchy-pkg-drop \
+  sushi-pkg-drop \
     aether \
     cliamp \
     libreoffice-fresh \

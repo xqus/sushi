@@ -1,24 +1,24 @@
 #!/bin/bash
 
-# omarchy:summary=Set up Omarchy's extensions and defaults for Pi
-# omarchy:args=[omarchy-root]
-# omarchy:hidden=true
+# sushi:summary=Set up Sushi's extensions and defaults for Pi
+# sushi:args=[sushi-root]
+# sushi:hidden=true
 
-# Pi gets Omarchy's package of extensions (web_fetch, web_search, and the Omarchy look),
+# Pi gets Sushi's package of extensions (web_fetch, web_search, and the Sushi look),
 # which it discovers as a folder in its extensions directory,
-# linked from one Omarchy tree: the package, or the checkout `omarchy dev link`
-# points at. A link into another Omarchy tree is moved to this one, and a
+# linked from one Sushi tree: the package, or the checkout `sushi dev link`
+# points at. A link into another Sushi tree is moved to this one, and a
 # folder or a link of the user's own by that name wins. Settings are only
 # written where the user hasn't chosen.
 
 set -euo pipefail
 
-root=${1:-$OMARCHY_PATH}
+root=${1:-$SUSHI_PATH}
 pi_dir=~/.pi/agent
 mkdir -p "$pi_dir"
 
 package="$root/default/agents/pi"
-link="$pi_dir/extensions/omarchy"
+link="$pi_dir/extensions/sushi"
 if [[ -L $link && $(readlink "$link") == */default/agents/pi ]]; then
   rm "$link"
 fi
@@ -27,7 +27,7 @@ if [[ -d $package && ! -e $link && ! -L $link ]]; then
   ln -s "$package" "$link"
 fi
 
-# Pi shows its whole changelog after every update, and Omarchy keeps Pi
+# Pi shows its whole changelog after every update, and Sushi keeps Pi
 # updated, so it is condensed to one line. Startup goes straight to the
 # editor, without Pi's header or the listing of loaded context, skills and
 # extensions. A setting the user has chosen stays, and a settings

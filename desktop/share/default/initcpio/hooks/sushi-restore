@@ -1,8 +1,8 @@
 #!/usr/bin/ash
 # shellcheck shell=dash
 
-# Applies a snapshot restore staged by `omarchy-snapshot restore`, in the
-# maintenance boot that omarchy.restore=<tx> on the command line marks, with
+# Applies a snapshot restore staged by `sushi-snapshot restore`, in the
+# maintenance boot that sushi.restore=<tx> on the command line marks, with
 # nothing running from the root it replaces:
 #
 #   @            -> @backup-<tx>      the root being replaced
@@ -23,18 +23,18 @@
 # it resumes, and only on a machine systemd-boot started, the only one a
 # restore runs on.
 run_hook() {
-  case " $(cat /proc/cmdline) " in *" omarchy.restore="*) return 0 ;; esac
-  omarchy_restore_mount_handler=$mount_handler
-  mount_handler=omarchy_restore_recover_and_mount
+  case " $(cat /proc/cmdline) " in *" sushi.restore="*) return 0 ;; esac
+  sushi_restore_mount_handler=$mount_handler
+  mount_handler=sushi_restore_recover_and_mount
 }
 
-omarchy_restore_recover_and_mount() {
-  omarchy_restore_recover
-  "$omarchy_restore_mount_handler" "$@"
+sushi_restore_recover_and_mount() {
+  sushi_restore_recover
+  "$sushi_restore_mount_handler" "$@"
 }
 
 # The entry systemd-boot started this boot with, or nothing on another loader.
-omarchy_restore_booted_entry() {
+sushi_restore_booted_entry() {
   local vars=/sys/firmware/efi/efivars
   mountpoint -q "$vars" 2>/dev/null || mount -t efivarfs efivarfs "$vars" 2>/dev/null
   [ -e "$vars/LoaderInfo-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f" ] || return 1
@@ -42,41 +42,41 @@ omarchy_restore_booted_entry() {
   return 0
 }
 
-omarchy_restore_recover() {
+sushi_restore_recover() {
   [ -n "$root" ] || return 0
-  local booted device top=/run/omarchy-restore/top oneshot same tries
-  booted=$(omarchy_restore_booted_entry) || return 0
+  local booted device top=/run/sushi-restore/top oneshot same tries
+  booted=$(sushi_restore_booted_entry) || return 0
   device=$(resolve_device "$root") || return 0
   mkdir -p "$top"
   mount -t btrfs -o subvolid=5 "$device" "$top" 2>/dev/null || return 0
 
-  OMARCHY_RESTORE_JOURNAL=$top/@omarchy-boot/restore/journal
-  if [ -f "$OMARCHY_RESTORE_JOURNAL" ]; then
-    oneshot=$(omarchy_restore_get ONESHOT)
-    same=$(omarchy_restore_get SAME_IMAGE)
-    case $(omarchy_restore_get STATE) in
+  SUSHI_RESTORE_JOURNAL=$top/@sushi-boot/restore/journal
+  if [ -f "$SUSHI_RESTORE_JOURNAL" ]; then
+    oneshot=$(sushi_restore_get ONESHOT)
+    same=$(sushi_restore_get SAME_IMAGE)
+    case $(sushi_restore_get STATE) in
     swapping)
       # Booted on the restored root's own image, the swap can finish here;
       # on another, the root it replaced goes back.
-      if { [ "$same" = 1 ] || [ "$booted" = "$oneshot" ]; } && omarchy_restore_apply "$top"; then
-        omarchy_restore_set STATE swapped
+      if { [ "$same" = 1 ] || [ "$booted" = "$oneshot" ]; } && sushi_restore_apply "$top"; then
+        sushi_restore_set STATE swapped
       else
-        omarchy_restore_message "Undoing an interrupted snapshot restore..."
-        omarchy_restore_rollback "$top"
-        omarchy_restore_set ERROR "the restore was interrupted, so the system as it was before was put back"
-        omarchy_restore_set STATE failed
+        sushi_restore_message "Undoing an interrupted snapshot restore..."
+        sushi_restore_rollback "$top"
+        sushi_restore_set ERROR "the restore was interrupted, so the system as it was before was put back"
+        sushi_restore_set STATE failed
       fi
       ;;
     swapped)
       # The restored root is in place but needs its own kernel, whose entry
       # the interrupted boot never armed. Twice at most, then boot on.
-      tries=$(omarchy_restore_get RECOVER_TRIES)
+      tries=$(sushi_restore_get RECOVER_TRIES)
       if [ "$same" != 1 ] && [ -n "$oneshot" ] && [ "$booted" != "$oneshot" ] && [ "${tries:-0}" -lt 2 ]; then
-        omarchy_restore_set RECOVER_TRIES $((${tries:-0} + 1))
+        sushi_restore_set RECOVER_TRIES $((${tries:-0} + 1))
         sync
         umount "$top"
-        omarchy_restore_oneshot "$oneshot"
-        omarchy_restore_reboot
+        sushi_restore_oneshot "$oneshot"
+        sushi_restore_reboot
       fi
       ;;
     esac
@@ -87,7 +87,7 @@ omarchy_restore_recover() {
 
 run_latehook() {
   local tx
-  tx=$(sed -n 's/.*omarchy\.restore=\([0-9]*\).*/\1/p' /proc/cmdline)
+  tx=$(sed -n 's/.*sushi\.restore=\([0-9]*\).*/\1/p' /proc/cmdline)
   [ -n "$tx" ] || return 0
 
   local root_mnt=/sysroot
@@ -96,36 +96,36 @@ run_latehook() {
     root_mnt=/new_root
   fi
 
-  omarchy_restore_message "Restoring a snapshot, don't power off..."
+  sushi_restore_message "Restoring a snapshot, don't power off..."
   umount "$root_mnt" 2>/dev/null
 
-  local top=/run/omarchy-restore/top
+  local top=/run/sushi-restore/top
   mkdir -p "$top"
   if ! mount -t btrfs -o subvolid=5 "$root" "$top"; then
-    err "omarchy-restore: could not mount the btrfs top level"
-    omarchy_restore_reboot
+    err "sushi-restore: could not mount the btrfs top level"
+    sushi_restore_reboot
   fi
 
-  OMARCHY_RESTORE_JOURNAL=$top/@omarchy-boot/restore/journal
-  if [ ! -f "$OMARCHY_RESTORE_JOURNAL" ] || [ "$(omarchy_restore_get TX)" != "$tx" ]; then
-    err "omarchy-restore: no journal for restore $tx"
+  SUSHI_RESTORE_JOURNAL=$top/@sushi-boot/restore/journal
+  if [ ! -f "$SUSHI_RESTORE_JOURNAL" ] || [ "$(sushi_restore_get TX)" != "$tx" ]; then
+    err "sushi-restore: no journal for restore $tx"
     umount "$top"
-    omarchy_restore_reboot
+    sushi_restore_reboot
   fi
 
   local continue_boot=0
-  case $(omarchy_restore_get STATE) in
+  case $(sushi_restore_get STATE) in
   pending | swapping)
-    if omarchy_restore_apply "$top"; then
-      omarchy_restore_set STATE swapped
-      if [ "$(omarchy_restore_get SAME_IMAGE)" = 1 ]; then
+    if sushi_restore_apply "$top"; then
+      sushi_restore_set STATE swapped
+      if [ "$(sushi_restore_get SAME_IMAGE)" = 1 ]; then
         continue_boot=1
       else
-        omarchy_restore_oneshot "$(omarchy_restore_get ONESHOT)"
+        sushi_restore_oneshot "$(sushi_restore_get ONESHOT)"
       fi
     else
-      omarchy_restore_rollback "$top"
-      omarchy_restore_set STATE failed
+      sushi_restore_rollback "$top"
+      sushi_restore_set STATE failed
     fi
     ;;
   esac
@@ -138,102 +138,102 @@ run_latehook() {
   if [ "$continue_boot" = 1 ] && "$mount_handler" "$root_mnt"; then
     return 0
   fi
-  omarchy_restore_reboot
+  sushi_restore_reboot
 }
 
-omarchy_restore_get() {
-  sed -n "s/^$1=//p" "$OMARCHY_RESTORE_JOURNAL" | tail -1
+sushi_restore_get() {
+  sed -n "s/^$1=//p" "$SUSHI_RESTORE_JOURNAL" | tail -1
 }
 
-omarchy_restore_set() {
-  sed "/^$1=/d" "$OMARCHY_RESTORE_JOURNAL" >"$OMARCHY_RESTORE_JOURNAL.new" &&
-    echo "$1=$2" >>"$OMARCHY_RESTORE_JOURNAL.new" &&
-    mv -f "$OMARCHY_RESTORE_JOURNAL.new" "$OMARCHY_RESTORE_JOURNAL"
+sushi_restore_set() {
+  sed "/^$1=/d" "$SUSHI_RESTORE_JOURNAL" >"$SUSHI_RESTORE_JOURNAL.new" &&
+    echo "$1=$2" >>"$SUSHI_RESTORE_JOURNAL.new" &&
+    mv -f "$SUSHI_RESTORE_JOURNAL.new" "$SUSHI_RESTORE_JOURNAL"
   sync
 }
 
-omarchy_restore_fail() {
-  err "omarchy-restore: $1"
-  omarchy_restore_set ERROR "$1"
+sushi_restore_fail() {
+  err "sushi-restore: $1"
+  sushi_restore_set ERROR "$1"
   return 1
 }
 
-omarchy_restore_uuid() {
+sushi_restore_uuid() {
   btrfs subvolume show "$1" 2>/dev/null | sed -n 's/^[[:space:]]*UUID:[[:space:]]*//p' | head -1
 }
 
 # A subvolume's root directory has inode 256.
-omarchy_restore_is_subvol() {
+sushi_restore_is_subvol() {
   [ -d "$1" ] && [ "$(stat -c %i "$1")" = 256 ]
 }
 
-omarchy_restore_apply() {
+sushi_restore_apply() {
   local top=$1 staged backup staged_uuid root_uuid child children
-  staged=$(omarchy_restore_get STAGED)
-  backup=$(omarchy_restore_get BACKUP)
-  staged_uuid=$(omarchy_restore_get STAGED_UUID)
-  root_uuid=$(omarchy_restore_get ROOT_UUID)
-  children=$(omarchy_restore_get CHILDREN | sed 's/:/ /g')
-  omarchy_restore_set STATE swapping
+  staged=$(sushi_restore_get STAGED)
+  backup=$(sushi_restore_get BACKUP)
+  staged_uuid=$(sushi_restore_get STAGED_UUID)
+  root_uuid=$(sushi_restore_get ROOT_UUID)
+  children=$(sushi_restore_get CHILDREN | sed 's/:/ /g')
+  sushi_restore_set STATE swapping
 
   # 1. The old root steps aside, unless an interrupted run already moved it.
-  if [ "$(omarchy_restore_uuid "$top/@")" = "$root_uuid" ]; then
-    [ ! -e "$top/$backup" ] || omarchy_restore_fail "$backup already exists" || return 1
-    mv "$top/@" "$top/$backup" || omarchy_restore_fail "could not rename @" || return 1
+  if [ "$(sushi_restore_uuid "$top/@")" = "$root_uuid" ]; then
+    [ ! -e "$top/$backup" ] || sushi_restore_fail "$backup already exists" || return 1
+    mv "$top/@" "$top/$backup" || sushi_restore_fail "could not rename @" || return 1
     sync
   fi
-  [ "$(omarchy_restore_uuid "$top/$backup")" = "$root_uuid" ] || omarchy_restore_fail "$backup is not the old root" || return 1
+  [ "$(sushi_restore_uuid "$top/$backup")" = "$root_uuid" ] || sushi_restore_fail "$backup is not the old root" || return 1
 
   # 2. The staged copy becomes @.
   if [ ! -e "$top/@" ]; then
-    [ "$(omarchy_restore_uuid "$top/$staged")" = "$staged_uuid" ] || omarchy_restore_fail "$staged is not the staged root" || return 1
-    mv "$top/$staged" "$top/@" || omarchy_restore_fail "could not rename $staged" || return 1
+    [ "$(sushi_restore_uuid "$top/$staged")" = "$staged_uuid" ] || sushi_restore_fail "$staged is not the staged root" || return 1
+    mv "$top/$staged" "$top/@" || sushi_restore_fail "could not rename $staged" || return 1
     sync
   fi
-  [ "$(omarchy_restore_uuid "$top/@")" = "$staged_uuid" ] || omarchy_restore_fail "@ is not the staged root" || return 1
+  [ "$(sushi_restore_uuid "$top/@")" = "$staged_uuid" ] || sushi_restore_fail "@ is not the staged root" || return 1
 
   # 3. Nested subvolumes move over, each onto an empty placeholder.
   for child in $children; do
-    if omarchy_restore_is_subvol "$top/@/$child"; then
+    if sushi_restore_is_subvol "$top/@/$child"; then
       continue
     fi
-    omarchy_restore_is_subvol "$top/$backup/$child" || omarchy_restore_fail "$child is missing from the old root" || return 1
+    sushi_restore_is_subvol "$top/$backup/$child" || sushi_restore_fail "$child is missing from the old root" || return 1
     if [ -d "$top/@/$child" ]; then
-      rmdir "$top/@/$child" || omarchy_restore_fail "$child in the snapshot is not empty" || return 1
+      rmdir "$top/@/$child" || sushi_restore_fail "$child in the snapshot is not empty" || return 1
     fi
     mkdir -p "$(dirname "$top/@/$child")"
-    mv "$top/$backup/$child" "$top/@/$child" || omarchy_restore_fail "could not move $child" || return 1
+    mv "$top/$backup/$child" "$top/@/$child" || sushi_restore_fail "could not move $child" || return 1
     sync
   done
   return 0
 }
 
 # Undoes whatever apply got through, in reverse.
-omarchy_restore_rollback() {
+sushi_restore_rollback() {
   local top=$1 staged backup staged_uuid root_uuid child children
-  staged=$(omarchy_restore_get STAGED)
-  backup=$(omarchy_restore_get BACKUP)
-  staged_uuid=$(omarchy_restore_get STAGED_UUID)
-  root_uuid=$(omarchy_restore_get ROOT_UUID)
-  children=$(omarchy_restore_get CHILDREN | sed 's/:/ /g')
+  staged=$(sushi_restore_get STAGED)
+  backup=$(sushi_restore_get BACKUP)
+  staged_uuid=$(sushi_restore_get STAGED_UUID)
+  root_uuid=$(sushi_restore_get ROOT_UUID)
+  children=$(sushi_restore_get CHILDREN | sed 's/:/ /g')
 
-  if [ "$(omarchy_restore_uuid "$top/@")" = "$staged_uuid" ]; then
+  if [ "$(sushi_restore_uuid "$top/@")" = "$staged_uuid" ]; then
     for child in $children; do
-      if omarchy_restore_is_subvol "$top/@/$child" && [ ! -e "$top/$backup/$child" ]; then
+      if sushi_restore_is_subvol "$top/@/$child" && [ ! -e "$top/$backup/$child" ]; then
         mv "$top/@/$child" "$top/$backup/$child"
         mkdir -p "$top/@/$child"
       fi
     done
     mv "$top/@" "$top/$staged"
   fi
-  if [ ! -e "$top/@" ] && [ "$(omarchy_restore_uuid "$top/$backup")" = "$root_uuid" ]; then
+  if [ ! -e "$top/@" ] && [ "$(sushi_restore_uuid "$top/$backup")" = "$root_uuid" ]; then
     mv "$top/$backup" "$top/@"
   fi
   sync
 }
 
 # systemd-boot's LoaderEntryOneShot: attributes, then the entry id in UTF-16LE.
-omarchy_restore_oneshot() {
+sushi_restore_oneshot() {
   local id=$1 vars=/sys/firmware/efi/efivars
   [ -n "$id" ] || return 0
   mountpoint -q "$vars" 2>/dev/null || mount -t efivarfs efivarfs "$vars" 2>/dev/null
@@ -243,19 +243,19 @@ omarchy_restore_oneshot() {
       [ -n "$c" ] && printf '%s\000' "$c"
     done
     printf '\000\000'
-  } >/run/omarchy-restore/oneshot
-  cat /run/omarchy-restore/oneshot >"$vars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f" 2>/dev/null ||
-    err "omarchy-restore: could not select the restored entry for the next boot"
+  } >/run/sushi-restore/oneshot
+  cat /run/sushi-restore/oneshot >"$vars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f" 2>/dev/null ||
+    err "sushi-restore: could not select the restored entry for the next boot"
 }
 
-omarchy_restore_message() {
+sushi_restore_message() {
   if command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; then
     plymouth display-message --text="$1"
   fi
   msg "$1"
 }
 
-omarchy_restore_reboot() {
+sushi_restore_reboot() {
   sync
   reboot -f
 }

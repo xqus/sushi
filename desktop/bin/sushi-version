@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Print the installed Omarchy version
+# sushi:summary=Print the installed Sushi version
 
-omarchy_path=${OMARCHY_PATH:-/usr/local/share/desktop}
-omarchy_path=${omarchy_path%/}
+sushi_path=${SUSHI_PATH:-/usr/local/share/desktop}
+sushi_path=${sushi_path%/}
 
-if [[ $omarchy_path != "/usr/local/share/desktop" ]]; then
-  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+if [[ $sushi_path != "/usr/local/share/desktop" ]]; then
+  hash=$(git -C "$sushi_path" rev-parse --short HEAD 2>/dev/null || true)
 
   if [[ -n $hash ]]; then
     echo "dev ($hash)"
@@ -17,8 +17,8 @@ if [[ $omarchy_path != "/usr/local/share/desktop" ]]; then
   exit 0
 fi
 
-# The edge channel installs omarchy-dev instead of omarchy, so check both.
-for package in omarchy-dev omarchy; do
+# The edge channel installs sushi-dev instead of sushi, so check both.
+for package in sushi-dev sushi; do
   version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')
   [[ -n $version ]] && break
 done

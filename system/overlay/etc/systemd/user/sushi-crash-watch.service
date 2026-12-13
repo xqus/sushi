@@ -5,13 +5,13 @@ Description=Announce process crashes and out-of-memory kills
 After=graphical-session.target
 PartOf=graphical-session.target
 ConditionEnvironment=WAYLAND_DISPLAY
-# Set by omarchy-toggle-crash-capture. Checked here so a disabled watcher stays
+# Set by sushi-toggle-crash-capture. Checked here so a disabled watcher stays
 # disabled across logins without the unit having to be disabled.
-ConditionPathExists=!%h/.local/state/omarchy/toggles/crash-capture-off
+ConditionPathExists=!%h/.local/state/sushi/toggles/crash-capture-off
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/omarchy-crash-watch
+ExecStart=/usr/local/bin/sushi-crash-watch
 Restart=always
 RestartSec=5
 

@@ -9,8 +9,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.weather"
-  ipcTarget: "omarchy.weather"
+  moduleName: "sushi.weather"
+  ipcTarget: "sushi.weather"
   manageIpc: false
 
   property var anchorItem: null
@@ -64,7 +64,7 @@ Panel {
   property var dailyForecastReport: null
 
   // Configured location, read from the weather.json state file (owned by
-  // omarchy-weather-location). The watch makes hand edits take effect live.
+  // sushi-weather-location). The watch makes hand edits take effect live.
   property var configuredLocationState: ({ name: "", latitude: null, longitude: null, country: "" })
   readonly property string configuredLocation: configuredLocationState.name
 
@@ -85,7 +85,7 @@ Panel {
   }
 
   property FileView locationFile: FileView {
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/settings/weather.json"
+    path: Quickshell.env("HOME") + "/.local/state/sushi/settings/weather.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -234,7 +234,7 @@ Panel {
   // The country rides along so the panel can pick units from the place itself
   // rather than whichever provider happens to answer first.
   function persistLocation(name, latitude, longitude, country) {
-    var args = ["omarchy-weather-location"]
+    var args = ["sushi-weather-location"]
     if (name && latitude !== null && longitude !== null)
       args = args.concat(["--set", name, latitude + "," + longitude])
     else if (name)

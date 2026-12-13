@@ -1,21 +1,21 @@
 #!/bin/bash
 
-# omarchy:summary=Native messaging host: download the URL sent by the yt-dlp Chromium extension
-# omarchy:hidden=true
+# sushi:summary=Native messaging host: download the URL sent by the yt-dlp Chromium extension
+# sushi:hidden=true
 
 set -euo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]}"
 
-# The browser launches us without Omarchy's environment, so locate the repo from
-# our own path when OMARCHY_PATH isn't already set. Export it — omarchy-shell (used
-# by omarchy-osd) needs it to find the running shell, and silently no-ops without it.
-export OMARCHY_PATH="${OMARCHY_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
+# The browser launches us without Sushi's environment, so locate the repo from
+# our own path when SUSHI_PATH isn't already set. Export it — sushi-shell (used
+# by sushi-osd) needs it to find the running shell, and silently no-ops without it.
+export SUSHI_PATH="${SUSHI_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
 
-# Make sure the Omarchy bin and yt-dlp are reachable when launched by the browser.
-export PATH="$OMARCHY_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
+# Make sure the Sushi bin and yt-dlp are reachable when launched by the browser.
+export PATH="$SUSHI_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
 
-DOWNLOAD_DIR="${OMARCHY_YTDLP_DIR:-$HOME/Videos}"
+DOWNLOAD_DIR="${SUSHI_YTDLP_DIR:-$HOME/Videos}"
 
 parse_url() {
   jq -r '.url // empty' 2>/dev/null <<<"$1" || true
@@ -91,7 +91,7 @@ title_from_file() {
 # Drive the Quickshell OSD — a single overlay that updates in place (like the
 # volume/brightness bar), so download progress never stacks like notifications.
 osd_progress() {
-  omarchy-osd -i 󰇚 -p "$1" -d 8000 >/dev/null 2>&1 || true
+  sushi-osd -i 󰇚 -p "$1" -d 8000 >/dev/null 2>&1 || true
 }
 
 # yt-dlp downloads video and audio as separate streams, each running 0-100%, then
@@ -109,7 +109,7 @@ overall_percent() { # overall_percent <part> <parts> <percent>
 }
 
 osd_close() {
-  omarchy-shell -q osd close >/dev/null 2>&1 || true
+  sushi-shell -q osd close >/dev/null 2>&1 || true
 }
 
 download_url() {
@@ -122,7 +122,7 @@ download_url() {
   if ! err=$(yt-dlp --no-playlist --simulate --quiet --no-warnings --no-exec --no-exec-before-download -- "$url" 2>&1); then
     err=$(last_error "$err")
     ((${#err} > 200)) && err="${err:0:200}…" # keep the toast readable
-    omarchy-notification-send -u critical -g 󰅖 "$(omarchy-i18n download.none)" "${err:-$url}"
+    sushi-notification-send -u critical -g 󰅖 "$(sushi-i18n download.none)" "${err:-$url}"
     exit 0
   fi
 
@@ -130,9 +130,9 @@ download_url() {
   local er=$EPOCHREALTIME
   local lastms=$((${er%[.,]*} * 1000 + 10#${er##*[.,]} / 1000))
 
-  # Stream the download: OMARCHY_PARTS names the formats yt-dlp picked (616+251 is a
-  # video and an audio stream), OMARCHY_PROG carries each stream's status and percent
-  # (drives the OSD), and OMARCHY_FILE and OMARCHY_TITLE (printed only after a
+  # Stream the download: SUSHI_PARTS names the formats yt-dlp picked (616+251 is a
+  # video and an audio stream), SUSHI_PROG carries each stream's status and percent
+  # (drives the OSD), and SUSHI_FILE and SUSHI_TITLE (printed only after a
   # successful move) carry the path and the title. The title is JSON-encoded so
   # metadata cannot forge a record, and the file is named after it: yt-dlp strips
   # control characters from a filename with or without --restrict-filenames, so a
@@ -140,11 +140,11 @@ download_url() {
   local line status format pct intpct parts=1 part=0 current="" plus last=0 nowms title="" filepath="" resolved
   while IFS= read -r line; do
     case $line in
-    OMARCHY_PARTS*)
+    SUSHI_PARTS*)
       plus=${line//[^+]/}
       parts=$((${#plus} + 1))
       ;;
-    OMARCHY_PROG*)
+    SUSHI_PROG*)
       IFS=$'\t' read -r _ status format pct <<<"$line"
       if [[ $format != "$current" ]]; then
         current=$format
@@ -171,12 +171,12 @@ download_url() {
       lastms=$nowms
       osd_progress "$last"
       ;;
-    OMARCHY_FILE*)
-      resolved=$(resolve_download_file "${line#OMARCHY_FILE$'\t'}") || continue
+    SUSHI_FILE*)
+      resolved=$(resolve_download_file "${line#SUSHI_FILE$'\t'}") || continue
       filepath=$resolved
       ;;
-    OMARCHY_TITLE*)
-      title=$(decode_title "${line#OMARCHY_TITLE$'\t'}") || title=""
+    SUSHI_TITLE*)
+      title=$(decode_title "${line#SUSHI_TITLE$'\t'}") || title=""
       ;;
     ERROR*)
       # yt-dlp's reason for giving up, for the failure toast below.
@@ -185,11 +185,11 @@ download_url() {
     esac
   done < <(PYTHONUNBUFFERED=1 yt-dlp --no-playlist --no-simulate \
     --quiet --no-warnings --no-exec --no-exec-before-download --progress --newline \
-    --progress-template $'download:OMARCHY_PROG\t%(progress.status)s\t%(info.format_id)s\t%(progress._percent_str)s' \
+    --progress-template $'download:SUSHI_PROG\t%(progress.status)s\t%(info.format_id)s\t%(progress._percent_str)s' \
     --paths "$DOWNLOAD_DIR" -o '%(title)s.%(ext)s' \
-    --print $'video:OMARCHY_PARTS\t%(format_id)s' \
-    --print $'after_move:OMARCHY_FILE\t%(filepath)s' \
-    --print $'after_move:OMARCHY_TITLE\t%(title)j' \
+    --print $'video:SUSHI_PARTS\t%(format_id)s' \
+    --print $'after_move:SUSHI_FILE\t%(filepath)s' \
+    --print $'after_move:SUSHI_TITLE\t%(title)j' \
     -- "$url" 2>&1)
 
   osd_close
@@ -212,10 +212,10 @@ download_url() {
     # Omaview has no `--`, so the path it gets is always the absolute one
     # resolve_download_file returned, which can't pass for an option; it is one
     # discrete --with argument, so it never reaches a shell.
-    omarchy-notification-send -g 󰄬 "$(omarchy-i18n download.complete)" "$title" \
+    sushi-notification-send -g 󰄬 "$(sushi-i18n download.complete)" "$title" \
       -t 10000 --image "${preview:-$filepath}" \
-      --action "$(omarchy-i18n download.open)" omaview open \
-      --action "$(omarchy-i18n download.cut)" omacut \
+      --action "$(sushi-i18n download.open)" omaview open \
+      --action "$(sushi-i18n download.cut)" omacut \
       --with "$filepath" || true
 
     # The shell loads the thumbnail into memory when the toast appears and never
@@ -228,7 +228,7 @@ download_url() {
   else
     err=$(last_error "$err")
     ((${#err} > 200)) && err="${err:0:200}…" # keep the toast readable
-    omarchy-notification-send -u critical -g 󰅖 "$(omarchy-i18n download.failed)" "${err:-$url}"
+    sushi-notification-send -u critical -g 󰅖 "$(sushi-i18n download.failed)" "${err:-$url}"
   fi
 
   exit 0

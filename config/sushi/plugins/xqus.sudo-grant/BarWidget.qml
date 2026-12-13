@@ -41,7 +41,7 @@ BarWidget {
 
   Process {
     id: statusProc
-    command: ["omarchy-sudo-passwordless", "--active"]
+    command: ["sushi-sudo-passwordless", "--active"]
     onExited: function(exitCode, exitStatus) {
       root.granted = exitCode === 0 && exitStatus === 0
       if (root.granted && recheck.running) { recheck.stop(); recheck.ticks = 0 }
@@ -50,7 +50,7 @@ BarWidget {
 
   Process {
     id: disableProc
-    command: ["omarchy-sudo-passwordless", "--disable"]
+    command: ["sushi-sudo-passwordless", "--disable"]
     onExited: root.refresh()
   }
 
@@ -65,7 +65,7 @@ BarWidget {
       if (root.granted) {
         if (!disableProc.running) disableProc.running = true
       } else {
-        root.bar.run("omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless")
+        root.bar.run("sushi-launch-floating-terminal-with-presentation sushi-sudo-passwordless")
         recheck.ticks = 0
         recheck.start()
       }

@@ -5,6 +5,6 @@
 # linux-firmware and alsa-ucm-conf do not carry, so without the package it never
 # registers and there are no internal speakers or microphones.
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree hp,omnibook-ultra-kg0xxx; then
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add hp-omnibook-ultra-14-audio
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree hp,omnibook-ultra-kg0xxx; then
+  SUSHI_PKG_DEFER=1 sushi-pkg-add hp-omnibook-ultra-14-audio
 fi

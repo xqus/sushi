@@ -1,5 +1,5 @@
 FIREWALL_RULES_VERSION="1"
-FIREWALL_STAMP="${OMARCHY_FIREWALL_STAMP:-/var/lib/omarchy/firewall-rules-version}"
+FIREWALL_STAMP="${SUSHI_FIREWALL_STAMP:-/var/lib/sushi/firewall-rules-version}"
 
 # Turn on Docker protections. ufw-docker refuses to install its after.rules
 # block unless UFW is already active, but during ISO finalization the target
@@ -56,10 +56,10 @@ if [[ ! -f $FIREWALL_STAMP || $(<"$FIREWALL_STAMP") != "$FIREWALL_RULES_VERSION"
   printf '%s\n' "$FIREWALL_RULES_VERSION" >"$FIREWALL_STAMP"
 fi
 
-# Image builds pre-bake the rules above with OMARCHY_FIREWALL_RULES_ONLY=1 while
+# Image builds pre-bake the rules above with SUSHI_FIREWALL_RULES_ONLY=1 while
 # leaving ENABLED=no in ufw.conf, so any later chroot ufw call during install
 # cannot reload the live ISO's kernel firewall.
-if [[ ${OMARCHY_FIREWALL_RULES_ONLY:-0} != "1" ]]; then
+if [[ ${SUSHI_FIREWALL_RULES_ONLY:-0} != "1" ]]; then
   # Installs are followed by reboot, so configure UFW to start on the installed
   # system instead of mutating the live install session's firewall.
   sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf

@@ -1,14 +1,14 @@
 echo "Enable Intel HWP dynamic boost for snappier I/O wakeups"
 
 boost=/sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost
-dropin=/etc/tmpfiles.d/omarchy-intel-hwp-boost.conf
+dropin=/etc/tmpfiles.d/sushi-intel-hwp-boost.conf
 
 [[ -r $boost ]] || exit 0
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of sushi-settings: stay pending until the
 # drop-in lands so the setting persists across reboots too.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for sushi-settings to ship $dropin"
   exit 75
 fi
 

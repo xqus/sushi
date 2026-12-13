@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Move this machine from the Limine boot loader to systemd-boot, the boot loader Secure Boot needs
-# omarchy:args=[--available] [--check] [--yes] | status | revert | install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]
-# omarchy:examples=omarchy-boot-switch --check | omarchy-boot-switch | omarchy-boot-switch status
-# omarchy:requires-sudo=true
+# sushi:summary=Move this machine from the Limine boot loader to systemd-boot, the boot loader Secure Boot needs
+# sushi:args=[--available] [--check] [--yes] | status | revert | install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]
+# sushi:examples=sushi-boot-switch --check | sushi-boot-switch | sushi-boot-switch status
+# sushi:requires-sudo=true
 
 # The switch happens in stages, each recorded in the boot store, so it can be
 # re-run, finished or reverted from wherever it stopped:
@@ -20,33 +20,33 @@
 #              boot order. Limine's packages, files and boot entry go; a fresh
 #              snapshot is taken so a rollback point exists on the new loader.
 #
-# confirm (run at every boot by omarchy-boot-confirm.service) moves trial to
+# confirm (run at every boot by sushi-boot-confirm.service) moves trial to
 # promoted and promoted to active. revert puts Limine back up to active.
 #
 # Snapshots taken before the switch can't be booted from systemd-boot: their
 # roots expect Limine. They are deleted when the switch finishes.
 #
 # install sets up a machine that never had Limine: the installer and a factory
-# reset run it inside the new root, with omarchy-boot-systemd installed and the
+# reset run it inside the new root, with sushi-boot-systemd installed and the
 # ESP, and any XBOOTLDR partition, mounted. It goes straight to active, with no
 # trial.
 
 set -euo pipefail
 
-STORE=${OMARCHY_BOOT_STORE:-/var/lib/omarchy/boot}
+STORE=${SUSHI_BOOT_STORE:-/var/lib/sushi/boot}
 # The ESP systemd-boot starts from, with loader.conf, and $BOOT, where the
 # boot images go: an XBOOTLDR partition beside Windows' ESP, or the same ESP.
-# Where omarchy-boot-partitions can't tell, nothing that writes runs.
+# Where sushi-boot-partitions can't tell, nothing that writes runs.
 PARTITIONS_ERROR=""
-if [[ -n ${OMARCHY_BOOT_ESP:-} ]]; then
-  ESP=$OMARCHY_BOOT_ESP BOOT=${OMARCHY_BOOT_XBOOTLDR:-$OMARCHY_BOOT_ESP}
-elif partitions=$(omarchy-boot-partitions 2>&1); then
+if [[ -n ${SUSHI_BOOT_ESP:-} ]]; then
+  ESP=$SUSHI_BOOT_ESP BOOT=${SUSHI_BOOT_XBOOTLDR:-$SUSHI_BOOT_ESP}
+elif partitions=$(sushi-boot-partitions 2>&1); then
   IFS=$'\t' read -r ESP BOOT <<<"$partitions"
 else
-  ESP="" BOOT="" PARTITIONS_ERROR=${partitions:-omarchy-boot-partitions failed}
+  ESP="" BOOT="" PARTITIONS_ERROR=${partitions:-sushi-boot-partitions failed}
 fi
 # The EFI architecture names the loader and the firmware's fallback path.
-if omarchy-hw-aarch64; then
+if sushi-hw-aarch64; then
   EFI_ARCH=aa64
 else
   EFI_ARCH=x64
@@ -56,15 +56,15 @@ LOADER_PATH="\\EFI\\systemd\\systemd-boot$EFI_ARCH.efi"
 FALLBACK=EFI/BOOT/BOOT${EFI_ARCH^^}.EFI
 # Beside an XBOOTLDR partition the ESP is Windows', whose fallback stays its own.
 [[ $BOOT == "$ESP" ]] || FALLBACK=""
-LOADER_LABEL="Omarchy Boot"
+LOADER_LABEL="Sushi Boot"
 # Runs as root from a system unit, a pacman hook and the installer's chroot,
-# none of which has the session's OMARCHY_PATH, like omarchy-apply-system.
-BOOT_DEFAULTS=${OMARCHY_PATH:-/usr/local/share/desktop}/default/boot
+# none of which has the session's SUSHI_PATH, like sushi-apply-system.
+BOOT_DEFAULTS=${SUSHI_PATH:-/usr/local/share/desktop}/default/boot
 LOADER_GUID=4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
-TOP=/run/omarchy-boot/top
-MACHINE_ID_FILE=${OMARCHY_BOOT_MACHINE_ID:-/etc/machine-id}
-BOOT_ID_FILE=${OMARCHY_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}
-PACMAN_HOOKS_DIR=${OMARCHY_BOOT_PACMAN_HOOKS:-/etc/pacman.d/hooks}
+TOP=/run/sushi-boot/top
+MACHINE_ID_FILE=${SUSHI_BOOT_MACHINE_ID:-/etc/machine-id}
+BOOT_ID_FILE=${SUSHI_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}
+PACMAN_HOOKS_DIR=${SUSHI_BOOT_PACMAN_HOOKS:-/etc/pacman.d/hooks}
 SNAPSHOTS=/.snapshots
 
 die() {
@@ -97,8 +97,8 @@ state_set() { kv_set "$STORE/state" "$1" "$2"; }
 phase() { state_get phase; }
 
 # What the next login is told, and the boot that said it. The switch's own
-# notices are shown by the terminal omarchy-setup-security-secure-boot reopens
-# in; a snapshot restore's by omarchy-boot-notify, as the cli.json key under
+# notices are shown by the terminal sushi-setup-security-secure-boot reopens
+# in; a snapshot restore's by sushi-boot-notify, as the cli.json key under
 # boot.notice.
 notice() {
   state_set notice_id "$(date +%s)"
@@ -146,9 +146,9 @@ boot_entry_for() {
   [[ -n $partuuid ]] || return 0
   # awk reads to the end: leaving early could kill efibootmgr with SIGPIPE,
   # which pipefail turns into a silent exit of the whole switch.
-  efibootmgr -v | OMARCHY_UUID=${partuuid,,} OMARCHY_LOADER=${path,,} awk '
+  efibootmgr -v | SUSHI_UUID=${partuuid,,} SUSHI_LOADER=${path,,} awk '
     !found && $1 ~ /^Boot[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]\*?$/ &&
-      index(tolower($0), ENVIRON["OMARCHY_UUID"]) && index(tolower($0), ENVIRON["OMARCHY_LOADER"]) {
+      index(tolower($0), ENVIRON["SUSHI_UUID"]) && index(tolower($0), ENVIRON["SUSHI_LOADER"]) {
       sub(/^Boot/, "", $1); sub(/\*$/, "", $1); print $1; found = 1
     }'
 }
@@ -221,7 +221,7 @@ preferred_limine_kernel() {
   local pkgbase
   for pkgbase in /usr/lib/modules/*/pkgbase; do
     [[ -f $pkgbase ]] && cat "$pkgbase"
-  done | grep -x linux-omarchy || cat /usr/lib/modules/*/pkgbase 2>/dev/null | sed -n 1p
+  done | grep -x linux-sushi || cat /usr/lib/modules/*/pkgbase 2>/dev/null | sed -n 1p
 }
 
 # Bytes the ESP needs free: next to Limine's own, a boot image per kernel, and
@@ -237,25 +237,25 @@ esp_space_needed() {
 # --available asks only this, without root, so the menu offers the switch
 # wherever it could ever happen and --check explains the rest.
 machine_fits() {
-  if omarchy-hw-aarch64-apple; then
+  if sushi-hw-aarch64-apple; then
     problem "Apple Silicon boots through m1n1 and its own platform package, not Limine."
-  elif ! omarchy-hw-x86 && ! omarchy-hw-aarch64; then
+  elif ! sushi-hw-x86 && ! sushi-hw-aarch64; then
     problem "Only x86 and aarch64 machines move to systemd-boot."
   fi
   [[ -d /sys/firmware/efi ]] || problem "This machine boots in BIOS mode; systemd-boot needs UEFI."
-  if grep -qi apple /sys/class/dmi/id/sys_vendor 2>/dev/null || omarchy-pkg-present linux-t2; then
+  if grep -qi apple /sys/class/dmi/id/sys_vendor 2>/dev/null || sushi-pkg-present linux-t2; then
     problem "Intel Macs keep Limine: their firmware needs testing with systemd-boot first."
   fi
 
   case $(phase) in
   promoted | active) problem "This machine already boots systemd-boot." ;;
   esac
-  omarchy-cmd-present limine-entry-tool || problem "This machine doesn't boot Limine through limine-entry-tool, which the switch starts from."
+  sushi-cmd-present limine-entry-tool || problem "This machine doesn't boot Limine through limine-entry-tool, which the switch starts from."
 
   # A snapshot boot mounts / as an overlay; its btrfs root is still underneath.
   local fstype fsroot
   read -r fstype fsroot < <(findmnt -n -o FSTYPE,FSROOT --mountpoint /)
-  [[ $fstype == "btrfs" ]] || snapshot_boot || problem "The root filesystem isn't the btrfs @ subvolume Omarchy installs."
+  [[ $fstype == "btrfs" ]] || snapshot_boot || problem "The root filesystem isn't the btrfs @ subvolume Sushi installs."
 }
 
 snapshot_boot() {
@@ -273,18 +273,18 @@ preflight() {
   if snapshot_boot; then
     problem "This boot is a snapshot. Start the live system to switch."
   elif [[ $fstype == "btrfs" && $fsroot != /@ ]]; then
-    problem "The root filesystem isn't the btrfs @ subvolume Omarchy installs."
+    problem "The root filesystem isn't the btrfs @ subvolume Sushi installs."
   fi
   [[ $(findmnt -n -o FSTYPE --mountpoint "$ESP") == "vfat" ]] || problem "The EFI system partition isn't mounted at $ESP."
   # Limine boots from one ESP, and the switch, its space check and revert keep to it.
   [[ $BOOT == "$ESP" ]] || problem "An XBOOTLDR partition is mounted at $BOOT; the switch moves only machines that boot from one ESP."
   [[ -f /etc/snapper/configs/root ]] || problem "Snapper isn't set up, so there would be no snapshots to boot."
   [[ -f $LOADER_SOURCE ]] || problem "systemd-boot isn't installed ($LOADER_SOURCE)."
-  [[ ! -e ${OMARCHY_PROVISIONING_KEY:-/etc/omarchy/provisioning.key} ]] || problem "Finish setting up the machine's owner first."
+  [[ ! -e ${SUSHI_PROVISIONING_KEY:-/etc/sushi/provisioning.key} ]] || problem "Finish setting up the machine's owner first."
   [[ ! -e /var/lib/pacman/db.lck ]] || problem "A package transaction is running."
 
-  if ! grep -q 'omarchy-restore' /etc/mkinitcpio.conf.d/00-omarchy-hooks.conf 2>/dev/null; then
-    problem "This Omarchy version's initramfs hooks aren't installed yet. Run omarchy update first."
+  if ! grep -q 'sushi-restore' /etc/mkinitcpio.conf.d/00-sushi-hooks.conf 2>/dev/null; then
+    problem "This Sushi version's initramfs hooks aren't installed yet. Run sushi update first."
   fi
 
   # Room for a boot image per kernel plus staging copies on the ESP, and the
@@ -311,7 +311,7 @@ preflight() {
     else
       note "\"$entry\" won't be in systemd-boot's menu; start it from the firmware's boot menu instead."
     fi
-  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Omarchy|sushi|Snapshots|EFI fallback' || true)
+  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Sushi|sushi|Snapshots|EFI fallback' || true)
 
   check_cmdline
 }
@@ -331,11 +331,11 @@ check_cmdline() {
     return
   fi
   # An identical parameter given twice is given once: a 4.5.0 install writes
-  # systemd.tty.term.console=dumb into /etc/default/limine, omarchy-defaults
+  # systemd.tty.term.console=dumb into /etc/default/limine, sushi-defaults
   # adds it again, and the entry Limine boots carries it once. Anything after
   # the line (a serial console the firmware or a VM adds) is allowed.
   if [[ $(once </proc/cmdline) != "$(once <<<"$effective")"* ]]; then
-    problem "This boot didn't start with Limine's current command line; reboot into Omarchy normally first."
+    problem "This boot didn't start with Limine's current command line; reboot into Sushi normally first."
   fi
 
   base=$(cmdline_values /etc/default/limine)
@@ -366,10 +366,10 @@ root_device() {
 }
 
 # The boot store's fstab entry, from the root's on stdin: the same device and
-# options, with subvol= naming @omarchy-boot. The root's subvolid= would
+# options, with subvol= naming @sushi-boot. The root's subvolid= would
 # select the root whatever subvol= says, so it goes.
 store_fstab_entry() {
-  awk 'BEGIN { OFS = "\t" } { $2 = "/var/lib/omarchy/boot"; gsub(/(^|,)subvolid=[0-9]+/, "", $4); sub(/^,/, "", $4); gsub(/subvol=\/?@(,|$)/, "subvol=/@omarchy-boot,", $4); sub(/,$/, "", $4); $6 = 0; print }'
+  awk 'BEGIN { OFS = "\t" } { $2 = "/var/lib/sushi/boot"; gsub(/(^|,)subvolid=[0-9]+/, "", $4); sub(/^,/, "", $4); gsub(/subvol=\/?@(,|$)/, "subvol=/@sushi-boot,", $4); sub(/,$/, "", $4); $6 = 0; print }'
 }
 
 create_store() {
@@ -379,14 +379,14 @@ create_store() {
   if ! mountpoint -q "$STORE"; then
     mkdir -p "$TOP"
     mountpoint -q "$TOP" || mount -t btrfs -o subvolid=5 "$device" "$TOP"
-    [[ -d $TOP/@omarchy-boot ]] || btrfs -q subvolume create "$TOP/@omarchy-boot" >/dev/null
+    [[ -d $TOP/@sushi-boot ]] || btrfs -q subvolume create "$TOP/@sushi-boot" >/dev/null
   fi
 
-  if ! grep -qE '[[:space:]]/var/lib/omarchy/boot[[:space:]]' /etc/fstab; then
+  if ! grep -qE '[[:space:]]/var/lib/sushi/boot[[:space:]]' /etc/fstab; then
     fstab_line=$(awk '$2 == "/" && $3 == "btrfs"' /etc/fstab | sed -n 1p)
     [[ -n $fstab_line ]] || die "/etc/fstab has no btrfs root line to copy the store's mount from."
     fstab_line=$(store_fstab_entry <<<"$fstab_line")
-    printf '# Omarchy boot images (omarchy-boot-switch)\n%s\n' "$fstab_line" >>/etc/fstab
+    printf '# Sushi boot images (sushi-boot-switch)\n%s\n' "$fstab_line" >>/etc/fstab
     systemctl daemon-reload 2>/dev/null || true
   fi
   mkdir -p "$STORE"
@@ -415,38 +415,38 @@ convert_cmdline() {
     values=$(cmdline_values "$file" | paste -sd' ' - | tr -s ' ' | sed 's/^ //; s/ $//')
     [[ -n $values ]] || continue
     stem=$(basename "$file" .conf)
-    # Omarchy's own defaults come with the package (default/boot/cmdline-defaults.conf);
+    # Sushi's own defaults come with the package (default/boot/cmdline-defaults.conf);
     # the comparison below catches a locally edited copy.
-    [[ $stem == "omarchy-defaults" ]] && continue
+    [[ $stem == "sushi-defaults" ]] && continue
     printf '%s\n' "$values" >"/etc/cmdline.d/$stem.conf"
     created+=("/etc/cmdline.d/$stem.conf")
   done
   state_set created_cmdline "${created[*]}"
 
   local assembled effective
-  assembled=$(omarchy-boot-sync cmdline)
+  assembled=$(sushi-boot-sync cmdline)
   effective=$(limine-entry-tool --get-cmdline "$(preferred_limine_kernel)" | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//')
   if ! cmdline_equivalent "$assembled" "$effective"; then
-    die "The converted command line doesn't match Limine's:\n  Limine:    $effective\n  converted: $assembled\nNothing that boots has changed; run omarchy-boot-switch revert to clean up."
+    die "The converted command line doesn't match Limine's:\n  Limine:    $effective\n  converted: $assembled\nNothing that boots has changed; run sushi-boot-switch revert to clean up."
   fi
 }
 
 stage_package() {
   # The package that replaces Limine's at the end conflicts with them, so it
   # can only be installed then; fetch it now, while the network is up.
-  if [[ -n ${OMARCHY_BOOT_SYSTEMD_PACKAGE:-} ]]; then
-    install -Dm644 "$OMARCHY_BOOT_SYSTEMD_PACKAGE" "$STORE/packages/$(basename "$OMARCHY_BOOT_SYSTEMD_PACKAGE")"
+  if [[ -n ${SUSHI_BOOT_SYSTEMD_PACKAGE:-} ]]; then
+    install -Dm644 "$SUSHI_BOOT_SYSTEMD_PACKAGE" "$STORE/packages/$(basename "$SUSHI_BOOT_SYSTEMD_PACKAGE")"
   else
     mkdir -p "$STORE/packages"
-    pacman -Sw --noconfirm --cachedir "$STORE/packages" omarchy-boot-systemd >/dev/null
+    pacman -Sw --noconfirm --cachedir "$STORE/packages" sushi-boot-systemd >/dev/null
   fi
-  omarchy-pkg-add systemd-ukify
+  sushi-pkg-add systemd-ukify
 }
 
 install_loader() {
   install -Dm644 "$LOADER_SOURCE" "$ESP/EFI/systemd/systemd-boot$EFI_ARCH.efi"
   mkdir -p "$ESP/loader"
-  if [[ ! -f $ESP/loader/loader.conf ]] || ! grep -q omarchy-boot-switch "$ESP/loader/loader.conf"; then
+  if [[ ! -f $ESP/loader/loader.conf ]] || ! grep -q sushi-boot-switch "$ESP/loader/loader.conf"; then
     cp "$BOOT_DEFAULTS/loader.conf" "$ESP/loader/loader.conf"
   fi
   # Carry the saved boot splash colors beside the boot images, where
@@ -454,21 +454,21 @@ install_loader() {
   # Limine used keeps the theme's splash colors. Best-effort so a cosmetic color
   # copy never aborts installing the boot loader.
   local splash_colors cred_tmp=""
-  if [[ -f /var/lib/omarchy/login/colors ]] &&
-    splash_colors=$(grep -E '^(background|foreground|accent|error)=#[0-9a-f]{6}$' /var/lib/omarchy/login/colors) &&
+  if [[ -f /var/lib/sushi/login/colors ]] &&
+    splash_colors=$(grep -E '^(background|foreground|accent|error)=#[0-9a-f]{6}$' /var/lib/sushi/login/colors) &&
     [[ -n $splash_colors ]]; then
     if mkdir -p "$BOOT/loader/credentials" &&
-      cred_tmp=$(mktemp "$BOOT/loader/credentials/.omarchy-splash.cred.XXXXXX") &&
+      cred_tmp=$(mktemp "$BOOT/loader/credentials/.sushi-splash.cred.XXXXXX") &&
       printf '%s\n' "$splash_colors" >"$cred_tmp" &&
       { sync "$cred_tmp" 2>/dev/null || true; } &&
-      mv -f "$cred_tmp" "$BOOT/loader/credentials/omarchy-splash.cred"; then
+      mv -f "$cred_tmp" "$BOOT/loader/credentials/sushi-splash.cred"; then
       sync "$BOOT/loader/credentials" 2>/dev/null || true
     else
       rm -f "${cred_tmp:-}"
     fi
   fi
 
-  # kernel-install would publish UKIs of its own next to Omarchy's.
+  # kernel-install would publish UKIs of its own next to Sushi's.
   mkdir -p /etc/kernel/install.d
   local plugin
   for plugin in 50-mkinitcpio.install 90-uki-copy.install; do
@@ -495,7 +495,7 @@ backup_esp() {
 restore_esp() {
   [[ -n $(state_get esp_backed_up) ]] || return 0
   rm -rf "$ESP/EFI/systemd"
-  rm -f "$ESP/loader/loader.conf" "$ESP"/EFI/Linux/omarchy-"$(head -c 8 "$MACHINE_ID_FILE")"-*.efi
+  rm -f "$ESP/loader/loader.conf" "$ESP"/EFI/Linux/sushi-"$(head -c 8 "$MACHINE_ID_FILE")"-*.efi
   if [[ -d $STORE/backup/esp/systemd ]]; then cp -a "$STORE/backup/esp/systemd" "$ESP/EFI/systemd"; fi
   if [[ -f $STORE/backup/esp/loader.conf ]]; then cp -a "$STORE/backup/esp/loader.conf" "$ESP/loader/loader.conf"; fi
   return 0
@@ -523,7 +523,7 @@ loader_entry() {
 register_trial() {
   local num order
   num=$(loader_entry) ||
-    die "The firmware refused a new boot entry, or didn't keep it. Nothing that boots has changed; run omarchy-boot-switch revert to clean up."
+    die "The firmware refused a new boot entry, or didn't keep it. Nothing that boots has changed; run sushi-boot-switch revert to clean up."
   state_set loader_entry "$num"
   # efibootmgr puts a new entry first. Keep the machine's original boot order
   # with Limine first, and append the trial entry at the end so firmwares that
@@ -555,12 +555,12 @@ stage() {
   say "Building boot images"
   backup_esp
   install_loader
-  install -Dm644 "$BOOT_DEFAULTS/pacman/95-omarchy-boot-trial.hook" "${PACMAN_HOOKS_DIR:-/etc/pacman.d/hooks}/95-omarchy-boot-trial.hook"
-  omarchy-boot-rebuild || die "Building the boot images failed. Nothing that boots has changed; fix the error above and run omarchy-boot-switch again, or revert."
-  omarchy-boot-sync verify || die "The boot images don't match the installed kernels."
+  install -Dm644 "$BOOT_DEFAULTS/pacman/95-sushi-boot-trial.hook" "${PACMAN_HOOKS_DIR:-/etc/pacman.d/hooks}/95-sushi-boot-trial.hook"
+  sushi-boot-rebuild || die "Building the boot images failed. Nothing that boots has changed; fix the error above and run sushi-boot-switch again, or revert."
+  sushi-boot-sync verify || die "The boot images don't match the installed kernels."
 
-  systemctl enable omarchy-boot-confirm.service >/dev/null 2>&1
-  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1 || true
+  systemctl enable sushi-boot-confirm.service >/dev/null 2>&1
+  systemctl --global enable sushi-boot-notify.service >/dev/null 2>&1 || true
   register_trial
   state_set phase trial
   state_set trial_started "$(date +%s)"
@@ -577,7 +577,7 @@ boot_id() {
   cat "$BOOT_ID_FILE"
 }
 
-# The "Omarchy Boot" entry first, the machine's other entries after it in their order.
+# The "Sushi Boot" entry first, the machine's other entries after it in their order.
 loader_first() {
   efibootmgr --quiet --bootorder "$1$(boot_order | tr ',' '\n' | grep -vx "$1" | sed 's/^/,/' | tr -d '\n')"
 }
@@ -588,13 +588,13 @@ loader_first() {
 schedule_prebuilt_rebuild() {
   [[ -e $STORE/prebuilt-initramfs ]] || return 0
   live_root || return 0
-  [[ ! -e ${OMARCHY_PROVISIONING_KEY:-/etc/omarchy/provisioning.key} ]] || return 0
+  [[ ! -e ${SUSHI_PROVISIONING_KEY:-/etc/sushi/provisioning.key} ]] || return 0
   systemd-run --quiet --no-block --collect \
-    --unit=omarchy-boot-prebuilt-rebuild \
+    --unit=sushi-boot-prebuilt-rebuild \
     --description="Rebuild pre-built initramfs for this machine" \
     --property=Nice=10 \
     --on-active=30s \
-    /usr/local/bin/omarchy-boot-rebuild --prebuilt 2>/dev/null || true
+    /usr/local/bin/sushi-boot-rebuild --prebuilt 2>/dev/null || true
 }
 
 confirm() {
@@ -608,7 +608,7 @@ confirm() {
     current=$(boot_current)
     if started_by_systemd_boot && [[ -n $loader_entry && -n $current ]] &&
       { [[ $current == "$loader_entry" ]] || started_our_loader; } &&
-      live_root && omarchy-boot-sync verify >/dev/null; then
+      live_root && sushi-boot-sync verify >/dev/null; then
       loader_first "$loader_entry"
       current_boot_id=$(boot_id)
       [[ -z $current_boot_id ]] || state_set trial_boot_id "$current_boot_id"
@@ -644,7 +644,7 @@ confirm() {
     ;;
   active)
     local result
-    result=$(omarchy-boot-sync restore-commit || true)
+    result=$(sushi-boot-sync restore-commit || true)
     case $result in
     restored:*) notice restored "${result#restored: }" ;;
     failed:*) notice restoreFailed "${result#failed: }" ;;
@@ -654,10 +654,10 @@ confirm() {
   esac
 }
 
-# The newest omarchy-boot-systemd package staging fetched; nothing, and no
+# The newest sushi-boot-systemd package staging fetched; nothing, and no
 # failure, when there is none.
 cached_package() {
-  ls -t "$STORE"/packages/omarchy-boot-systemd-*.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sed -n 1p || true
+  ls -t "$STORE"/packages/sushi-boot-systemd-*.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sed -n 1p || true
 }
 
 # Snapshots without a boot image were taken while Limine booted the machine.
@@ -667,7 +667,7 @@ drop_unbootable_snapshots() {
   local dir number numbers=()
   for dir in "$SNAPSHOTS"/*/; do
     number=$(basename "$dir")
-    if [[ $number =~ ^[0-9]+$ && -d $dir/snapshot && ! -f $dir/omarchy-boot-image ]]; then
+    if [[ $number =~ ^[0-9]+$ && -d $dir/snapshot && ! -f $dir/sushi-boot-image ]]; then
       numbers+=("$number")
     fi
   done
@@ -696,10 +696,10 @@ finalize() {
       notice finishInstallFailed
       return 1
     fi
-    if omarchy-pkg-present limine && LC_ALL=C pacman -Qi limine | grep -qx 'Required By *: None'; then
+    if sushi-pkg-present limine && LC_ALL=C pacman -Qi limine | grep -qx 'Required By *: None'; then
       pacman -R --noconfirm limine >/dev/null || true
     fi
-    rm -f "$hooks_dir/95-omarchy-boot-trial.hook" "$hooks_dir/99-omarchy-limine.hook"
+    rm -f "$hooks_dir/95-sushi-boot-trial.hook" "$hooks_dir/99-sushi-limine.hook"
     state_set backend systemd-boot
     state_set final_step packages
     step=packages
@@ -710,11 +710,11 @@ finalize() {
     local number pin_image=""
     number=$(state_get recovery_snapshot)
     if [[ $number =~ ^[0-9]+$ && -d $SNAPSHOTS/$number/snapshot ]]; then
-      if [[ -f $SNAPSHOTS/$number/omarchy-boot-image ]]; then
-        pin_image=$(<"$SNAPSHOTS/$number/omarchy-boot-image")
+      if [[ -f $SNAPSHOTS/$number/sushi-boot-image ]]; then
+        pin_image=$(<"$SNAPSHOTS/$number/sushi-boot-image")
       fi
       if [[ -z $pin_image || ! -d $STORE/images/$pin_image ]]; then
-        omarchy-boot-sync pin "$number" || number=""
+        sushi-boot-sync pin "$number" || number=""
       fi
     else
       number=""
@@ -722,11 +722,11 @@ finalize() {
     if [[ -z $number ]]; then
       number=$(snapper -c root create -c number -p -d "Switched to systemd-boot")
       state_set recovery_snapshot "$number"
-      if [[ ! -f $SNAPSHOTS/$number/omarchy-boot-image ]]; then
-        omarchy-boot-sync pin "$number"
+      if [[ ! -f $SNAPSHOTS/$number/sushi-boot-image ]]; then
+        sushi-boot-sync pin "$number"
       fi
     fi
-    omarchy-boot-sync sync
+    sushi-boot-sync sync
     grep -q "^snapshot-$number	" "$STORE/entries" || {
       notice finishNoRecoveryEntry "$number"
       return 1
@@ -741,7 +741,7 @@ finalize() {
     # limine-snapper-sync's copies of boot files, per machine.
     rm -rf "$ESP/$(cat "$MACHINE_ID_FILE")/limine_history"
     rmdir "$ESP/$(cat "$MACHINE_ID_FILE")" 2>/dev/null || true
-    rm -f "$ESP"/EFI/Linux/omarchy_*.efi "$ESP/EFI/Linux/$(cat "$MACHINE_ID_FILE")"_*.efi
+    rm -f "$ESP"/EFI/Linux/sushi_*.efi "$ESP/EFI/Linux/$(cat "$MACHINE_ID_FILE")"_*.efi
     # Limine's binary, whichever version: another system's loader stays.
     if [[ -f $ESP/$FALLBACK ]] && grep -qa '[Ll]imine' "$ESP/$FALLBACK"; then
       install -m644 "$LOADER_SOURCE" "$ESP/$FALLBACK"
@@ -780,7 +780,7 @@ adopt_cmdline() {
     stem=$(basename "$file" .conf)
     values=$(cmdline_values "$file" | paste -sd' ' - | tr -s ' ' | sed 's/^ //; s/ $//')
     [[ $values != *UNSUPPORTED:* ]] || die "Can't read the kernel parameters in $file."
-    if [[ -n $values && $stem != "omarchy-defaults" && ! -f /etc/cmdline.d/$stem.conf ]]; then
+    if [[ -n $values && $stem != "sushi-defaults" && ! -f /etc/cmdline.d/$stem.conf ]]; then
       printf '%s\n' "$values" >"/etc/cmdline.d/$stem.conf"
     fi
     rm -f "$file"
@@ -789,7 +789,7 @@ adopt_cmdline() {
 
 # --no-efi-register leaves NVRAM to the caller, --no-fallback leaves the
 # firmware's fallback loader path alone on an ESP shared with another system,
-# --prefer boots that kernel first, and --initramfs hands omarchy-boot-rebuild
+# --prefer boots that kernel first, and --initramfs hands sushi-boot-rebuild
 # an initramfs already built for that kernel (the installer's, from its image).
 install_fresh() {
   local register=1 fallback=1 prefer="" num store_was_mounted=0
@@ -804,7 +804,7 @@ install_fresh() {
       rebuild+=(--initramfs "$2")
       shift
       ;;
-    *) die "Usage: omarchy-boot-switch install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]" ;;
+    *) die "Usage: sushi-boot-switch install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]" ;;
     esac
     shift
   done
@@ -813,17 +813,17 @@ install_fresh() {
   # caller named are the ones fstab, the mounts and the partition types say:
   # one ESP at /efi or /boot, or the ESP and the XBOOTLDR partition on its disk.
   if [[ $BOOT != "$ESP" || $ESP == /efi || $ESP == /boot ]]; then
-    omarchy-boot-partitions --expect "$ESP" "$BOOT" >/dev/null || die "The boot partitions aren't the ones named ($ESP, $BOOT)."
+    sushi-boot-partitions --expect "$ESP" "$BOOT" >/dev/null || die "The boot partitions aren't the ones named ($ESP, $BOOT)."
   fi
   # stat, not findmnt: in a factory reset's chroot / is no mount of its own.
   [[ $(stat -f -c %T /) == "btrfs" ]] || die "systemd-boot's boot images need the root on btrfs."
   [[ -f $LOADER_SOURCE ]] || die "systemd-boot isn't installed ($LOADER_SOURCE is missing)."
-  [[ $(omarchy-boot-backend) == "systemd-boot" ]] || die "Install omarchy-boot-systemd first."
+  [[ $(sushi-boot-backend) == "systemd-boot" ]] || die "Install sushi-boot-systemd first."
 
   mountpoint -q "$STORE" && store_was_mounted=1
   # The kernels to publish are this root's: a factory reset runs this in the
   # root it is building, while the old one is still @.
-  export OMARCHY_BOOT_LIVE_ROOT=/
+  export SUSHI_BOOT_LIVE_ROOT=/
   create_store
   state_set backend systemd-boot
   state_set signing "$(state_get signing | grep -x required || echo off)"
@@ -831,22 +831,22 @@ install_fresh() {
   [[ -z $prefer ]] || state_set preferred "$prefer"
 
   # Whatever systemd-boot this store finds on the ESP isn't this installation's,
-  # even another Omarchy's: kept before ours replaces its loader and loader.conf.
+  # even another Sushi's: kept before ours replaces its loader and loader.conf.
   if [[ -z $(state_get esp_backed_up) && (-f $ESP/loader/loader.conf || -d $ESP/EFI/systemd) ]]; then
     backup_esp
     say "Kept the systemd-boot already on $ESP in $STORE/backup/esp."
   fi
   install_loader
-  omarchy-boot-rebuild "${rebuild[@]}" || die "Building the boot images failed."
-  omarchy-boot-sync verify || die "The boot images don't match the installed kernels."
+  sushi-boot-rebuild "${rebuild[@]}" || die "Building the boot images failed."
+  sushi-boot-sync verify || die "The boot images don't match the installed kernels."
   # The firmware's fallback loader, unless another system put its own there or
   # Windows' boot manager is on this ESP, whatever decided the layout.
   if ((fallback)) && [[ -n $FALLBACK && ! -e $ESP/EFI/Microsoft ]] && { [[ ! -f $ESP/$FALLBACK ]] || grep -qaE 'systemd-boot|[Ll]imine' "$ESP/$FALLBACK"; }; then
     install -Dm644 "$LOADER_SOURCE" "$ESP/$FALLBACK"
   fi
 
-  systemctl enable omarchy-boot-confirm.service >/dev/null 2>&1 || true
-  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1 || true
+  systemctl enable sushi-boot-confirm.service >/dev/null 2>&1 || true
+  systemctl --global enable sushi-boot-notify.service >/dev/null 2>&1 || true
 
   if ((register)); then
     num=$(loader_entry) || die "The firmware refused a boot entry for systemd-boot."
@@ -856,7 +856,7 @@ install_fresh() {
   state_set phase active
   state_set installed "$(date +%s)"
   # Windows on this ESP shows in the menu from the first boot.
-  omarchy-boot-sync windows || true
+  sushi-boot-sync windows || true
 
   # In the installer's chroot nothing may stay mounted inside the new root; it
   # mounts the store from fstab when it boots.
@@ -873,7 +873,7 @@ revert() {
   [[ $(phase) != "active" ]] || die "The switch is finished and Limine is gone. It can't be reverted."
   # Finishing removes Limine's packages, then its files: from the first step on
   # there is no Limine to go back to, only the finish to complete.
-  [[ -z $(state_get final_step) ]] || die "The switch is finishing and Limine is already being removed. Reboot to let it finish, or run omarchy-boot-switch confirm."
+  [[ -z $(state_get final_step) ]] || die "The switch is finishing and Limine is already being removed. Reboot to let it finish, or run sushi-boot-switch confirm."
 
   local entry order
   entry=$(state_get loader_entry)
@@ -886,7 +886,7 @@ revert() {
   [[ -n $order ]] && efibootmgr --quiet --bootorder "$order" || true
 
   restore_esp
-  rm -f "${PACMAN_HOOKS_DIR:-/etc/pacman.d/hooks}/95-omarchy-boot-trial.hook"
+  rm -f "${PACMAN_HOOKS_DIR:-/etc/pacman.d/hooks}/95-sushi-boot-trial.hook"
   local plugin file
   for plugin in 50-mkinitcpio.install 90-uki-copy.install; do
     [[ $(readlink "/etc/kernel/install.d/$plugin" 2>/dev/null) == /dev/null ]] && rm -f "/etc/kernel/install.d/$plugin"
@@ -895,24 +895,24 @@ revert() {
     rm -f "$file"
   done
   [[ -f $STORE/backup/kernel-cmdline ]] && cp -a "$STORE/backup/kernel-cmdline" /etc/kernel/cmdline
-  systemctl disable omarchy-boot-confirm.service >/dev/null 2>&1 || true
+  systemctl disable sushi-boot-confirm.service >/dev/null 2>&1 || true
 
   umount "$STORE" 2>/dev/null || true
-  sed -i '/^# Omarchy boot images (omarchy-boot-switch)$/d; /[[:space:]]\/var\/lib\/omarchy\/boot[[:space:]]/d' /etc/fstab
+  sed -i '/^# Sushi boot images (sushi-boot-switch)$/d; /[[:space:]]\/var\/lib\/sushi\/boot[[:space:]]/d' /etc/fstab
   systemctl daemon-reload
   mkdir -p "$TOP"
   mountpoint -q "$TOP" || mount -t btrfs -o subvolid=5 "$(root_device)" "$TOP"
-  [[ -d $TOP/@omarchy-boot ]] && btrfs -q subvolume delete "$TOP/@omarchy-boot" >/dev/null
+  [[ -d $TOP/@sushi-boot ]] && btrfs -q subvolume delete "$TOP/@sushi-boot" >/dev/null
   umount "$TOP" 2>/dev/null || true
-  say "Omarchy boots with Limine again."
+  say "Sushi boots with Limine again."
 }
 
 status() {
   if [[ ! -f $STORE/state ]]; then
-    echo "Boot loader: $(omarchy-boot-backend)"
+    echo "Boot loader: $(sushi-boot-backend)"
     return
   fi
-  echo "Boot loader: $(omarchy-boot-backend)"
+  echo "Boot loader: $(sushi-boot-backend)"
   echo "Switch: $(phase)"
   [[ -n $(state_get final_step) && $(phase) != "active" ]] && echo "Finishing step: $(state_get final_step)"
   return 0
@@ -936,7 +936,7 @@ run_preflight() {
 queue_report() {
   local as_user=()
   [[ -z ${SUDO_USER:-} ]] || as_user=(runuser -u "$SUDO_USER" --)
-  "${as_user[@]}" omarchy-provision-next-boot add omarchy-setup-security-secure-boot-resume
+  "${as_user[@]}" sushi-provision-next-boot add sushi-setup-security-secure-boot-resume
 }
 
 case ${1:-} in
@@ -990,13 +990,13 @@ status)
     say "systemd-boot finishes taking over at the next boot."
     exit 0
   fi
-  if [[ $(omarchy-boot-backend) == "systemd-boot" ]]; then
+  if [[ $(sushi-boot-backend) == "systemd-boot" ]]; then
     say "This machine already boots systemd-boot."
     exit 0
   fi
   if [[ ${1:-} != "--yes" ]]; then
     cat <<EOF
-Omarchy moves to systemd-boot, the boot loader a Secure Boot machine needs.
+Sushi moves to systemd-boot, the boot loader a Secure Boot machine needs.
 Snapshots work as before: pick one from the boot menu (hold Space while the
 machine starts) or from System > Snapshots, and restore it from there.
 
@@ -1013,11 +1013,11 @@ EOF
   say "\nsystemd-boot is ready for its trial boot. Reboot to start it; if it doesn't come up, a reset brings back Limine."
   queue_report
   if [[ ${1:-} != "--yes" ]] && gum confirm "Reboot now?"; then
-    omarchy-system reboot
+    sushi-system reboot
   fi
   ;;
 *)
-  echo "Usage: omarchy-boot-switch [--available] [--check] [--yes] | status | revert | install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]" >&2
+  echo "Usage: sushi-boot-switch [--available] [--check] [--yes] | status | revert | install [--no-efi-register] [--no-fallback] [--prefer PKGBASE] [--initramfs PKGBASE=FILE]" >&2
   exit 2
   ;;
 esac

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=List webcam devices that support video capture
-# omarchy:hidden=true
+# sushi:summary=List webcam devices that support video capture
+# sushi:hidden=true
 
 capture_capable() {
   local device="$1"

@@ -1,22 +1,22 @@
 #!/bin/bash
 
-# omarchy:summary=Manage persistent state files for Omarchy toggles and settings.
-# omarchy:args=<set|clear> <state-name-or-pattern>
-# omarchy:hidden=true
+# sushi:summary=Manage persistent state files for Sushi toggles and settings.
+# sushi:args=<set|clear> <state-name-or-pattern>
+# sushi:hidden=true
 
-STATE_DIR="$HOME/.local/state/omarchy"
+STATE_DIR="$HOME/.local/state/sushi"
 mkdir -p "$STATE_DIR"
 
 COMMAND="$1"
 STATE_NAME="$2"
 
 if [[ -z $COMMAND ]]; then
-  echo "Usage: omarchy-state <set|clear> <state-name-or-pattern>"
+  echo "Usage: sushi-state <set|clear> <state-name-or-pattern>"
   exit 1
 fi
 
 if [[ -z $STATE_NAME ]]; then
-  echo "Usage: omarchy-state $COMMAND <state-name>"
+  echo "Usage: sushi-state $COMMAND <state-name>"
   exit 1
 fi
 

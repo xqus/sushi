@@ -1,1 +1,1 @@
-omarchy-input-method configure --seed
+sushi-input-method configure --seed

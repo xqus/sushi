@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Run a pacman transaction for the Omarchy update flow, shielded from desktop session teardown.
-# omarchy:args=<pacman-args>
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sushi:summary=Run a pacman transaction for the Sushi update flow, shielded from desktop session teardown.
+# sushi:args=<pacman-args>
+# sushi:hidden=true
+# sushi:requires-sudo=true
 
 # Upgrading systemd runs its post_upgrade scriptlet mid-transaction, which
 # reexecs both the system manager and every user manager. A pacman running
@@ -17,7 +17,7 @@ if [[ -d /run/systemd/system && ! -L /run/systemd/system ]]; then
 fi
 
 # LC_ALL passes through so callers that parse pacman's stderr can pin the locale.
-env_args=(OMARCHY_UPDATE_PACMAN=1)
+env_args=(SUSHI_UPDATE_PACMAN=1)
 if [[ -n ${LC_ALL:-} ]]; then
   env_args+=(LC_ALL="$LC_ALL")
 fi

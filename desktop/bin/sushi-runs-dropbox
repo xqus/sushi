@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true if Dropbox is running.
-# omarchy:hidden=true
+# sushi:summary=Returns true if Dropbox is running.
+# sushi:hidden=true
 
 set -euo pipefail
 
-if omarchy-cmd-present dropbox-cli && dropbox-cli running >/dev/null 2>&1; then
+if sushi-cmd-present dropbox-cli && dropbox-cli running >/dev/null 2>&1; then
   exit 0
 fi
 

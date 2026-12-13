@@ -14,7 +14,7 @@ local modules = {
   "jetbrains",
   "localsend",
   "moonlight",
-  "omarchy-shell",
+  "sushi-shell",
   "pip",
   "retroarch",
   "screenshot-selection",

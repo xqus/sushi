@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Omarchy theme to the Herdr desktop app
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# sushi:summary=Sync the generated Sushi theme to the Herdr desktop app
+# sushi:args=[--activate]
+# sushi:hidden=true
 
 set -euo pipefail
 
@@ -10,27 +10,27 @@ activate=0
 case "${1:-}" in
   --activate) activate=1 ;;
   "") ;;
-  -h | --help) echo "Usage: omarchy-theme-set-herdr-app [--activate]"; exit 0 ;;
-  *) echo "Usage: omarchy-theme-set-herdr-app [--activate]" >&2; exit 1 ;;
+  -h | --help) echo "Usage: sushi-theme-set-herdr-app [--activate]"; exit 0 ;;
+  *) echo "Usage: sushi-theme-set-herdr-app [--activate]" >&2; exit 1 ;;
 esac
 (( $# <= 1 )) || exit 1
 
-source_path="$HOME/.local/state/omarchy/current/theme/herdr-app.json"
+source_path="$HOME/.local/state/sushi/current/theme/herdr-app.json"
 app_home="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
-theme_path="$app_home/themes/omarchy.json"
+theme_path="$app_home/themes/sushi.json"
 
 # Do not create state for an app the person has never opened.
 if [[ ! -d $app_home ]]; then
   if (( activate == 1 )); then
-    echo "Open Herdr before activating its Omarchy theme." >&2
+    echo "Open Herdr before activating its Sushi theme." >&2
     exit 1
   fi
   exit 0
 fi
 
 if (( activate == 1 )); then
-  if ! omarchy-cmd-present herdr-app; then
-    echo "Install Herdr 0.1.11 or newer before activating its Omarchy theme." >&2
+  if ! sushi-cmd-present herdr-app; then
+    echo "Install Herdr 0.1.11 or newer before activating its Sushi theme." >&2
     exit 1
   fi
   version=$(herdr-app --version)
@@ -44,10 +44,10 @@ fi
 # Theme setters release this lock before running app helpers. Hold it through
 # publication so a setter cannot swap the source directory mid-read and an
 # older helper cannot publish after a newer helper.
-exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+exec {theme_lock}>"${XDG_RUNTIME_DIR:-/tmp}/sushi-theme-set.lock"
 flock "$theme_lock"
 if [[ ! -f $source_path ]]; then
-  echo "Skipping Herdr theme: refresh the current Omarchy theme to generate its palette." >&2
+  echo "Skipping Herdr theme: refresh the current Sushi theme to generate its palette." >&2
   if (( activate == 1 )); then exit 1; fi
   exit 0
 fi
@@ -80,8 +80,8 @@ fi
 # staging while it does; it selects whichever palette is current at that time.
 flock -u "$theme_lock"
 if (( activate == 1 )); then
-  if ! HERDR_APP_HOME="$app_home" herdr-app do app.theme --name omarchy; then
-    echo "Omarchy was published. Open Herdr and rerun with --activate to select it." >&2
+  if ! HERDR_APP_HOME="$app_home" herdr-app do app.theme --name sushi; then
+    echo "Sushi was published. Open Herdr and rerun with --activate to select it." >&2
     exit 1
   fi
 fi

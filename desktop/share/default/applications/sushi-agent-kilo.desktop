@@ -2,11 +2,11 @@
 Version=1.0
 Name=Kilo
 Comment=Start Kilo in a terminal
-Exec=omarchy-agent --agent kilo --app-id=org.omarchy.kilo
-Icon=omarchy-agent-kilo
-X-Omarchy-Titlebar-Icon=omarchy-agent-kilo-logo
-StartupWMClass=org.omarchy.kilo
+Exec=sushi-agent --agent kilo --app-id=org.sushi.kilo
+Icon=sushi-agent-kilo
+X-Sushi-Titlebar-Icon=sushi-agent-kilo-logo
+StartupWMClass=org.sushi.kilo
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

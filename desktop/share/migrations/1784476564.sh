@@ -4,15 +4,15 @@ echo "Keep non-Latin keyboard layouts out of the initramfs so the LUKS passphras
 # layout at the LUKS prompt. For layouts that don't type Latin letters, that
 # makes the (Latin) passphrase untypeable and locks the user out (#6229).
 # Drop the bundling for those layouts and rebuild the UKI. The packaged
-# omarchy_hooks.conf now applies the same condition on every rebuild.
+# sushi_hooks.conf now applies the same condition on every rebuild.
 
-hooks_conf="${OMARCHY_MKINITCPIO_HOOKS_CONF:-/etc/mkinitcpio.conf.d/omarchy_hooks.conf}"
-vconsole_conf="${OMARCHY_VCONSOLE_CONF:-/etc/vconsole.conf}"
-mkinitcpio_cmd="${OMARCHY_BOOT_MKINITCPIO:-/usr/bin/mkinitcpio}"
-rebuild_pending="${OMARCHY_VCONSOLE_REBUILD_PENDING:-/var/lib/omarchy/migrations/1784476564.rebuild-pending}"
+hooks_conf="${SUSHI_MKINITCPIO_HOOKS_CONF:-/etc/mkinitcpio.conf.d/sushi_hooks.conf}"
+vconsole_conf="${SUSHI_VCONSOLE_CONF:-/etc/vconsole.conf}"
+mkinitcpio_cmd="${SUSHI_BOOT_MKINITCPIO:-/usr/bin/mkinitcpio}"
+rebuild_pending="${SUSHI_VCONSOLE_REBUILD_PENDING:-/var/lib/sushi/migrations/1784476564.rebuild-pending}"
 
 # vconsole.conf only guarantees KEYMAP, and it need not exist at all. Sourcing
-# one that isn't there fails, and under omarchy-migrate's `bash -euo pipefail`
+# one that isn't there fails, and under sushi-migrate's `bash -euo pipefail`
 # that aborts every migration behind this one. Unset first so an exported
 # XKBLAYOUT can't answer for a file that sets none.
 layout=""
@@ -27,10 +27,10 @@ fi
 (( needs_edit )) || [[ -e $rebuild_pending ]] || exit 0
 
 rebuild=()
-backends=$(omarchy-boot-backend --managed 2>/dev/null || true)
+backends=$(sushi-boot-backend --managed 2>/dev/null || true)
 if [[ -n $backends && $backends != "none" ]]; then
-  rebuild=(omarchy-boot-rebuild)
-elif omarchy-hw-aarch64-apple && [[ -x $mkinitcpio_cmd ]]; then
+  rebuild=(sushi-boot-rebuild)
+elif sushi-hw-aarch64-apple && [[ -x $mkinitcpio_cmd ]]; then
   rebuild=("$mkinitcpio_cmd" -P)
 fi
 
@@ -44,7 +44,7 @@ fi
 
 [[ -e $rebuild_pending ]] || exit 0
 if (( ${#rebuild[@]} == 0 )); then
-  echo "No boot image rebuild tool is available. Run omarchy-migrate again once it is available." >&2
+  echo "No boot image rebuild tool is available. Run sushi-migrate again once it is available." >&2
   exit 1
 fi
 

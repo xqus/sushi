@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Close all open windows
-# omarchy:args=[--wait]
+# sushi:summary=Close all open windows
+# sushi:args=[--wait]
 
 clients=$(hyprctl clients -j) || exit 1
 

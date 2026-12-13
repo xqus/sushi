@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Check the package sources we use for updates (pacman, AUR, composer global, mise).
+# sushi:summary=Check the package sources we use for updates (pacman, AUR, composer global, mise).
 #
 # Prints one "source: name old -> new" line per pending update and exits 0, or
 # prints "Everything is up to date" and exits 1. Sources that are not installed
 # or cannot be reached are skipped, so one failing source never hides the rest.
 #
 #   pacman    official repositories (checkupdates, from pacman-contrib)
-#   aur       only the packages listed in ~/.config/omarchy/update-aur.list, one
+#   aur       only the packages listed in ~/.config/sushi/update-aur.list, one
 #             name per line. Never "all foreign packages": some share a name with
 #             unrelated AUR software and would show updates that are not ours.
 #   composer  `composer global` packages the user asked for directly
@@ -20,7 +20,7 @@ set -uo pipefail
 quiet=false
 [[ ${1:-} == --quiet ]] && quiet=true
 
-AUR_LIST="$HOME/.config/omarchy/update-aur.list"
+AUR_LIST="$HOME/.config/sushi/update-aur.list"
 TIMEOUT=${UPDATE_CHECK_TIMEOUT:-40}
 updates=()
 

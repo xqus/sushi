@@ -1,9 +1,9 @@
 echo "Cap zram at 8 GiB with lzo-rle and prefer dropping page cache over swapping desktop apps"
 
-# Wait until omarchy-settings delivers the updated vendor drop-in and sysctl file.
-zram_dropin=/usr/lib/systemd/zram-generator.conf.d/90-omarchy.conf
+# Wait until sushi-settings delivers the updated vendor drop-in and sysctl file.
+zram_dropin=/usr/lib/systemd/zram-generator.conf.d/90-sushi.conf
 if [[ ! -f $zram_dropin ]] || ! grep -q '^compression-algorithm = lzo-rle$' "$zram_dropin"; then
-  echo "Waiting for the omarchy-settings package that ships the updated zram and reclaim tuning" >&2
+  echo "Waiting for the sushi-settings package that ships the updated zram and reclaim tuning" >&2
   exit 75
 fi
 
@@ -27,7 +27,7 @@ if [[ $cur_swappiness == "1" && $cur_vfs_pressure != "50" ]] && (( zram_ready ==
 fi
 
 # Apply only the two sysctl keys this update changes so later drop-ins (such as
-# zz-omarchy-gb10-memory.conf) keep their live values. Fail if sudo or sysctl
+# zz-sushi-gb10-memory.conf) keep their live values. Fail if sudo or sysctl
 # fails so the migration stays pending instead of being marked complete.
 sysctl_updates=()
 if [[ $cur_swappiness != "1" ]]; then
@@ -54,4 +54,4 @@ if sudo systemctl daemon-reload; then
   fi
 fi
 
-omarchy-state set reboot-required
+sushi-state set reboot-required

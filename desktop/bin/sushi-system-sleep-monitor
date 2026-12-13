@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Monitor sleep preparation and lock before suspend
-# omarchy:group=system
-# omarchy:hidden=true
+# sushi:summary=Monitor sleep preparation and lock before suspend
+# sushi:group=system
+# sushi:hidden=true
 
 consume_sleep_events() {
   local line sleep_lock
-  sleep_lock="$OMARCHY_PATH/bin/omarchy-system-sleep-lock"
+  sleep_lock="$SUSHI_PATH/bin/sushi-system-sleep-lock"
 
   while IFS= read -r line; do
     if [[ $line == *"boolean true"* ]]; then
@@ -51,11 +51,11 @@ case ${1:-} in
     ;;
 esac
 
-sleep_monitor="$OMARCHY_PATH/bin/omarchy-system-sleep-monitor"
+sleep_monitor="$SUSHI_PATH/bin/sushi-system-sleep-monitor"
 
 exec systemd-inhibit \
   --what=sleep \
   --mode=delay \
-  --who=Omarchy \
+  --who=Sushi \
   --why="Lock screen before suspend" \
   "$sleep_monitor" --inhibited

@@ -5,6 +5,6 @@
 # appears, so the package is a hard requirement wherever a tuning applies. It is
 # only pulled in on machines that have one.
 
-if omarchy-audio-tuning match >/dev/null; then
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add lsp-plugins-lv2
+if sushi-audio-tuning match >/dev/null; then
+  SUSHI_PKG_DEFER=1 sushi-pkg-add lsp-plugins-lv2
 fi

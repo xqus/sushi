@@ -1,4 +1,4 @@
-# Omarchy User Template Example: Alacritty
+# Sushi User Template Example: Alacritty
 #
 # This is a sample template file demonstrating how to create custom themed
 # configurations. Templates use placeholder variables that get replaced with
@@ -9,8 +9,8 @@
 #   2. Customize it as needed
 #   3. Change your theme to apply the template
 #
-# User templates in ~/.config/omarchy/themed/ take priority over the built-in
-# templates in the Omarchy default/themed/ directory. This lets you override
+# User templates in ~/.config/sushi/themed/ take priority over the built-in
+# templates in the Sushi default/themed/ directory. This lets you override
 # any built-in template or create templates for applications not included
 # by default.
 #
@@ -29,7 +29,7 @@
 #   Semantic aliases are also available: {{ background }}, {{ foreground }}, {{ red }}, {{ green }},
 #   {{ yellow }}, {{ blue }}, {{ magenta }}, {{ cyan }}, {{ muted }} and the
 #   {{ bright_* }} variants. The two forms are kept in sync by
-#   bin/omarchy-theme-set-templates.
+#   bin/sushi-theme-set-templates.
 #
 # VARIABLE MODIFIERS:
 #   {{ variable_strip }} - Hex color without the # prefix (e.g., "1a1b26")

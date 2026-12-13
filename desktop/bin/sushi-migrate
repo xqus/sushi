@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Run pending Omarchy migrations.
-# omarchy:args=[--pending]
+# sushi:summary=Run pending Sushi migrations.
+# sushi:args=[--pending]
 
 set -euo pipefail
 
 mode="run"
 
 usage() {
-  echo "Usage: omarchy-migrate [--pending]"
+  echo "Usage: sushi-migrate [--pending]"
 }
 
 while (($#)); do
@@ -28,9 +28,9 @@ while (($#)); do
   esac
 done
 
-OMARCHY_PATH="${OMARCHY_PATH:-/usr/local/share/desktop}"
-STATE_DIR="${OMARCHY_MIGRATION_STATE:-$HOME/.local/state/omarchy/migrations}"
-MIGRATIONS_DIR="$OMARCHY_PATH/migrations"
+SUSHI_PATH="${SUSHI_PATH:-/usr/local/share/desktop}"
+STATE_DIR="${SUSHI_MIGRATION_STATE:-$HOME/.local/state/sushi/migrations}"
+MIGRATIONS_DIR="$SUSHI_PATH/migrations"
 
 migration_entries() {
   [[ -d $MIGRATIONS_DIR ]] || return 0
@@ -69,14 +69,14 @@ wait_for_pacman_transaction() {
   local lock_file=/var/lib/pacman/db.lck
 
   [[ -e $lock_file ]] || return 0
-  echo "$(omarchy-i18n update.migrationsWaiting)"
+  echo "$(sushi-i18n update.migrationsWaiting)"
 
   for _ in {1..900}; do
     [[ -e $lock_file ]] || return 0
     sleep 1
   done
 
-  echo "$(omarchy-i18n update.migrationsDeferred)"
+  echo "$(sushi-i18n update.migrationsDeferred)"
   exit 0
 }
 
@@ -90,15 +90,15 @@ while IFS=$'\t' read -r name file marker <&3; do
   [[ -n $name ]] || continue
 
   if [[ ! -f $marker ]]; then
-    echo -e "\e[32m\n$(omarchy-i18n update.migration "${name%.sh}")\e[0m"
+    echo -e "\e[32m\n$(sushi-i18n update.migration "${name%.sh}")\e[0m"
     status=0
-    OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail "$file" 3<&- || status=$?
+    SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail "$file" 3<&- || status=$?
 
     # 75 (EX_TEMPFAIL) means the migration is waiting on a package that has not
     # landed yet, such as a dev checkout ahead of its settings package. It stays
     # pending and holds back the rest of the queue, but the update goes on.
     if (( status == 75 )); then
-      echo "$(omarchy-i18n update.migrationDeferred "${name%.sh}")"
+      echo "$(sushi-i18n update.migrationDeferred "${name%.sh}")"
       deferred=1
       break
     elif (( status != 0 )); then
@@ -115,5 +115,5 @@ done 3< <(migration_entries)
 # and legacy notification titles. A deferred migration is still pending, so its
 # reminder stays.
 if (( ! deferred )); then
-  omarchy-notification-dismiss "Omarchy Migrations" >/dev/null 2>&1 || true
+  sushi-notification-dismiss "Sushi Migrations" >/dev/null 2>&1 || true
 fi

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a URL as a web app in the default supported browser
-# omarchy:args=<url>
+# sushi:summary=Launch a URL as a web app in the default supported browser
+# sushi:args=<url>
 
-browser=$(omarchy-cmd-default-browser)
+browser=$(sushi-cmd-default-browser)
 
 case $browser in
 chromium* | google-chrome* | brave* | microsoft-edge* | opera* | vivaldi* | helium*) browsers=("$browser") ;;
@@ -11,8 +11,8 @@ chromium* | google-chrome* | brave* | microsoft-edge* | opera* | vivaldi* | heli
 *) browsers=(google-chrome.desktop chromium.desktop) ;;
 esac
 
-# Read Exec= from the same data dirs omarchy-cmd-default-browser searched, as
-# omarchy-launch-browser does, so a browser it resolved is one this can start.
+# Read Exec= from the same data dirs sushi-cmd-default-browser searched, as
+# sushi-launch-browser does, so a browser it resolved is one this can start.
 IFS=: read -ra data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 browser_exec=""
 for browser in "${browsers[@]}"; do
@@ -35,11 +35,11 @@ done
 # which fails a keybinding silently. A web app runs in a Chromium-based
 # browser, so say that rather than claiming no browser is set.
 if [[ -z $browser_exec ]]; then
-  echo "omarchy-launch-webapp: web apps need a Chromium-based browser; install Chromium with 'omarchy install browser chromium'" >&2
-  omarchy-notification-send -u critical -g 󰖟 "$(omarchy-i18n browser.webappNeedsChromium)" "$(omarchy-i18n browser.webappNeedsChromiumHint)"
+  echo "sushi-launch-webapp: web apps need a Chromium-based browser; install Chromium with 'sushi install browser chromium'" >&2
+  sushi-notification-send -u critical -g 󰖟 "$(sushi-i18n browser.webappNeedsChromium)" "$(sushi-i18n browser.webappNeedsChromiumHint)"
   exit 1
 fi
 
-if ! omarchy-cmd-browser-handoff "$browser_exec" --app="$1" "${@:2}"; then
+if ! sushi-cmd-browser-handoff "$browser_exec" --app="$1" "${@:2}"; then
   exec setsid uwsm-app -- "$browser_exec" --app="$1" "${@:2}"
 fi

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Upload logs to logs.omarchy.org
-# omarchy:args=<log-file>
-# omarchy:hidden=true
+# sushi:summary=Upload logs to logs.omarchy.org
+# sushi:args=<log-file>
+# sushi:hidden=true
 
 LOG_TYPE="${1:-install}"
-TEMP_LOG=$(mktemp --tmpdir omarchy-upload-log.XXXXXX.txt)
-SYSTEM_INFO=$(mktemp --tmpdir omarchy-system-info.XXXXXX.txt)
+TEMP_LOG=$(mktemp --tmpdir sushi-upload-log.XXXXXX.txt)
+SYSTEM_INFO=$(mktemp --tmpdir sushi-system-info.XXXXXX.txt)
 trap 'rm -f "$TEMP_LOG" "$SYSTEM_INFO"' EXIT
 
 # Get system information if fastfetch is available
@@ -60,13 +60,13 @@ same_or_prefix_log() {
 case "$LOG_TYPE" in
 install)
   # In the live ISO before reboot, the target system is mounted at /mnt so the
-  # omarchy install log lives at /mnt/var/log/omarchy-install.log. On the
-  # installed system it's at /var/log/omarchy-install.log. Prefer whichever
+  # sushi install log lives at /mnt/var/log/sushi-install.log. On the
+  # installed system it's at /var/log/sushi-install.log. Prefer whichever
   # exists, with /mnt taking precedence (only present in the ISO context, and
   # there it's the right one).
   ARCHINSTALL_LOG="/var/log/archinstall/install.log"
-  LIVE_OMARCHY_LOG="/var/log/omarchy-install.log"
-  TARGET_OMARCHY_LOG="/mnt/var/log/omarchy-install.log"
+  LIVE_SUSHI_LOG="/var/log/sushi-install.log"
+  TARGET_SUSHI_LOG="/mnt/var/log/sushi-install.log"
 
   cat "$SYSTEM_INFO" >"$TEMP_LOG"
   if [[ -s $ARCHINSTALL_LOG ]]; then
@@ -74,18 +74,18 @@ install)
     cat "$ARCHINSTALL_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ -s $LIVE_OMARCHY_LOG ]]; then
-    printf '\n========================================\nOMARCHY INSTALL LOG (%s)\n========================================\n\n' "$LIVE_OMARCHY_LOG" >>"$TEMP_LOG"
-    cat "$LIVE_OMARCHY_LOG" >>"$TEMP_LOG"
+  if [[ -s $LIVE_SUSHI_LOG ]]; then
+    printf '\n========================================\nSUSHI INSTALL LOG (%s)\n========================================\n\n' "$LIVE_SUSHI_LOG" >>"$TEMP_LOG"
+    cat "$LIVE_SUSHI_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ -s $TARGET_OMARCHY_LOG ]] && ! same_or_prefix_log "$LIVE_OMARCHY_LOG" "$TARGET_OMARCHY_LOG"; then
-    printf '\n========================================\nTARGET OMARCHY INSTALL LOG (%s)\n========================================\n\n' "$TARGET_OMARCHY_LOG" >>"$TEMP_LOG"
-    cat "$TARGET_OMARCHY_LOG" >>"$TEMP_LOG"
+  if [[ -s $TARGET_SUSHI_LOG ]] && ! same_or_prefix_log "$LIVE_SUSHI_LOG" "$TARGET_SUSHI_LOG"; then
+    printf '\n========================================\nTARGET SUSHI INSTALL LOG (%s)\n========================================\n\n' "$TARGET_SUSHI_LOG" >>"$TEMP_LOG"
+    cat "$TARGET_SUSHI_LOG" >>"$TEMP_LOG"
   fi
 
-  if [[ ! -s $LIVE_OMARCHY_LOG && ! -s $TARGET_OMARCHY_LOG ]]; then
-    echo "Warning: omarchy install log not found (looked at /var/log and /mnt/var/log)" >&2
+  if [[ ! -s $LIVE_SUSHI_LOG && ! -s $TARGET_SUSHI_LOG ]]; then
+    echo "Warning: sushi install log not found (looked at /var/log and /mnt/var/log)" >&2
   fi
 
   if [[ ! -s $TEMP_LOG ]]; then

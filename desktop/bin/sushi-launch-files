@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Launch Files
+# sushi:summary=Launch Files
 
 exec setsid uwsm-app -- folio

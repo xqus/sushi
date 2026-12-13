@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Switch between audio outputs while preserving the mute status
+# sushi:summary=Switch between audio outputs while preserving the mute status
 
 # Skip the physical sink an active speaker tuning fronts: rotating onto it would
 # silently bypass the tuning rather than pick a different output.
-fronted=$(omarchy-audio-tuning fronted-sink 2>/dev/null || true)
+fronted=$(sushi-audio-tuning fronted-sink 2>/dev/null || true)
 
 # pactl translates availability, headers and yes/no; parse them in the C locale.
 current_sink_name=$(timeout 2 pactl get-default-sink)
@@ -39,14 +39,14 @@ next_sink_json_volume=""
   ')
 
 if [[ -z $next_sink_name ]]; then
-  omarchy-osd -m "$(omarchy-i18n audio.noDevices)"
+  sushi-osd -m "$(sushi-i18n audio.noDevices)"
   exit 1
 fi
 
 # A tuning sink sits at a fixed 100% and unmuted while real loudness lives on the
 # physical sink beneath it, so read the level from whichever sink actually carries
 # it or the OSD contradicts the volume keys.
-next_sink_effective=$(omarchy-audio-output-sink "$next_sink_name")
+next_sink_effective=$(sushi-audio-output-sink "$next_sink_name")
 vol_line=$(LC_ALL=C timeout 2 pactl get-sink-volume "$next_sink_effective" 2>/dev/null)
 vol_line=${vol_line%%$'\n'*}
 if [[ $vol_line =~ ([0-9]+)% ]]; then
@@ -71,7 +71,7 @@ else
 fi
 
 if [[ $next_sink_name != "$current_sink_name" ]]; then
-  omarchy-audio-output-set-default "$next_sink_index" "$next_sink_name"
+  sushi-audio-output-set-default "$next_sink_index" "$next_sink_name"
 fi
 
-omarchy-osd -i "volume-${icon_state}" -m "$next_sink_description"
+sushi-osd -i "volume-${icon_state}" -m "$next_sink_description"

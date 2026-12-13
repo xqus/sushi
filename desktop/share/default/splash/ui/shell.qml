@@ -4,8 +4,8 @@ import Quickshell.I3
 import Quickshell.Io
 
 // The boot splash and drive-unlock prompt. It runs in the initramfs under sway
-// (see etc/initcpio/hooks/omarchy-splash) and replaces Plymouth, so it draws
-// what the Omarchy Plymouth theme drew: the logo, the unlock field and the
+// (see etc/initcpio/hooks/sushi-splash) and replaces Plymouth, so it draws
+// what the Sushi Plymouth theme drew: the logo, the unlock field and the
 // progress bar.
 //
 // The initramfs's `plymouth` stand-in (default/splash/plymouth) asks for the
@@ -20,7 +20,7 @@ ShellRoot {
   // ask where the progress bar is.
   settings.watchFiles: false
 
-  readonly property string run: "/run/omarchy-splash"
+  readonly property string run: "/run/sushi-splash"
 
   // splash: logo only. password: the unlock field. progress: after Enter.
   property string phase: "splash"
@@ -31,8 +31,8 @@ ShellRoot {
   // The layouts the session exported, which sway switches between on a click
   // or Shift+Tab (Splash.qml).
   readonly property Layouts layouts: Layouts {
-    layout: Quickshell.env("OMARCHY_SPLASH_XKBLAYOUT") ?? ""
-    variant: Quickshell.env("OMARCHY_SPLASH_XKBVARIANT") ?? ""
+    layout: Quickshell.env("SUSHI_SPLASH_XKBLAYOUT") ?? ""
+    variant: Quickshell.env("SUSHI_SPLASH_XKBVARIANT") ?? ""
     onIndexChanged: I3.dispatch(`input type:keyboard xkb_switch_layout ${index}`)
   }
 
@@ -75,7 +75,7 @@ ShellRoot {
     unlock.pending = password.take()
     phase = "progress"
     fakeProgress.restart()
-    unlock.command = ["/usr/lib/omarchy-splash/answer", String(requestId)].concat(requestCommand)
+    unlock.command = ["/usr/lib/sushi-splash/answer", String(requestId)].concat(requestCommand)
     unlock.running = true
   }
 

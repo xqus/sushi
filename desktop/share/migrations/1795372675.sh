@@ -1,3 +1,3 @@
-echo "Leave the loaded-resource listing out of Pi's startup, under the Omarchy header"
+echo "Leave the loaded-resource listing out of Pi's startup, under the Sushi header"
 
-"$OMARCHY_PATH/bin/omarchy-agent-pi-defaults"
+"$SUSHI_PATH/bin/sushi-agent-pi-defaults"

@@ -1,6 +1,6 @@
 echo "Enable nvidia-powerd Dynamic Boost on supported NVIDIA laptops"
 
-if omarchy-hw-aarch64-n1x || ! omarchy-hw-nvidia-gsp || ! omarchy-battery-present ||
+if sushi-hw-aarch64-n1x || ! sushi-hw-nvidia-gsp || ! sushi-battery-present ||
   ! compgen -G "/sys/bus/acpi/devices/NVDA0820:*" >/dev/null; then
   exit 0
 fi

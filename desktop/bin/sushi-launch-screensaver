@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the Omarchy screensaver on every display.
-# omarchy:args=[force] [options]
+# sushi:summary=Launch the Sushi screensaver on every display.
+# sushi:args=[force] [options]
 
-exec /usr/local/lib/desktop/screensaver/omarchy-screensaver "$@"
+exec /usr/local/lib/desktop/screensaver/sushi-screensaver "$@"

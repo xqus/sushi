@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Record dictation using Hex
-# omarchy:args=<start|stop|toggle>
+# sushi:summary=Record dictation using Hex
+# sushi:args=<start|stop|toggle>
 
 # Hex's control commands exit 3 when no Hex is running and never launch it.
 not_running=3
@@ -40,7 +40,7 @@ start() {
 # it starts, so a quick push-to-talk tap would otherwise leave it recording.
 stop() {
   local text result error
-  if omarchy-cmd-missing hex; then
+  if sushi-cmd-missing hex; then
     return 0
   fi
   # Hold Hex's message back until it turns out to be a real failure. Without a
@@ -49,7 +49,7 @@ stop() {
   text=$(hex dictation stop --print 2>"${error:-/dev/stderr}")
   result=$?
   if (( result == 0 )); then
-    omarchy-clipboard-paste-text --universal "$text"
+    sushi-clipboard-paste-text --universal "$text"
   elif (( result == no_speech || result == not_running )) || hex_idle; then
     # Nothing heard, Hex not running, or Hex confirms nothing is recording.
     result=0
@@ -70,5 +70,5 @@ case "${1:-}" in
       start
     fi
     ;;
-  *) echo "Usage: omarchy dictation hex <start|stop|toggle>" >&2; exit 1 ;;
+  *) echo "Usage: sushi dictation hex <start|stop|toggle>" >&2; exit 1 ;;
 esac

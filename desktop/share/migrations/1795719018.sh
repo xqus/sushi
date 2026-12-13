@@ -2,10 +2,10 @@ echo "Stop suspending a docked laptop on external power when its display blinks"
 
 dropin=/etc/systemd/logind.conf.d/30-lid-external-power.conf
 
-# A dev checkout can run ahead of omarchy-settings: reloading or rebooting
+# A dev checkout can run ahead of sushi-settings: reloading or rebooting
 # before the drop-in lands changes nothing, so stay pending until it does.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for sushi-settings to ship $dropin"
   exit 75
 fi
 
@@ -17,5 +17,5 @@ effective=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
   org.freedesktop.login1.Manager HandleLidSwitchExternalPower 2>/dev/null || true)
 
 if [[ $effective != 's "ignore"' ]]; then
-  omarchy-state set reboot-required
+  sushi-state set reboot-required
 fi

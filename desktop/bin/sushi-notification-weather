@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle the current weather panel
+# sushi:summary=Toggle the current weather panel
 
-omarchy-shell shell toggle omarchy.weather
+sushi-shell shell toggle sushi.weather

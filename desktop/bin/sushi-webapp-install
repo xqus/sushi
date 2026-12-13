@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Create a desktop launcher for a web app
-# omarchy:args=[name url icon-url-or-name [custom-exec] [mime-types]]
+# sushi:summary=Create a desktop launcher for a web app
+# sushi:args=[name url icon-url-or-name [custom-exec] [mime-types]]
 
 set -e
 
@@ -15,7 +15,7 @@ safe_icon_name() {
 
 require_plain_name() {
   # The name becomes a filename. A slash would turn it into directory levels, so
-  # the launcher lands somewhere omarchy-webapp-remove cannot address and the app
+  # the launcher lands somewhere sushi-webapp-remove cannot address and the app
   # is stuck in the launcher; a leading ../ leaves the applications directory
   # altogether. Refuse rather than silently renaming what the user typed -- most
   # often it is a URL entered in the name field.
@@ -137,8 +137,8 @@ desktop_exec_arg() {
 }
 
 if (( $# < 3 )); then
-  echo -e "\e[32m$(omarchy-i18n webapp.intro)\n\e[0m"
-  APP_NAME=$(gum input --prompt "$(omarchy-i18n tui.namePrompt)" --placeholder "$(omarchy-i18n webapp.namePlaceholder)")
+  echo -e "\e[32m$(sushi-i18n webapp.intro)\n\e[0m"
+  APP_NAME=$(gum input --prompt "$(sushi-i18n tui.namePrompt)" --placeholder "$(sushi-i18n webapp.namePlaceholder)")
   require_plain_name "$APP_NAME"
   APP_URL=$(gum input --prompt "URL> " --placeholder "https://example.com")
   APP_URL=$(normalize_webapp_url "$APP_URL")
@@ -151,7 +151,7 @@ if (( $# < 3 )); then
     gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null || true
     ICON_REF="$ICON_VALUE"
   else
-    ICON_REF=$(gum input --prompt "$(omarchy-i18n tui.iconPrompt)" --placeholder "$(omarchy-i18n webapp.iconPlaceholder)")
+    ICON_REF=$(gum input --prompt "$(sushi-i18n tui.iconPrompt)" --placeholder "$(sushi-i18n webapp.iconPlaceholder)")
   fi
 
   CUSTOM_EXEC=""
@@ -194,7 +194,7 @@ elif [[ $ICON_REF =~ ^https?:// ]]; then
 elif [[ -f $ICON_REF ]]; then
   ICON_VALUE=$(install_user_icon "$ICON_REF" "$(safe_icon_name "$APP_NAME")")
 else
-  # Bundled Omarchy icons are package-owned under /usr/share/icons/hicolor.
+  # Bundled Sushi icons are package-owned under /usr/share/icons/hicolor.
   # Accept either "HEY" or the historical "HEY.png" argument form.
   ICON_VALUE=$(icon_name_from_ref "$ICON_REF")
 fi
@@ -205,7 +205,7 @@ fi
 if [[ -n $CUSTOM_EXEC ]]; then
   EXEC_COMMAND=$CUSTOM_EXEC
 else
-  EXEC_COMMAND="omarchy-launch-webapp $(desktop_exec_arg "$APP_URL")"
+  EXEC_COMMAND="sushi-launch-webapp $(desktop_exec_arg "$APP_URL")"
 fi
 
 # Create application .desktop file
@@ -238,7 +238,7 @@ fi
 # title, and the dock finds the entry for its windows by it. A custom Exec,
 # such as HEY's mailto handler, still opens the web app at this URL.
 if [[ -n $APP_URL ]]; then
-  printf 'StartupWMClass=%s\n' "$(desktop_string_escape "$(omarchy-webapp-window-class "$APP_URL")")" >>"$DESKTOP_FILE"
+  printf 'StartupWMClass=%s\n' "$(desktop_string_escape "$(sushi-webapp-window-class "$APP_URL")")" >>"$DESKTOP_FILE"
 fi
 
 chmod +x "$DESKTOP_FILE"

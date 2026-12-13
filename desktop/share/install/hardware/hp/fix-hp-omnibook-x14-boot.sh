@@ -1,10 +1,10 @@
 # Disk unlock on the HP OmniBook X 14 (14-fe0, Snapdragon X Elite).
 
-mkinitcpio_dir=${OMARCHY_OMNIBOOK_X14_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_OMNIBOOK_X14_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # The X Plus model and the NVIDIA N1x OmniBook X 14 report other product
 # names and have not been tested.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "OmniBook X Laptop 14-fe0"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "OmniBook X Laptop 14-fe0"; then
   # The display driver is in the image but binds only after unlock, since it
   # waits for the USB-C DisplayPort chain and the backlight, so the unlock
   # prompt stays black. Load pmic_glink's chain and the backlight drivers

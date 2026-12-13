@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Show idle, screensaver, and lock diagnostics
-# omarchy:group=debug
-# omarchy:args=[log-lines]
-# omarchy:examples=omarchy-debug-idle | omarchy-debug-idle 400
+# sushi:summary=Show idle, screensaver, and lock diagnostics
+# sushi:group=debug
+# sushi:args=[log-lines]
+# sushi:examples=sushi-debug-idle | sushi-debug-idle 400
 
 lines=${1:-200}
 if [[ ! $lines =~ ^[0-9]+$ ]]; then
@@ -18,44 +18,44 @@ section "Time"
 date -Is
 
 section "Idle IPC status"
-omarchy-shell idle status 2>&1 | jq . 2>/dev/null || omarchy-shell idle status 2>&1 || true
+sushi-shell idle status 2>&1 | jq . 2>/dev/null || sushi-shell idle status 2>&1 || true
 
 section "Quickshell instances"
-quickshell list -p "$OMARCHY_PATH/shell" --any-display 2>&1 || true
+quickshell list -p "$SUSHI_PATH/shell" --any-display 2>&1 || true
 
 section "Recent idle logs"
-quickshell --no-color log -p "$OMARCHY_PATH/shell" --any-display --tail "$lines" --log-times -r 'quickshell.wayland.idle_notify=true' 2>&1 \
-  | grep -Ei 'omarchy idle|idle_notify|screensaver|lock|error|warn|failed' || true
+quickshell --no-color log -p "$SUSHI_PATH/shell" --any-display --tail "$lines" --log-times -r 'quickshell.wayland.idle_notify=true' 2>&1 \
+  | grep -Ei 'sushi idle|idle_notify|screensaver|lock|error|warn|failed' || true
 
 section "Persisted shell log"
-journalctl -t omarchy-shell -n "$lines" --no-pager --quiet 2>/dev/null || true
+journalctl -t sushi-shell -n "$lines" --no-pager --quiet 2>/dev/null || true
 
 section "Relevant processes"
 ps -eo pid=,args= \
-  | grep -E 'quickshell -n -p|omarchy-system-sleep-monitor|systemd-inhibit.*Lock screen before suspend|omarchy-screensaver' \
+  | grep -E 'quickshell -n -p|sushi-system-sleep-monitor|systemd-inhibit.*Lock screen before suspend|sushi-screensaver' \
   | grep -v grep || true
 
 section "Sleep lock service"
-systemctl --user status omarchy-sleep-lock.service --no-pager 2>/dev/null || true
+systemctl --user status sushi-sleep-lock.service --no-pager 2>/dev/null || true
 
 section "Hyprland screensaver layers"
 hyprctl layers -j 2>/dev/null \
-  | jq -r '.. | objects | select(.namespace? == "org.omarchy.screensaver") | [.pid,.namespace,.x,.y,.w,.h] | @tsv' || true
+  | jq -r '.. | objects | select(.namespace? == "org.sushi.screensaver") | [.pid,.namespace,.x,.y,.w,.h] | @tsv' || true
 
 section "Idle inhibitors"
 hyprctl clients -j 2>/dev/null \
   | jq -r '.[] | select(.inhibitingIdle == true or ((.tags // []) | index("noidle"))) | [.pid,.class,.title,((.tags // []) | join(",")),.inhibitingIdle] | @tsv' || true
 
 section "Screensaver detector"
-if hyprctl layers -j 2>/dev/null | jq -e '[.. | objects | select(.namespace? == "org.omarchy.screensaver")] | length > 0' >/dev/null; then
+if hyprctl layers -j 2>/dev/null | jq -e '[.. | objects | select(.namespace? == "org.sushi.screensaver")] | length > 0' >/dev/null; then
   echo "running-layer"
-elif pgrep -f '[/]usr/lib/omarchy-screensaver/omarchy-screensaver' >/dev/null; then
+elif pgrep -f '[/]usr/lib/sushi-screensaver/sushi-screensaver' >/dev/null; then
   echo "running-process"
-elif omarchy-toggle-enabled screensaver-off; then
+elif sushi-toggle-enabled screensaver-off; then
   echo "disabled"
 else
   echo "stopped"
 fi
 
 section "Lock detector"
-omarchy-shell lock status 2>&1 | jq . 2>/dev/null || omarchy-shell lock status 2>&1 || true
+sushi-shell lock status 2>&1 | jq . 2>/dev/null || sushi-shell lock status 2>&1 || true

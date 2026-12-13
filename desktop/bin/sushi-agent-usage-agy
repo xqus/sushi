@@ -1,10 +1,10 @@
 #!/usr/bin/python3
-# omarchy:summary=Print the Antigravity usage record as JSON
-# omarchy:args=[--force] [--limits-only]
-# omarchy:hidden=true
+# sushi:summary=Print the Antigravity usage record as JSON
+# sushi:args=[--force] [--limits-only]
+# sushi:hidden=true
 """Collect Google Antigravity usage into one display-ready JSON record.
 
-The id is agy, the name omarchy-default-agent and omarchy-agent know the CLI
+The id is agy, the name sushi-default-agent and sushi-agent know the CLI
 by, so the record and the default agent agree on which agent this is.
 
 Local stats come from Antigravity's history log, conversation summaries, and
@@ -38,7 +38,7 @@ from pathlib import Path
 
 # The shared collector plumbing ships with the agents panel.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.environ["OMARCHY_PATH"], "shell", "plugins", "agents"))
+sys.path.insert(0, os.path.join(os.environ["SUSHI_PATH"], "shell", "plugins", "agents"))
 from collectors import (  # noqa: E402
   HttpError,
   LimitsCache,
@@ -398,7 +398,7 @@ def agy_usage(agy_bin):
   # Even with stdin closed, agy calls xdg-open if it needs to sign in. Keep
   # its desktop keyring available and suppress the opener only for this probe.
   try:
-    with tempfile.TemporaryDirectory(prefix="omarchy-agy-") as no_browser:
+    with tempfile.TemporaryDirectory(prefix="sushi-agy-") as no_browser:
       (Path(no_browser) / "xdg-open").symlink_to("/usr/bin/true")
       env = {**os.environ, "PATH": no_browser + os.pathsep + os.environ.get("PATH", os.defpath)}
       proc = subprocess.run(

@@ -5,8 +5,8 @@ echo "Tune zram and reclaim for 8 GiB machines"
 total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' /proc/meminfo 2>/dev/null)
 [[ $total_kib =~ ^[0-9]+$ ]] && (( total_kib > 0 && total_kib <= 9437184 )) || exit 0
 
-zram_conf=/etc/systemd/zram-generator.conf.d/95-omarchy-low-memory.conf
-sysctl_conf=/etc/sysctl.d/zz-omarchy-low-memory.conf
+zram_conf=/etc/systemd/zram-generator.conf.d/95-sushi-low-memory.conf
+sysctl_conf=/etc/sysctl.d/zz-sushi-low-memory.conf
 
 configs_ready=0
 if [[ -f $zram_conf && -f $sysctl_conf ]] &&
@@ -33,7 +33,7 @@ if (( configs_ready == 1 && zram_ready == 1 )) && [[ $cur_swappiness == "100" ]]
 fi
 
 if (( configs_ready == 0 )); then
-  sudo bash -e "$OMARCHY_PATH/install/hardware/low-memory.sh"
+  sudo bash -e "$SUSHI_PATH/install/hardware/low-memory.sh"
 fi
 
 if [[ $cur_swappiness != "100" ]]; then
@@ -53,4 +53,4 @@ if sudo systemctl daemon-reload; then
   fi
 fi
 
-omarchy-state set reboot-required
+sushi-state set reboot-required

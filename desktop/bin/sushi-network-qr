@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Generate a Wi-Fi QR matrix for the shell
-# omarchy:group=network
-# omarchy:args=[--meta] [interface]
+# sushi:summary=Generate a Wi-Fi QR matrix for the shell
+# sushi:group=network
+# sushi:args=[--meta] [interface]
 
 set -euo pipefail
 

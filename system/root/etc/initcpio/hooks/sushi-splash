@@ -1,9 +1,9 @@
 #!/usr/bin/ash
-# Starts the boot splash (etc/initcpio/install/omarchy-splash), and leaves it
+# Starts the boot splash (etc/initcpio/install/sushi-splash), and leaves it
 # for the real root to take down.
 
 run_hook() {
-  local run=/run/omarchy-splash
+  local run=/run/sushi-splash
 
   # The plymouth package stays installed for a systemd initramfs and draws the
   # shutdown splash, but its boot splash would start again in the real root
@@ -20,11 +20,11 @@ run_hook() {
   mkdir -m 0700 -p "$run"
   # The theme's colors, which systemd-stub hands over from the ESP's
   # loader/credentials/. The splash ignores anything in it but colors.
-  if [ -r /.extra/global_credentials/omarchy-splash.cred ]; then
-    head -c 4096 /.extra/global_credentials/omarchy-splash.cred >"$run/colors"
+  if [ -r /.extra/global_credentials/sushi-splash.cred ]; then
+    head -c 4096 /.extra/global_credentials/sushi-splash.cred >"$run/colors"
   fi
 
-  /usr/lib/omarchy-splash/session </dev/null >"$run/session.log" 2>&1 &
+  /usr/lib/sushi-splash/session </dev/null >"$run/session.log" 2>&1 &
   echo $! >"$run/session.pid"
 }
 
@@ -42,13 +42,13 @@ asks_passphrase() {
 # screen, a console login or an emergency shell, with the copy of `stop` the
 # real root has: the initramfs's own is gone by then.
 run_latehook() {
-  local run=/run/omarchy-splash session target i
+  local run=/run/sushi-splash session target i
 
   # A volume asks_passphrase finds asks on the console while the real root
   # boots, which the splash would cover.
   session=$(cat "$run/session.pid" 2>/dev/null)
   if [ -z "$session" ] || ! kill -0 "$session" 2>/dev/null || asks_passphrase /sysroot/etc/crypttab; then
-    /usr/lib/omarchy-splash/stop
+    /usr/lib/sushi-splash/stop
     return 0
   fi
 
@@ -64,7 +64,7 @@ run_latehook() {
     done
   fi
   if [ ! -e "$run/ready" ] || ! kill -0 "$session" 2>/dev/null; then
-    /usr/lib/omarchy-splash/stop
+    /usr/lib/sushi-splash/stop
     return 0
   fi
 
@@ -72,13 +72,13 @@ run_latehook() {
   rm -f "$run/shm"
 
   mkdir -p /run/systemd/system
-  cat >/run/systemd/system/omarchy-splash-stop.service <<'UNIT'
+  cat >/run/systemd/system/sushi-splash-stop.service <<'UNIT'
 [Unit]
 Description=Take down the boot splash
 # sysinit.target conflicts with emergency mode; do not pull it in here.
 DefaultDependencies=no
 After=systemd-user-sessions.service
-Before=display-manager.service getty@tty1.service emergency.service rescue.service omarchy-provision-owner.service
+Before=display-manager.service getty@tty1.service emergency.service rescue.service sushi-provision-owner.service
 
 [Service]
 Type=oneshot
@@ -88,19 +88,19 @@ UNIT
   # After switch_root, seatd may not be able to reopen the VT to restore it.
   # Reset the emergency console through systemd before it asks for input.
   mkdir -p /run/systemd/system/emergency.service.d
-  cat >/run/systemd/system/emergency.service.d/omarchy-splash.conf <<'UNIT'
+  cat >/run/systemd/system/emergency.service.d/sushi-splash.conf <<'UNIT'
 [Service]
 TTYReset=yes
 UNIT
   for target in graphical multi-user emergency rescue; do
     mkdir -p "/run/systemd/system/$target.target.wants"
-    ln -sf ../omarchy-splash-stop.service "/run/systemd/system/$target.target.wants/"
+    ln -sf ../sushi-splash-stop.service "/run/systemd/system/$target.target.wants/"
   done
   # The splash's displays stay open over the stop for the login screen or the
   # desktop to take (default/splash/hold); only a graphical boot has one.
-  ln -sf /etc/systemd/system/omarchy-splash-hold.service /run/systemd/system/graphical.target.wants/
+  ln -sf /etc/systemd/system/sushi-splash-hold.service /run/systemd/system/graphical.target.wants/
 }
 
 run_emergencyhook() {
-  /usr/lib/omarchy-splash/stop
+  /usr/lib/sushi-splash/stop
 }

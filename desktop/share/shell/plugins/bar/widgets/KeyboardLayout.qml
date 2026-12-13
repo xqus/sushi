@@ -7,7 +7,7 @@ import "KeyboardLayoutModel.js" as KeyboardLayoutModel
 
 BarWidget {
   id: root
-  moduleName: "omarchy.keyboard-layout"
+  moduleName: "sushi.keyboard-layout"
 
 
   property string layoutFull: ""

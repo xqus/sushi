@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a weather condition icon for the current conditions, day or night.
+# sushi:summary=Returns a weather condition icon for the current conditions, day or night.
 
-symbol=$(omarchy-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data | (.next_1_hours // .next_6_hours // .next_12_hours).summary.symbol_code' 2>/dev/null) || exit 1
+symbol=$(sushi-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data | (.next_1_hours // .next_6_hours // .next_12_hours).summary.symbol_code' 2>/dev/null) || exit 1
 [[ $symbol =~ ^[a-z]+(_(day|night|polartwilight))?$ ]] || exit 1
 
 # yr.no's symbol already says whether it is night.

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Choose whether the keyboard's top row sends F1-F12 or media keys by default
-# omarchy:args=[mediakeys|fnkeys]
-# omarchy:examples=omarchy device keyboard toprow | omarchy device keyboard toprow mediakeys | omarchy device keyboard toprow fnkeys
-# omarchy:requires-sudo=true
+# sushi:summary=Choose whether the keyboard's top row sends F1-F12 or media keys by default
+# sushi:args=[mediakeys|fnkeys]
+# sushi:examples=sushi device keyboard toprow | sushi device keyboard toprow mediakeys | sushi device keyboard toprow fnkeys
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
@@ -17,13 +17,13 @@ set -euo pipefail
 # mediakeys: the top row sends the media keys, and Fn gives F1-F12.
 # fnkeys: the top row sends F1-F12, and Fn gives the media keys.
 
-modprobe_dir=${OMARCHY_MODPROBE_DIR:-/etc/modprobe.d}
-sys_module=${OMARCHY_SYS_MODULE:-/sys/module}
-conf="$modprobe_dir/omarchy-toprow.conf"
-rebuild_pending=${OMARCHY_TOPROW_REBUILD_PENDING:-/var/lib/omarchy/toprow-rebuild-pending}
+modprobe_dir=${SUSHI_MODPROBE_DIR:-/etc/modprobe.d}
+sys_module=${SUSHI_SYS_MODULE:-/sys/module}
+conf="$modprobe_dir/sushi-toprow.conf"
+rebuild_pending=${SUSHI_TOPROW_REBUILD_PENDING:-/var/lib/sushi/toprow-rebuild-pending}
 
 usage() {
-  echo "Usage: omarchy-device-keyboard-toprow [mediakeys|fnkeys] [--no-rebuild]" >&2
+  echo "Usage: sushi-device-keyboard-toprow [mediakeys|fnkeys] [--no-rebuild]" >&2
   exit 1
 }
 
@@ -49,7 +49,7 @@ param() {
 # Prints unsupported where Linux can't set it: Apple Silicon, or a keyboard
 # that keeps Fn-lock in its own firmware.
 if [[ -z $state ]]; then
-  if omarchy-hw-aarch64-apple || [[ ! -d $sys_module/hid_asus && ! -d $sys_module/asus_wmi && ! -d $sys_module/hid_apple ]]; then
+  if sushi-hw-aarch64-apple || [[ ! -d $sys_module/hid_asus && ! -d $sys_module/asus_wmi && ! -d $sys_module/hid_apple ]]; then
     echo unsupported
   elif grep -qx 'options hid_asus fnlock_default=1' "$conf" 2>/dev/null; then
     echo fnkeys
@@ -66,8 +66,8 @@ if [[ -z $state ]]; then
   exit 0
 fi
 
-if omarchy-hw-aarch64-apple; then
-  echo "On Apple Silicon the omarchy-mac package sets the keyboard's mode." >&2
+if sushi-hw-aarch64-apple; then
+  echo "On Apple Silicon the sushi-mac package sets the keyboard's mode." >&2
   exit 1
 fi
 
@@ -80,11 +80,11 @@ fi
 options="options hid_apple fnmode=$fnmode
 options hid_asus fnlock_default=$fnlock
 options asus_wmi fnlock_default=$fnlock"
-content="# Written by omarchy-device-keyboard-toprow: the top row sends $first by default,
+content="# Written by sushi-device-keyboard-toprow: the top row sends $first by default,
 # and Fn (Fn+Esc to lock it) gives $second.
 $options"
 
-# Omarchy wrote these before this command existed. An administrator's own
+# Sushi wrote these before this command existed. An administrator's own
 # versions stay, and this file overrides them.
 legacy_apple="options hid_apple fnmode=2"
 legacy_asus="# ASUS ProArt P14: the top row sends media keys by default; Fn+Esc switches to F1-F12.
@@ -141,8 +141,8 @@ if (( ! needs_rebuild )) && [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid
 fi
 
 if (( needs_rebuild )); then
-  if ! sudo omarchy-boot-rebuild; then
-    echo "Could not rebuild the boot image; run omarchy-device-keyboard-toprow $state again once that is fixed." >&2
+  if ! sudo sushi-boot-rebuild; then
+    echo "Could not rebuild the boot image; run sushi-device-keyboard-toprow $state again once that is fixed." >&2
     exit 1
   fi
   sudo rm -f "$rebuild_pending"

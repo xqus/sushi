@@ -1,25 +1,25 @@
 #!/bin/bash
 
-# omarchy:summary=Sync Omarchy theme to all Obsidian vaults
-# omarchy:hidden=true
+# sushi:summary=Sync Sushi theme to all Obsidian vaults
+# sushi:hidden=true
 
-CURRENT_THEME_DIR="$HOME/.local/state/omarchy/current/theme"
+CURRENT_THEME_DIR="$HOME/.local/state/sushi/current/theme"
 
 [[ -f $CURRENT_THEME_DIR/obsidian.css ]] || exit 0
 
 jq -r '.vaults | values[].path' ~/.config/obsidian/obsidian.json 2>/dev/null | while read -r vault_path; do
   [[ -d $vault_path/.obsidian ]] || continue
 
-  theme_dir="$vault_path/.obsidian/themes/Omarchy"
+  theme_dir="$vault_path/.obsidian/themes/Sushi"
   mkdir -p "$theme_dir"
 
   [[ -f $theme_dir/manifest.json ]] || cat >"$theme_dir/manifest.json" <<'EOF'
 {
-  "name": "Omarchy",
+  "name": "Sushi",
   "version": "1.0.0",
   "minAppVersion": "0.16.0",
-  "description": "Automatically syncs with your current Omarchy system theme colors and fonts",
-  "author": "Omarchy",
+  "description": "Automatically syncs with your current Sushi system theme colors and fonts",
+  "author": "Sushi",
   "authorUrl": "https://omarchy.org"
 }
 EOF

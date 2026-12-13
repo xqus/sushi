@@ -102,7 +102,7 @@ hl.animation({ leaf = "monitorAdded", enabled = false })
 -- docs/boot-splash.md). A running Hyprland an update reloads can predate the
 -- option.
 if hl.get_config("misc.startup_hold_layer") ~= nil then
-  hl.config({ misc = { startup_hold_layer = "overlay:omarchy-background" } })
+  hl.config({ misc = { startup_hold_layer = "overlay:sushi-background" } })
 end
 
 -- Nor does Hyprland's own cursor show over that frame or the cover: none until
@@ -138,7 +138,7 @@ hl.config({
     -- fullscreen toggle and bounced fullscreen video back out.
     vrr = 0,
     -- Let a fresh shell re-acquire the session lock after the lock client
-    -- died, so omarchy-restart-shell can recover the LOCK failsafe.
+    -- died, so sushi-restart-shell can recover the LOCK failsafe.
     allow_session_lock_restore = true,
     -- Don't chime on every terminal BEL (tab-completion misses, TUI alerts).
     -- During an upgrade the running compositor can predate this option.

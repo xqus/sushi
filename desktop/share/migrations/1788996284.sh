@@ -17,7 +17,7 @@ done
 
 [[ -f $nvim_provider ]] || exit 0
 
-# Replace only known Omarchy versions, including the June file-backed provider
+# Replace only known Sushi versions, including the June file-backed provider
 # and the two earlier proposed fixes. Preserve all user-authored changes.
 provider_hash=$(sha256sum "$nvim_provider")
 case ${provider_hash%% *} in
@@ -27,16 +27,16 @@ case ${provider_hash%% *} in
       exit 0
     fi
     echo "Preserving customized Neovim provider: $nvim_provider"
-    echo "Review remote clipboard settings manually, or use omarchy-nvim-refresh to reset them."
+    echo "Review remote clipboard settings manually, or use sushi-nvim-refresh to reset them."
     exit 0
     ;;
 esac
 
 # Updates install packages before migrations. Refuse an older package so this
 # migration remains pending instead of installing the provider it must repair.
-nvim_package=$(pacman -Q omarchy-nvim)
+nvim_package=$(pacman -Q sushi-nvim)
 if [[ $(vercmp "${nvim_package#* }" "2026.9.21-2") == -* ]] || [[ ! -f $provider_source ]]; then
-  echo "Update omarchy-nvim to 2026.9.21-2 or newer before rerunning this migration." >&2
+  echo "Update sushi-nvim to 2026.9.21-2 or newer before rerunning this migration." >&2
   exit 1
 fi
 

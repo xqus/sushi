@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# omarchy:summary=Show the current battery status notification
+# sushi:summary=Show the current battery status notification
 
-omarchy-notification-send -g 󰁹 -u low "$(omarchy-battery-status)"
+sushi-notification-send -g 󰁹 -u low "$(sushi-battery-status)"

@@ -1,6 +1,6 @@
 notify_wifi() {
-  omarchy-notification-send -u critical -g 󰖩 "$(omarchy-i18n firstRun.wifiTitle)" "$(omarchy-i18n firstRun.wifiBody)" \
-    --exec omarchy-shell shell toggle omarchy.network
+  sushi-notification-send -u critical -g 󰖩 "$(sushi-i18n firstRun.wifiTitle)" "$(sushi-i18n firstRun.wifiBody)" \
+    --exec sushi-shell shell toggle sushi.network
 }
 
 announce_network() {
@@ -27,8 +27,8 @@ announce_network() {
 
   # Both setups install packages, so they wait for the link. Each invites only
   # once, and only when there is something to set up.
-  bash "$OMARCHY_PATH/install/user/first-run/setup-agent.hook"
-  bash "$OMARCHY_PATH/install/user/first-run/setup-fingerprint.hook"
+  bash "$SUSHI_PATH/install/user/first-run/setup-agent.hook"
+  bash "$SUSHI_PATH/install/user/first-run/setup-fingerprint.hook"
 }
 
 # Detached, so a slow or absent connection never holds up the rest of first run.

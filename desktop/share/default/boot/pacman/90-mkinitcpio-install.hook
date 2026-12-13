@@ -1,6 +1,6 @@
-# Omarchy on systemd-boot: overrides mkinitcpio's hook of the same name, with
+# Sushi on systemd-boot: overrides mkinitcpio's hook of the same name, with
 # the same triggers, so every initramfs is built once, stored as a boot image
-# and published as a UKI by omarchy-boot-sync rather than written to the ESP
+# and published as a UKI by sushi-boot-sync rather than written to the ESP
 # as a loose kernel and initramfs.
 [Trigger]
 Type = Path
@@ -40,7 +40,7 @@ Operation = Upgrade
 Target = mkinitcpio
 Target = mkinitcpio-git
 [Action]
-Description = Updating Omarchy boot images...
+Description = Updating Sushi boot images...
 When = PostTransaction
-Exec = /usr/local/bin/omarchy-boot-rebuild --pacman-install
+Exec = /usr/local/bin/sushi-boot-rebuild --pacman-install
 NeedsTargets

@@ -1,15 +1,15 @@
 echo "Re-enable the HP ZBook Ultra G3a's internal Bluetooth USB port"
 
-# The removed 60-omarchy-hp-zbook-ultra-g3a-usb.rules mistook the warm-reboot
+# The removed 60-sushi-hp-zbook-ultra-g3a-usb.rules mistook the warm-reboot
 # wedged MediaTek MT7925 Bluetooth adapter on port 5 for a phantom device.
-# Warm-reboot teardown is now handled by omarchy-mt7925-bluetooth-shutdown.service.
-if ! omarchy-hw-match "ZBook Ultra G3a"; then
+# Warm-reboot teardown is now handled by sushi-mt7925-bluetooth-shutdown.service.
+if ! sushi-hw-match "ZBook Ultra G3a"; then
   exit 0
 fi
 
-rule=/etc/udev/rules.d/60-omarchy-hp-zbook-ultra-g3a-usb.rules
+rule=/etc/udev/rules.d/60-sushi-hp-zbook-ultra-g3a-usb.rules
 if [[ -e $rule ]]; then
-  echo "Waiting for the omarchy-settings package that removes $rule" >&2
+  echo "Waiting for the sushi-settings package that removes $rule" >&2
   exit 75
 fi
 

@@ -3,7 +3,7 @@ echo "Replace Nautilus with Files as the file manager"
 # Nautilus goes, with its extensions and its previewer. nautilus-dropbox
 # depends on it, so it goes too. Only these: removing their dependencies as
 # well (pacman -s) would take whatever arrived with them first, which on some
-# installs is Papers and xdg-user-dirs, both Omarchy defaults. pacman -Qq names
+# installs is Papers and xdg-user-dirs, both Sushi defaults. pacman -Qq names
 # the installed package, which is a replacement like nautilus-typeahead where
 # one provides nautilus.
 nautilus_packages=()
@@ -25,7 +25,7 @@ fi
 
 if [[ -n $needed_by ]]; then
   echo "Keeping Nautilus as the file manager: ${needed_by//$'\n'/, } still need it."
-  echo "To switch to Files, remove those, then run: rm ~/.local/state/omarchy/migrations/1794330979.sh && omarchy-migrate"
+  echo "To switch to Files, remove those, then run: rm ~/.local/state/sushi/migrations/1794330979.sh && sushi-migrate"
 
   # The packaged mimeapps.list names Files, which can't be installed here, so
   # folders would open in whatever else claims them. Nautilus opens them,
@@ -44,13 +44,13 @@ else
     # Cache the incoming package and its dependencies before removing the
     # current file manager. Remove exactly what was checked above, so a
     # package installed since then stops the removal instead of going with it.
-    if omarchy-pkg-missing folio; then
+    if sushi-pkg-missing folio; then
       sudo pacman -Sw --noconfirm -- folio
     fi
     sudo pacman -Rn --noconfirm "${removing[@]}"
   fi
 
-  omarchy-pkg-add folio
+  sushi-pkg-add folio
 
   # The packaged mimeapps.list now names Files, but a personal one in ~/.config
   # still wins, so point any Nautilus association there at Files too.
@@ -60,7 +60,7 @@ else
   fi
 
   # A dock that still pins Nautilus pins Files instead.
-  shell_json="$HOME/.config/omarchy/shell.json"
+  shell_json="$HOME/.config/sushi/shell.json"
   if [[ -f $shell_json ]] && grep -q '"org.gnome.Nautilus"' "$shell_json"; then
     sed --follow-symlinks -i 's/"org\.gnome\.Nautilus"/"folio"/' "$shell_json"
   fi

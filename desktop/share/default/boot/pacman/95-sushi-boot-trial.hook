@@ -1,6 +1,6 @@
-# Omarchy switching to systemd-boot: while the switch is on trial, Limine's
+# Sushi switching to systemd-boot: while the switch is on trial, Limine's
 # hook keeps building its own images and this one keeps the staged
-# systemd-boot images current too. omarchy-boot-switch adds it at staging
+# systemd-boot images current too. sushi-boot-switch adds it at staging
 # and removes it when it finishes or reverts.
 [Trigger]
 Type = Path
@@ -40,5 +40,5 @@ Target = mkinitcpio-git
 [Action]
 Description = Updating staged systemd-boot images...
 When = PostTransaction
-Exec = /usr/local/bin/omarchy-boot-rebuild --pacman-install
+Exec = /usr/local/bin/sushi-boot-rebuild --pacman-install
 NeedsTargets

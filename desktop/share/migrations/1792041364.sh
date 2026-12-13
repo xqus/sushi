@@ -1,5 +1,5 @@
-echo "Install Gliff on aarch64, now that Omarchy's repositories build it there"
+echo "Install Gliff on aarch64, now that Sushi's repositories build it there"
 
-if omarchy-hw-aarch64; then
-  omarchy-pkg-add gliff
+if sushi-hw-aarch64; then
+  sushi-pkg-add gliff
 fi

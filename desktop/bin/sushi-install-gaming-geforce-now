@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Install and launch Geforce Now.
-# omarchy:group=install
-# omarchy:name=gaming geforce-now
+# sushi:summary=Install and launch Geforce Now.
+# sushi:group=install
+# sushi:name=gaming geforce-now
 
 set -e
 
 echo "Installing GeForce NOW..."
-omarchy-pkg-add flatpak
+sushi-pkg-add flatpak
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -19,4 +19,4 @@ chmod +x "$installer"
 
 # Ensure a separate browser process not started by GFN is available.
 # If not, it seems like GFN has a tendency to hang on login.
-setsid omarchy-launch-browser
+setsid sushi-launch-browser

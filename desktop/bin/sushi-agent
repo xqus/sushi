@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default coding agent in a terminal
-# omarchy:args=[--inline] [--pick] [--local-model <recipe>] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
-# omarchy:examples=omarchy agent | omarchy agent --inline | omarchy agent --agent codex | omarchy agent --provider fireworks
+# sushi:summary=Launch the default coding agent in a terminal
+# sushi:args=[--inline] [--pick] [--local-model <recipe>] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
+# sushi:examples=sushi agent | sushi agent --inline | sushi agent --agent codex | sushi agent --provider fireworks
 
 inline=false
 pick=false
@@ -15,11 +15,11 @@ session=""
 continue_last=false
 account_home_override=""
 account_home_overridden=false
-app_id="org.omarchy.agent"
+app_id="org.sushi.agent"
 launch_args=("$@")
 
 # Flags only. A bare prompt would shadow the subcommands under this group, so
-# prompts go through omarchy-agent-prompt, which passes one here as --prompt.
+# prompts go through sushi-agent-prompt, which passes one here as --prompt.
 while (($#)); do
   case "$1" in
     --inline)
@@ -72,7 +72,7 @@ while (($#)); do
       ;;
     *)
       echo "Unexpected argument: $1" >&2
-      echo "To pass a prompt: omarchy agent prompt \"$*\"" >&2
+      echo "To pass a prompt: sushi agent prompt \"$*\"" >&2
       exit 1
       ;;
   esac
@@ -92,7 +92,7 @@ fi
 if [[ -n $agent_override ]]; then
   agent=$agent_override
 else
-  agent=$(omarchy-default-agent)
+  agent=$(sushi-default-agent)
 fi
 
 # --provider opens a pay-as-you-go provider with no harness of its own
@@ -109,9 +109,9 @@ if [[ $agent == "local" ]]; then
   agent=pi
   # The model the default pins, unless it's since been removed from this
   # machine; a paired machine's is that machine's to answer for.
-  pinned=$(cat "$HOME/.config/omarchy/defaults/local-model" 2>/dev/null)
+  pinned=$(cat "$HOME/.config/sushi/defaults/local-model" 2>/dev/null)
   if [[ -z $local_model && -n $pinned ]]; then
-    if [[ $pinned == */* ]] || omarchy-models status --json 2>/dev/null | jq -e --arg recipe "$pinned" '.models[$recipe]' >/dev/null; then
+    if [[ $pinned == */* ]] || sushi-models status --json 2>/dev/null | jq -e --arg recipe "$pinned" '.models[$recipe]' >/dev/null; then
       local_model=$pinned
     fi
   fi
@@ -119,7 +119,7 @@ elif [[ $use_local == "true" ]]; then
   agent=pi
 fi
 
-# Omarchy ships without a default, so there is nothing to launch until one is
+# Sushi ships without a default, so there is nothing to launch until one is
 # picked. --pick offers the choice instead of the error, which is what the
 # keybinding wants: a keypress that opens nothing explains nothing.
 if [[ -z $agent ]]; then
@@ -129,29 +129,29 @@ if [[ -z $agent ]]; then
     # to paste into it.
     if [[ -n ${prompt:-} ]]; then
       printf '%s' "$prompt" | wl-copy
-      omarchy-notification-send -g 󰅇 "$(omarchy-i18n agents.chooseForPrompt)" "$(omarchy-i18n agents.promptOnClipboardBody)"
+      sushi-notification-send -g 󰅇 "$(sushi-i18n agents.chooseForPrompt)" "$(sushi-i18n agents.promptOnClipboardBody)"
     fi
-    exec omarchy-shell omarchy.agents open
+    exec sushi-shell sushi.agents open
   fi
-  echo "Choose default agent with: omarchy default agent <name>" >&2
+  echo "Choose default agent with: sushi default agent <name>" >&2
   exit 1
 fi
 
 # OpenClaw's launcher sets OpenClaw up when the package became the seed before
 # this user's OpenClaw moved, so with the package a missing command is its to fix.
-if [[ $check_only != "true" ]] && omarchy-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && omarchy-pkg-present openclaw; }; then
+if [[ $check_only != "true" ]] && sushi-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && sushi-pkg-present openclaw; }; then
   # An agent you still have a sign-in for can be missing its CLI: removed, or
   # signed in to on another machine and copied over. Launching it installs the
   # CLI first and then opens as asked, in this terminal or a floating one.
-  if omarchy-install-ai-cli --package "$agent" &>/dev/null; then
+  if sushi-install-ai-cli --package "$agent" &>/dev/null; then
     if [[ -t 0 ]]; then
-      omarchy-install-ai-cli "$agent" || exit 1
+      sushi-install-ai-cli "$agent" || exit 1
     else
-      printf -v relaunch '%q ' omarchy-agent "${launch_args[@]}"
-      exec omarchy-launch-floating-terminal-with-presentation "omarchy-install-ai-cli $agent && ${relaunch% }"
+      printf -v relaunch '%q ' sushi-agent "${launch_args[@]}"
+      exec sushi-launch-floating-terminal-with-presentation "sushi-install-ai-cli $agent && ${relaunch% }"
     fi
   else
-    echo "$agent is not installed. Choose an installed agent with: omarchy default agent <name>" >&2
+    echo "$agent is not installed. Choose an installed agent with: sushi default agent <name>" >&2
     exit 1
   fi
 fi
@@ -212,7 +212,7 @@ openclaw)
   # start while the gateway owns the state directory). It has no permission
   # prompts to skip, and --message seeds the session while keeping it
   # interactive.
-  command=(omarchy-launch-openclaw --tui)
+  command=(sushi-launch-openclaw --tui)
   [[ -n ${prompt:-} ]] && command+=(--message "$prompt")
   ;;
 codex)
@@ -342,28 +342,28 @@ fi
 
 # A model that is set up but not running, as one opened from its launcher may
 # be, is started first, in the terminal the agent will have: loading takes a
-# minute or so, and omarchy-models-warmup puts on a show for it there. So
+# minute or so, and sushi-models-warmup puts on a show for it there. So
 # a launch from outside a terminal reruns itself inside one. A model on a
 # paired machine is that machine's to start.
 if [[ $use_local == "true" && $local_model != */* ]]; then
-  local_state=$(omarchy-models status --json 2>/dev/null | jq -r --arg recipe "$local_model" '
+  local_state=$(sushi-models status --json 2>/dev/null | jq -r --arg recipe "$local_model" '
     (if $recipe == "" then .last // "" else $recipe end) as $recipe
     | .models[$recipe] // empty | "\(.unit)/\(.sub_state)"' 2>/dev/null)
   if [[ -n $local_state && $local_state != "active/running" ]]; then
     if [[ $inline == "true" ]]; then
-      omarchy-models-warmup ${local_model:+"$local_model"} || exit 1
+      sushi-models-warmup ${local_model:+"$local_model"} || exit 1
     else
-      exec omarchy-launch-tui --app-id="$app_id" omarchy-agent --inline "${launch_args[@]}"
+      exec sushi-launch-tui --app-id="$app_id" sushi-agent --inline "${launch_args[@]}"
     fi
   fi
 fi
 
-# A local model points pi at the model `omarchy models use` runs, through a
-# launch-time overlay Omarchy owns, never by editing pi's own config.
+# A local model points pi at the model `sushi models use` runs, through a
+# launch-time overlay Sushi owns, never by editing pi's own config.
 if [[ $use_local == "true" ]]; then
-  mapfile -t overlay < <(omarchy-models overlay pi ${local_model:+"$local_model"})
+  mapfile -t overlay < <(sushi-models overlay pi ${local_model:+"$local_model"})
   if (( ${#overlay[@]} != 3 )); then
-    omarchy-notification-send -u critical "$(omarchy-i18n agents.localMissing)" "$(omarchy-i18n agents.localMissingBody)"
+    sushi-notification-send -u critical "$(sushi-i18n agents.localMissing)" "$(sushi-i18n agents.localMissingBody)"
     exit 1
   fi
   command+=(--extension "${overlay[0]}" --provider "${overlay[1]}" --model "${overlay[2]}")
@@ -385,7 +385,7 @@ if [[ -n $provider ]]; then
   provider_last=$(jq -r --arg provider "$provider_id" 'first(.recent[]? | select(.providerID == $provider) | .modelID) // empty' \
     "${XDG_STATE_HOME:-$HOME/.local/state}/opencode/model.json" 2>/dev/null)
 
-  provider_record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage/$provider.json"
+  provider_record="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/agents/usage/$provider.json"
   provider_model=$(awk -v last="$provider_last" '
     FILENAME == ARGV[1] { used[++count] = $0; next }
     $0 == "" { next }
@@ -417,8 +417,8 @@ fi
 # agents panel or a crash report is not lost.
 if [[ -n ${prompt:-} && -n ${prompt_via_clipboard:-} ]]; then
   printf '%s' "$prompt" | wl-copy
-  omarchy-notification-send -g 󰅇 "$(omarchy-i18n agents.promptOnClipboard "$prompt_via_clipboard")" \
-    "$(omarchy-i18n agents.promptOnClipboardBody)"
+  sushi-notification-send -g 󰅇 "$(sushi-i18n agents.promptOnClipboard "$prompt_via_clipboard")" \
+    "$(sushi-i18n agents.promptOnClipboardBody)"
 fi
 
 # A new session uses the current selection rather than its parent's account
@@ -431,7 +431,7 @@ grok) home_env="GROK_HOME" ;;
 *) home_env="" ;;
 esac
 if [[ -n $home_env ]]; then
-  account_pin="OMARCHY_AGENT_${agent^^}_HOME"
+  account_pin="SUSHI_AGENT_${agent^^}_HOME"
   if [[ $account_home_overridden == "true" ]]; then
     account_env=(env -u "$home_env" "$account_pin=$account_home_override")
     [[ -n $account_home_override ]] && account_env+=("$home_env=$account_home_override")
@@ -442,7 +442,7 @@ if [[ -n $home_env ]]; then
     fi
     unset "$account_pin"
     if [[ -z ${!home_env:-} ]]; then
-      home=$(omarchy-agent-account-home "$agent")
+      home=$(sushi-agent-account-home "$agent")
       account_env=(env -u "$home_env" "$account_pin=$home")
       [[ -n $home ]] && account_env+=("$home_env=$home")
       command=("${account_env[@]}" "${command[@]}")
@@ -463,7 +463,7 @@ if [[ $inline == "true" ]]; then
   [[ -n $title ]] && printf '\e]2;%s\a' "$title"
   exec "${command[@]}"
 else
-  # A fixed app-id rather than the default org.omarchy.<binary>, so every agent
+  # A fixed app-id rather than the default org.sushi.<binary>, so every agent
   # window shares one class for window rules and themes to single out.
-  exec omarchy-launch-tui --app-id="$app_id" ${title:+"--title=$title"} "${command[@]}"
+  exec sushi-launch-tui --app-id="$app_id" ${title:+"--title=$title"} "${command[@]}"
 fi

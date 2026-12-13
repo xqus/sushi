@@ -1,19 +1,19 @@
 echo "Enable intel-lpmd dynamic WLT optimization on Meteor Lake laptops"
 
-if ! omarchy-hw-intel || ! omarchy-battery-present; then
+if ! sushi-hw-intel || ! sushi-battery-present; then
   exit 0
 fi
 
 cpu_model=$(grep -m1 "^model\s*:" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | tr -d ' ')
 [[ $cpu_model == "170" ]] || exit 0
 
-config=/etc/intel_lpmd/omarchy-mtl.xml
-dropin=/etc/systemd/system/intel_lpmd.service.d/10-omarchy-mtl.conf
+config=/etc/intel_lpmd/sushi-mtl.xml
+dropin=/etc/systemd/system/intel_lpmd.service.d/10-sushi-mtl.conf
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of sushi-settings: stay pending until the
 # shipped config file lands so the service override points at an existing file.
 if [[ ! -r $config ]]; then
-  echo "Waiting for omarchy-settings to ship $config"
+  echo "Waiting for sushi-settings to ship $config"
   exit 75
 fi
 
@@ -29,8 +29,8 @@ if [[ -f $dropin ]] && systemctl is-enabled --quiet intel_lpmd.service 2>/dev/nu
   fi
 fi
 
-sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail -c '
-  source "$OMARCHY_PATH/install/hardware/intel/lpmd.sh"
+sudo env PATH="$PATH" SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail -c '
+  source "$SUSHI_PATH/install/hardware/intel/lpmd.sh"
   systemctl daemon-reload
   systemctl try-restart intel_lpmd.service
 '

@@ -1,31 +1,31 @@
 #!/bin/bash
 
-# omarchy:summary=Apply Omarchy hardware-specific packages and system configuration
-# omarchy:group=apply
-# omarchy:requires-sudo=true
-# omarchy:examples=omarchy apply hardware --install-user dhh
-# omarchy:hidden=true
+# sushi:summary=Apply Sushi hardware-specific packages and system configuration
+# sushi:group=apply
+# sushi:requires-sudo=true
+# sushi:examples=sushi apply hardware --install-user dhh
+# sushi:hidden=true
 
 set -euo pipefail
 
 usage() {
   cat <<USAGE
-Usage: omarchy apply hardware --install-user USER
-       omarchy apply hardware --defer-provisioning
+Usage: sushi apply hardware --install-user USER
+       sushi apply hardware --defer-provisioning
 
 Runs idempotent hardware detection/setup for the installed machine. This is
-called by omarchy-apply-system during ISO finalization and can be rerun later
+called by sushi-apply-system during ISO finalization and can be rerun later
 for diagnostics or after hardware/package updates.
 
 --defer-provisioning runs without an install user (deferred-provisioning installs create the user at
-first boot); group grants are recorded in /var/lib/omarchy/provisioning/groups.
+first boot); group grants are recorded in /var/lib/sushi/provisioning/groups.
 
-In an image build (/var/lib/omarchy/image/target exists) nothing runs here: every step is queued
-for omarchy-provision-hardware on the machine's first boot.
+In an image build (/var/lib/sushi/image/target exists) nothing runs here: every step is queued
+for sushi-provision-hardware on the machine's first boot.
 USAGE
 }
 
-install_user="${OMARCHY_INSTALL_USER:-}"
+install_user="${SUSHI_INSTALL_USER:-}"
 defer_provisioning=0
 while (($#)); do
   case "$1" in
@@ -50,7 +50,7 @@ while (($#)); do
 done
 
 if (( EUID != 0 )); then
-  echo "Error: omarchy-apply-hardware must run as root" >&2
+  echo "Error: sushi-apply-hardware must run as root" >&2
   exit 1
 fi
 
@@ -68,31 +68,31 @@ else
   fi
 fi
 
-export OMARCHY_INSTALL_USER="$install_user"
-# Only omarchy-provision-hardware runs steps as an image's first boot.
-unset OMARCHY_IMAGE_DEFERRED_HARDWARE
-export OMARCHY_PATH="${OMARCHY_PATH:-/usr/local/share/desktop}"
-export OMARCHY_INSTALL="${OMARCHY_INSTALL:-$OMARCHY_PATH/install}"
-export OMARCHY_INSTALL_LOG_FILE="${OMARCHY_INSTALL_LOG_FILE:-/var/log/omarchy-install.log}"
-export PATH="$OMARCHY_PATH/bin:$PATH"
+export SUSHI_INSTALL_USER="$install_user"
+# Only sushi-provision-hardware runs steps as an image's first boot.
+unset SUSHI_IMAGE_DEFERRED_HARDWARE
+export SUSHI_PATH="${SUSHI_PATH:-/usr/local/share/desktop}"
+export SUSHI_INSTALL="${SUSHI_INSTALL:-$SUSHI_PATH/install}"
+export SUSHI_INSTALL_LOG_FILE="${SUSHI_INSTALL_LOG_FILE:-/var/log/sushi-install.log}"
+export PATH="$SUSHI_PATH/bin:$PATH"
 
-source "$OMARCHY_INSTALL/helpers/logging.sh"
-source "$OMARCHY_INSTALL/helpers/image-target.sh"
+source "$SUSHI_INSTALL/helpers/logging.sh"
+source "$SUSHI_INSTALL/helpers/image-target.sh"
 
-omarchy_image_init
-omarchy_image_lock
-if omarchy_image_manifest_present; then
-  omarchy_image_read_manifest
-  omarchy_image_defer_hardware
+sushi_image_init
+sushi_image_lock
+if sushi_image_manifest_present; then
+  sushi_image_read_manifest
+  sushi_image_defer_hardware
 else
-  OMARCHY_PKG_QUEUE_FILE=$(mktemp)
-  OMARCHY_SERVICE_QUEUE_FILE=$(mktemp)
-  export OMARCHY_PKG_QUEUE_FILE OMARCHY_SERVICE_QUEUE_FILE
-  trap 'rm -f "$OMARCHY_PKG_QUEUE_FILE" "$OMARCHY_SERVICE_QUEUE_FILE"' EXIT
+  SUSHI_PKG_QUEUE_FILE=$(mktemp)
+  SUSHI_SERVICE_QUEUE_FILE=$(mktemp)
+  export SUSHI_PKG_QUEUE_FILE SUSHI_SERVICE_QUEUE_FILE
+  trap 'rm -f "$SUSHI_PKG_QUEUE_FILE" "$SUSHI_SERVICE_QUEUE_FILE"' EXIT
 
-  source "$OMARCHY_INSTALL/hardware/all.sh"
+  source "$SUSHI_INSTALL/hardware/all.sh"
 
-  if [[ -s $OMARCHY_PKG_QUEUE_FILE || -s $OMARCHY_SERVICE_QUEUE_FILE ]]; then
-    run_logged "$OMARCHY_INSTALL/helpers/flush-packages.sh"
+  if [[ -s $SUSHI_PKG_QUEUE_FILE || -s $SUSHI_SERVICE_QUEUE_FILE ]]; then
+    run_logged "$SUSHI_INSTALL/helpers/flush-packages.sh"
   fi
 fi

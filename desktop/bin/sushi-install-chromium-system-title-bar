@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Set Chromium browser profiles that never chose a frame to use the system title bar
-# omarchy:hidden=true
+# sushi:summary=Set Chromium browser profiles that never chose a frame to use the system title bar
+# sushi:hidden=true
 
 set -euo pipefail
 
 # A Chromium browser on the system title bar drops its own frame and gets
-# Omarchy's titlebar when it floats. A browser with no profile yet is given one
+# Sushi's titlebar when it floats. A browser with no profile yet is given one
 # that starts that way, and a profile that already exists and never chose is
 # switched. One that chose, either way, is left alone.
 #

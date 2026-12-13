@@ -5,6 +5,6 @@
 # carry, so without the package it never registers and there is no speaker or
 # microphone. Its UCM profile comes with alsa-ucm-conf.
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "Aspire A16-11M"; then
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add acer-aspire-16-ai-audio
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "Aspire A16-11M"; then
+  SUSHI_PKG_DEFER=1 sushi-pkg-add acer-aspire-16-ai-audio
 fi

@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Update system firmware using fwupd. Ensures the fwupd EFI binary is installed
-# omarchy:requires-sudo=true
+# sushi:summary=Update system firmware using fwupd. Ensures the fwupd EFI binary is installed
+# sushi:requires-sudo=true
 
 set -e
 echo -e "\e[32mUpdate Firmware\e[0m"
 
-if omarchy-cmd-missing fwupdmgr; then
-  omarchy-pkg-add fwupd
+if sushi-cmd-missing fwupdmgr; then
+  sushi-pkg-add fwupd
 fi
 
 if [[ -d /sys/firmware/efi ]] && [[ -f /usr/lib/fwupd/efi/fwupdx64.efi ]]; then

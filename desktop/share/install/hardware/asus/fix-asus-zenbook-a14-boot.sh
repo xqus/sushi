@@ -1,10 +1,10 @@
 # Disk unlock on the ASUS Zenbook A14 UX3407QA (Snapdragon X Plus and X) and
 # UX3407RA (Snapdragon X Elite).
 
-mkinitcpio_dir=${OMARCHY_ZENBOOK_A14_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_ZENBOOK_A14_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # The Snapdragon X2 UX3407NA runs a Glymur tree and isn't covered.
-if omarchy-hw-aarch64-qualcomm && { omarchy-hw-match "UX3407QA" || omarchy-hw-match "UX3407RA"; }; then
+if sushi-hw-aarch64-qualcomm && { sushi-hw-match "UX3407QA" || sushi-hw-match "UX3407RA"; }; then
   # The display driver binds only when every output's chain is there, and those
   # load from the real root, so the screen stays black at the unlock prompt.
   # The panel needs its PHY and either the OLED's driver or the LCD's PWM

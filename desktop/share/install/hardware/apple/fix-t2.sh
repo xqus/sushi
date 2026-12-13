@@ -1,6 +1,6 @@
 # Detect T2 MacBook models using PCI IDs
 # Vendor: 106b (Apple), Device IDs: 1801 or 1802 (T2 Security Chip)
-if omarchy-hw-pci 106b:1801 106b:1802; then
+if sushi-hw-pci 106b:1801 106b:1802; then
   echo "Detected MacBook with T2 chip. Installing support items..."
 
   # apple-bcm-firmware-fetcher reads its firmware off an on-disk macOS volume —
@@ -8,7 +8,7 @@ if omarchy-hw-pci 106b:1801 106b:1802; then
   # single-boot install that wiped macOS has no such volume, so the fetch comes
   # up empty; those machines need the firmware supplied from a macOS copy or a
   # downloaded recovery image instead.
-  omarchy-pkg-add \
+  sushi-pkg-add \
     linux-t2 \
     linux-t2-headers \
     apple-t2-audio-config \
@@ -27,12 +27,12 @@ if omarchy-hw-pci 106b:1801 106b:1802; then
   # linux-t2 7.1.4 replaced the apple-bce driver with t2bce; t2bce_vhci is the
   # virtual USB host controller the internal keyboard hangs off, and mkinitcpio
   # pulls t2bce_core/t2bce_dma in via module dependencies. Only linux-t2 ships
-  # t2bce, so the '?' keeps linux-omarchy's initramfs building next to it.
+  # t2bce, so the '?' keeps linux-sushi's initramfs building next to it.
   mkdir -p /etc/mkinitcpio.conf.d
   echo "MODULES+=(t2bce_vhci? usbhid hid_apple hid_generic xhci_pci xhci_hcd)" > \
     /etc/mkinitcpio.conf.d/apple-t2.conf
 
-  omarchy-boot-cmdline set t2-mac intel_iommu=on iommu=pt pm_async=off mem_sleep_default=deep
+  sushi-boot-cmdline set t2-mac intel_iommu=on iommu=pt pm_async=off mem_sleep_default=deep
 
   # t2fanrd only reads sections for detected fans, so Fan2 is harmless on
   # single-fan models and required on dual-fan MacBooks.

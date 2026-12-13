@@ -36,5 +36,5 @@ if [[ $state == "unset" ]]; then
   # The file now holds the setting, and a server started later reads it. A
   # running server only needs a reload, so a failed reload is not a failed
   # migration.
-  omarchy-restart-herdr || true
+  sushi-restart-herdr || true
 fi

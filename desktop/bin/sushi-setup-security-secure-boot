@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Guide through enabling, checking, or disabling UEFI Secure Boot
-# omarchy:requires-sudo=true
+# sushi:summary=Guide through enabling, checking, or disabling UEFI Secure Boot
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
 TEST_ROOT=""
-if (( EUID != 0 )) && [[ -n ${OMARCHY_SECURE_BOOT_TEST_ROOT:-} ]]; then
-  TEST_ROOT=${OMARCHY_SECURE_BOOT_TEST_ROOT%/}
+if (( EUID != 0 )) && [[ -n ${SUSHI_SECURE_BOOT_TEST_ROOT:-} ]]; then
+  TEST_ROOT=${SUSHI_SECURE_BOOT_TEST_ROOT%/}
 fi
 
-readonly BOOT_STORE="${TEST_ROOT}/var/lib/omarchy/boot"
+readonly BOOT_STORE="${TEST_ROOT}/var/lib/sushi/boot"
 readonly EFIVARS_DIR="${TEST_ROOT}/sys/firmware/efi/efivars"
 readonly DMI_DIR="${TEST_ROOT}/sys/class/dmi/id"
 readonly PARTUUID_DIR="${TEST_ROOT}/dev/disk/by-partuuid"
@@ -75,13 +75,13 @@ has_windows() {
 }
 
 boot_chain_ready() {
-  [[ $1 == *"PASS  omarchy CA in db"* && $1 == *"PASS  ESP loader"* && $1 == *"PASS  ESP kernel"* ]]
+  [[ $1 == *"PASS  sushi CA in db"* && $1 == *"PASS  ESP loader"* && $1 == *"PASS  ESP kernel"* ]]
 }
 
 ca_enrolled() {
   local out
-  out=$(sudo omarchy-boot-secure status 2>/dev/null || true)
-  [[ $out == *"PASS  omarchy CA in db"* ]]
+  out=$(sudo sushi-boot-secure status 2>/dev/null || true)
+  [[ $out == *"PASS  sushi CA in db"* ]]
 }
 
 has_sbctl_keys() {
@@ -118,12 +118,12 @@ is_pending_reboot() {
 
 # Each reboot this setup asks for is a step in it, so it reopens by itself at the next login.
 queue_resume() {
-  omarchy-provision-next-boot add omarchy-setup-security-secure-boot-resume
+  sushi-provision-next-boot add sushi-setup-security-secure-boot-resume
 }
 
 restart_and_resume() {
   queue_resume
-  omarchy-system "$1"
+  sushi-system "$1"
 }
 
 # Every path from here reads the firmware keys and boot files as root, so say why before sudo asks.
@@ -201,7 +201,7 @@ print_status() {
       printf '  \033[31m✗\033[0m%s\n' "$line"
     done
     local total=$(( ${#passes[@]} + ${#fails[@]} ))
-    printf '\n%d of %d checks passed. Full details: sudo omarchy boot secure status\n' "${#passes[@]}" "$total"
+    printf '\n%d of %d checks passed. Full details: sudo sushi boot secure status\n' "${#passes[@]}" "$total"
   fi
 }
 
@@ -212,10 +212,10 @@ handle_disable() {
     if has_windows; then
       echo "  1. Suspend BitLocker in Windows: manage-bde -protectors -disable C: -RebootCount 0"
       echo "  2. Set Secure Boot to Disabled in UEFI settings."
-      echo "  3. Boot Omarchy. This setup reopens to finish."
+      echo "  3. Boot Sushi. This setup reopens to finish."
     else
       echo "  1. Set Secure Boot to Disabled in UEFI settings."
-      echo "  2. Boot Omarchy. This setup reopens to finish."
+      echo "  2. Boot Sushi. This setup reopens to finish."
     fi
     echo ""
     if confirm "Reboot into UEFI settings now?"; then
@@ -230,8 +230,8 @@ handle_disable() {
     win=1
     warn_bitlocker
   fi
-  if confirm "Turn off Omarchy Secure Boot?"; then
-    sudo omarchy-boot-secure disable --yes
+  if confirm "Turn off Sushi Secure Boot?"; then
+    sudo sushi-boot-secure disable --yes
     printf '\n\033[1;32mSecure Boot is off\033[0m\n'
     if (( win )); then
       echo "If you restore factory keys in UEFI, boot Windows and run: manage-bde -protectors -enable C:"
@@ -241,7 +241,7 @@ handle_disable() {
 
 handle_configured() {
   local status_out="" status_rc=0 sb choice
-  status_out=$(sudo omarchy-boot-secure status 2>&1) || status_rc=$?
+  status_out=$(sudo sushi-boot-secure status 2>&1) || status_rc=$?
   if (( status_rc != 0 )) && [[ $status_out != *"PASS  "* && $status_out != *"FAIL  "* ]]; then
     printf '%s\n' "$status_out" >&2
     exit "$status_rc"
@@ -296,16 +296,16 @@ handle_configured() {
   esac
 }
 
-# omarchy-boot-secure reads Setup Mode back after enrolling and fails when it is still on. On firmware
+# sushi-boot-secure reads Setup Mode back after enrolling and fails when it is still on. On firmware
 # that only leaves Setup Mode at the next boot (HP, ASUS), everything is in place by then, so a
 # complete boot chain turns that failure into the ordinary reboot prompt.
 enable_secure_boot() {
   local err rc=0
   err=$(mktemp)
-  sudo omarchy-boot-secure enable --yes 2>"$err" || rc=$?
+  sudo sushi-boot-secure enable --yes 2>"$err" || rc=$?
 
   if (( rc != 0 )) && is_awaiting_firmware_restart &&
-    boot_chain_ready "$(sudo omarchy-boot-secure status 2>/dev/null || true)"; then
+    boot_chain_ready "$(sudo sushi-boot-secure status 2>/dev/null || true)"; then
     grep -v "still in Setup Mode" "$err" >&2 || true
     rc=0
   else
@@ -319,7 +319,7 @@ enable_secure_boot() {
 }
 
 handle_setup() {
-  if ! sudo omarchy-boot-secure --check; then
+  if ! sudo sushi-boot-secure --check; then
     exit 1
   fi
 
@@ -332,13 +332,13 @@ handle_setup() {
   if [[ $setup_mode == "1" ]]; then
     ready_reason="UEFI Setup Mode is active."
   elif ca_enrolled; then
-    ready_reason="Omarchy's Root CA is already enrolled in firmware."
+    ready_reason="Sushi's Root CA is already enrolled in firmware."
   elif has_sbctl_keys; then
-    ready_reason="Existing sbctl keys found — Omarchy appends its Root CA without replacing your keys."
+    ready_reason="Existing sbctl keys found — Sushi appends its Root CA without replacing your keys."
   fi
 
   if [[ -z $ready_reason ]]; then
-    printf '\033[1mEnter UEFI Setup Mode\033[0m\nClear Secure Boot keys in firmware so Omarchy can enroll its Root CA.\n\n'
+    printf '\033[1mEnter UEFI Setup Mode\033[0m\nClear Secure Boot keys in firmware so Sushi can enroll its Root CA.\n\n'
     require_bitlocker_ready "$win"
     gum style --border normal --padding "0 2" --width 80 "$(vendor_bios_guidance)"
     printf '\nKeep TPM 2.0 and IOMMU enabled. Do not choose Restore Factory Keys.\n'
@@ -351,7 +351,7 @@ handle_setup() {
 
   printf '\033[1mReady to enable Secure Boot\033[0m\n%s\n\n' "$ready_reason"
   require_bitlocker_ready "$win"
-  echo "  • Enrolls Omarchy's Root CA alongside Microsoft keys (reversible anytime)."
+  echo "  • Enrolls Sushi's Root CA alongside Microsoft keys (reversible anytime)."
   echo "  • Switches boot entries to signed kernel and systemd-boot binaries."
   echo "  • Hibernation and pre-Secure-Boot snapshots are unavailable while active."
   echo ""
@@ -388,7 +388,7 @@ switch_to_systemd_boot() {
   echo "  • Two reboots finish it. If the first doesn't come up, a reset brings back Limine."
   echo ""
 
-  if ! omarchy-boot-switch --check; then
+  if ! sushi-boot-switch --check; then
     exit 1
   fi
   echo ""
@@ -397,20 +397,20 @@ switch_to_systemd_boot() {
   fi
 
   # The switch queues this setup to reopen.
-  omarchy-boot-switch --yes
+  sushi-boot-switch --yes
   echo "This setup reopens after the reboot to continue."
   echo ""
   if confirm "Reboot now?"; then
-    omarchy-system reboot
+    sushi-system reboot
   fi
 }
 
-# omarchy-boot-confirm moves the switch along once each boot is up, and its
+# sushi-boot-confirm moves the switch along once each boot is up, and its
 # last step installs packages and rebuilds the boot images. A reboot offered
 # before it is done would cut that short.
 boot_confirm_pending() {
-  [[ $(systemctl show -p ActiveState --value omarchy-boot-confirm.service 2>/dev/null) == "activating" ]] ||
-    [[ -n $(systemctl list-jobs --no-legend omarchy-boot-confirm.service 2>/dev/null) ]]
+  [[ $(systemctl show -p ActiveState --value sushi-boot-confirm.service 2>/dev/null) == "activating" ]] ||
+    [[ -n $(systemctl list-jobs --no-legend sushi-boot-confirm.service 2>/dev/null) ]]
 }
 
 offer_reboot() {
@@ -418,13 +418,13 @@ offer_reboot() {
   echo ""
   queue_resume
   if confirm "Reboot now?"; then
-    omarchy-system reboot
+    sushi-system reboot
   fi
   exit 0
 }
 
 # The switch reports here, in the terminal that reopens after each of its
-# reboots, from what omarchy-boot-switch confirm left in the boot store.
+# reboots, from what sushi-boot-switch confirm left in the boot store.
 if boot_confirm_pending; then
   echo "Finishing the boot loader switch. Don't restart until it's done..."
   while boot_confirm_pending; do sleep 1; done
@@ -440,17 +440,17 @@ trial)
 trial-failed)
   printf '\033[1mThe switch to systemd-boot did not take\033[0m\n\n'
   if [[ $(state_get notice_key) == "firmwareKeptLimine" ]]; then
-    echo "This machine's firmware ignored the new boot order, so Omarchy stays on Limine."
-    echo "Run omarchy-boot-switch revert to clean up."
+    echo "This machine's firmware ignored the new boot order, so Sushi stays on Limine."
+    echo "Run sushi-boot-switch revert to clean up."
     exit 1
   fi
   echo "The systemd-boot trial didn't come up. This boot came from Limine, which keeps working."
-  echo "Try again below, or run omarchy-boot-switch revert to clean up."
+  echo "Try again below, or run sushi-boot-switch revert to clean up."
   echo ""
   ;;
 promoted)
   if [[ $(state_get trial_boot_id) == "$(cat "$PROC_BOOT_ID" 2>/dev/null)" ]]; then
-    printf '\033[1mOmarchy started with systemd-boot\033[0m\n\n'
+    printf '\033[1mSushi started with systemd-boot\033[0m\n\n'
     echo "Reboot once more to finish the switch. Limine stays as the fallback until then."
     offer_reboot
   fi
@@ -469,23 +469,23 @@ promoted)
     echo "systemd-boot is first again: reboot to finish."
     offer_reboot
     ;;
-  finishNoPackage) echo "The omarchy-boot-systemd package wasn't in the boot store." ;;
+  finishNoPackage) echo "The sushi-boot-systemd package wasn't in the boot store." ;;
   finishInstallFailed)
-    echo "Installing omarchy-boot-systemd failed. See journalctl -u omarchy-boot-confirm."
+    echo "Installing sushi-boot-systemd failed. See journalctl -u sushi-boot-confirm."
     if [[ -e $TEST_ROOT/var/lib/pacman/db.lck ]]; then
       echo "pacman's lock is in the way, as a finish cut short by a power loss leaves it."
       echo "If no package manager is running, remove it first: sudo rm /var/lib/pacman/db.lck"
     fi
     ;;
   finishNoRecoveryEntry) echo "The recovery snapshot $(state_get notice_arg) has no boot entry." ;;
-  *) echo "This boot didn't finish it. See journalctl -u omarchy-boot-confirm." ;;
+  *) echo "This boot didn't finish it. See journalctl -u sushi-boot-confirm." ;;
   esac
   echo "systemd-boot keeps starting this machine. There is no need to reboot."
   echo ""
   if confirm "Try finishing again now?"; then
     # --apply fetches the package again if it went missing.
-    sudo omarchy-boot-switch --apply
-    sudo systemctl restart omarchy-boot-confirm.service || true
+    sudo sushi-boot-switch --apply
+    sudo systemctl restart sushi-boot-confirm.service || true
     exec "$0"
   fi
   # Until the finish is through, every login says where it stands.
@@ -494,9 +494,9 @@ promoted)
   ;;
 active)
   # Said once, at the login after the boot that finished the switch.
-  notice_seen=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/boot-switch-seen
+  notice_seen=${XDG_STATE_HOME:-$HOME/.local/state}/sushi/boot-switch-seen
   if [[ $(state_get notice_key) == "switched" && ! -e $notice_seen ]]; then
-    printf '\033[1mOmarchy now boots with systemd-boot\033[0m\n'
+    printf '\033[1mSushi now boots with systemd-boot\033[0m\n'
     printf 'Snapshots are in the boot menu (hold Space while starting) and under System > Snapshots.\n\n'
     mkdir -p "$(dirname "$notice_seen")"
     touch "$notice_seen"
@@ -504,7 +504,7 @@ active)
   ;;
 esac
 
-if [[ $(omarchy-boot-backend) != "systemd-boot" ]]; then
+if [[ $(sushi-boot-backend) != "systemd-boot" ]]; then
   switch_to_systemd_boot
   exit 0
 fi

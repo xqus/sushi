@@ -1,8 +1,8 @@
 echo "Protect desktop session slice from swap-out and CPU starvation"
 
-drop_in=/etc/systemd/user/session.slice.d/10-omarchy.conf
+drop_in=/etc/systemd/user/session.slice.d/10-sushi.conf
 if [[ ! -f $drop_in ]]; then
-  echo "Waiting for the omarchy-settings package that ships $drop_in" >&2
+  echo "Waiting for the sushi-settings package that ships $drop_in" >&2
   exit 75
 fi
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Open HEY webmail and translate mailto links
-# omarchy:args=[url]
+# sushi:summary=Open HEY webmail and translate mailto links
+# sushi:args=[url]
 
 url="${1:-}"
 web_url="https://app.hey.com"
@@ -17,4 +17,4 @@ if [[ $url != *[[:cntrl:]]* && ${url,,} == mailto:* ]]; then
   fi
 fi
 
-exec omarchy-launch-webapp "$web_url"
+exec sushi-launch-webapp "$web_url"

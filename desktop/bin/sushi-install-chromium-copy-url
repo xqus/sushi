@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install the native messaging host for the Copy URL Chromium extension
+# sushi:summary=Install the native messaging host for the Copy URL Chromium extension
 
 set -euo pipefail
 
-HOST_NAME="com.omarchy.copy_url"
-HOST_PATH="$OMARCHY_PATH/bin/omarchy-chromium-copy-url-host"
-TEMPLATE="$OMARCHY_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
+HOST_NAME="com.sushi.copy_url"
+HOST_PATH="$SUSHI_PATH/bin/sushi-chromium-copy-url-host"
+TEMPLATE="$SUSHI_PATH/default/chromium/native-messaging-hosts/$HOST_NAME.json"
 
 browser_dirs=(
   "$HOME/.config/chromium"

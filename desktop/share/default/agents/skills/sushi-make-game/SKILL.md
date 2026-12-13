@@ -1,5 +1,5 @@
 ---
-name: omarchy-make-game
+name: sushi-make-game
 description: >
   Build a browser game or interactive 3D toy as a single HTML file with three.js, saved in ~/Games/vibes/<name>/ and played from Game Vibes in the app launcher: arcade games, endless runners, board and card games, puzzles, visual toys, small simulations. Starts from a working template, and covers what makes a game good (feel, fairness, clarity, polish), the three.js traps older examples walk into, checking it in a headless browser, and adding it to Game Vibes. Triggers: game, make me a game, three.js, WebGL, HTML game, browser game, canvas, arcade, 3D toy, snake, asteroids, breakout, pinball, platformer, runner, maze, puzzle, chess, solitaire, minesweeper.
 ---
@@ -8,17 +8,17 @@ description: >
 
 A game is one file, `~/Games/vibes/<name>/index.html` (unless the user asked for it somewhere else): three.js from the `../three.min.js` Game Vibes keeps beside the games, everything else written in the file — shapes from three.js geometry, sound synthesized with Web Audio, text in HTML over the canvas. It's listed in Game Vibes, one launcher for every game made this way, and opens in the desktop's current theme, plays from the keyboard (and the mouse, where that's natural), and keeps its best score.
 
-Every game starts from `template.html` beside this file: a complete, working game (dodge the falling blocks) with what every game needs already done — title screen, pause on Esc, game over, restart, help, sound, a saved best score, a fixed-step loop that survives slow frames, seeded randomness, mouse picking, a camera fit, and lights that show the theme's colours true. You replace the game inside it, not the frame around it. Below, `SKILL_DIR` is the directory you read this file from (such as `~/.agents/skills/omarchy-make-game`).
+Every game starts from `template.html` beside this file: a complete, working game (dodge the falling blocks) with what every game needs already done — title screen, pause on Esc, game over, restart, help, sound, a saved best score, a fixed-step loop that survives slow frames, seeded randomness, mouse picking, a camera fit, and lights that show the theme's colours true. You replace the game inside it, not the frame around it. Below, `SKILL_DIR` is the directory you read this file from (such as `~/.agents/skills/sushi-make-game`).
 
 ## Keeping on with a game in Game Vibes
 
-A game in `~/Games/vibes/<name>` is the user's own: change it where it is. A game that isn't there is one Omarchy ships, read-only in `$OMARCHY_PATH/default/games/vibes`, so copy it first and change the copy, which takes its place in Game Vibes:
+A game in `~/Games/vibes/<name>` is the user's own: change it where it is. A game that isn't there is one Sushi ships, read-only in `$SUSHI_PATH/default/games/vibes`, so copy it first and change the copy, which takes its place in Game Vibes:
 
 ```bash
-omarchy-games-vibes-copy <game>
+sushi-games-vibes-copy <game>
 ```
 
-Give a second name (`omarchy-games-vibes-copy <game> <new-name>`) only when the user wants a variant beside the original, of a shipped game or their own, and then give it its own `NAME`, `<title>` and title screen so its saved scores and its tile are its own. Either way, skip to the step the change needs: the game section for a new rule, step 3 for polish, and always step 4 to check it and step 5 to open it. These games are already built on the template.
+Give a second name (`sushi-games-vibes-copy <game> <new-name>`) only when the user wants a variant beside the original, of a shipped game or their own, and then give it its own `NAME`, `<title>` and title screen so its saved scores and its tile are its own. Either way, skip to the step the change needs: the game section for a new rule, step 3 for polish, and always step 4 to check it and step 5 to open it. These games are already built on the template.
 
 ## 1. Settle the game
 
@@ -39,7 +39,7 @@ If `~/Games/vibes/<name>` already holds a game, ask before replacing it. Otherwi
 ```bash
 mkdir -p ~/Games/vibes/<name>
 cp "$SKILL_DIR/template.html" ~/Games/vibes/<name>/index.html
-cp "$OMARCHY_PATH/default/games/vibes/three.min.js" ~/Games/vibes/
+cp "$SUSHI_PATH/default/games/vibes/three.min.js" ~/Games/vibes/
 ```
 
 The second copy is three.js, which the game loads from `../three.min.js`; Game Vibes puts it there too, but only once it has opened.
@@ -73,12 +73,12 @@ Done is a playable game with most of these in place, each checked once. Don't tu
 
 ## 4. Check it, then look at it
 
-`omarchy agent look page` renders the page headless in real time on the GPU, presses keys as a player would, and prints a screenshot and the page's console errors. Fix every error first. Then look at a round in progress, pressing keys that exercise the game's main mechanic, and at the same round in a light theme:
+`sushi agent look page` renders the page headless in real time on the GPU, presses keys as a player would, and prints a screenshot and the page's console errors. Fix every error first. Then look at a round in progress, pressing keys that exercise the game's main mechanic, and at the same round in a light theme:
 
 ```bash
-omarchy agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft ArrowLeft" --after 3000
-omarchy agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft ArrowLeft" --after 8000
-omarchy agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft" --theme catppuccin-latte
+sushi agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft ArrowLeft" --after 3000
+sushi agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft ArrowLeft" --after 8000
+sushi agent look page ~/Games/vibes/<name>/index.html#seed=1 --keys "Space ArrowLeft" --theme catppuccin-latte
 ```
 
 `#seed=1` plays the same round every time, so a change you made is what changed. In a game that runs on its own, the world should have moved between the first two shots, and the score risen if your keys did what scores; in a turn-based one, the shots should show the moves your keys made. If the round is already over, or nothing changed, find out why before adding anything else. Without `--theme` a game shows in the template's stand-in colours.
@@ -88,7 +88,7 @@ Keys go a quarter of a second apart. To steer, put a wait between them, `+600` f
 Then check the way back, from the list as a player comes in, mid-round: start a round, pause it, and leave. The shot must show the Game Vibes list, not the game.
 
 ```bash
-omarchy agent look page "$(omarchy-games-vibes-launch --url <name>)" --keys "Space Escape KeyQ" --after 1500
+sushi agent look page "$(sushi-games-vibes-launch --url <name>)" --keys "Space Escape KeyQ" --after 1500
 ```
 
 Open every screenshot with your tool for viewing images; reading the path is not looking. For each, write one line answering each of these, then fix every no and look again:
@@ -128,17 +128,17 @@ magick /tmp/<name>-icon.png -resize 32x32 /tmp/<name>-icon-32.png
 When it's done, open it for the user in Game Vibes, which lists it by its `<title>` and icon and opens straight into it:
 
 ```bash
-omarchy-games-vibes-launch <name>
+sushi-games-vibes-launch <name>
 ```
 
-Do this once, at the end, not while checking (skip it when `OMARCHY_GAME_VIBES_STUDIO=1`, since Game Vibes Studio is already open and loads new games automatically). Game Vibes refreshes its list each time it opens, so later edits and a changed title need nothing more. Tell the user the game is open, that it's in Game Vibes in the app launcher (Super + Space), where the file is, and the controls.
+Do this once, at the end, not while checking (skip it when `SUSHI_GAME_VIBES_STUDIO=1`, since Game Vibes Studio is already open and loads new games automatically). Game Vibes refreshes its list each time it opens, so later edits and a changed title need nothing more. Tell the user the game is open, that it's in Game Vibes in the app launcher (Super + Space), where the file is, and the controls.
 
 ## Sharing a game
 
-A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `omarchy-<name>-game` so it installs as `<name>`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Omarchy then installs it from the menu (Install > Gaming > Game Vibes) or with:
+A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `sushi-<name>-game` so it installs as `<name>`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Sushi then installs it from the menu (Install > Gaming > Game Vibes) or with:
 
 ```bash
-omarchy games vibes install <git-repo-url>
+sushi games vibes install <git-repo-url>
 ```
 
 ## three.js and the page

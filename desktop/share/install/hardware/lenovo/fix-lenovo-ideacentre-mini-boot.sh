@@ -1,9 +1,9 @@
 # Disk unlock on the Lenovo IdeaCentre Mini 01Q8X10 (Snapdragon X Plus and Snapdragon X).
 
-mkinitcpio_dir=${OMARCHY_IDEACENTRE_MINI_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_IDEACENTRE_MINI_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # Both models share the chassis tree, so their display outputs are the same.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "IdeaCentre Mini 01Q8X10"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "IdeaCentre Mini 01Q8X10"; then
   # The display driver binds only when every output's chain is there, and those
   # load from the real root, so the screen stays black at the unlock prompt.
   # The USB-C port's DisplayPort needs pmic_glink and its retimer, the

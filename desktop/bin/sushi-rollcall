@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Check that this machine's hardware works: Wi-Fi, Bluetooth, audio, panel, touchpad, graphics, battery and services
-# omarchy:args=[--json] [--list] [check...]
-# omarchy:examples=omarchy rollcall | omarchy rollcall wifi bluetooth | omarchy rollcall --json
+# sushi:summary=Check that this machine's hardware works: Wi-Fi, Bluetooth, audio, panel, touchpad, graphics, battery and services
+# sushi:args=[--json] [--list] [check...]
+# sushi:examples=sushi rollcall | sushi rollcall wifi bluetooth | sushi rollcall --json
 
 # A roll call of the machine's hardware: each check passes, fails, or skips
 # with a reason. Hardware that is absent is a skip; hardware that is there
@@ -19,7 +19,7 @@
 set -uo pipefail
 
 # Tests point this at a fake tree holding sys/, proc/, dev/ and run/udev/.
-root=${OMARCHY_ROLLCALL_ROOT:-}
+root=${SUSHI_ROLLCALL_ROOT:-}
 sys=$root/sys
 proc=$root/proc
 udev_data=$root/run/udev/data
@@ -48,7 +48,7 @@ PASS=0 FAIL=1 SKIP=77
 DIGITAL_AUDIO='hdmi|displayport|iec958|spdif|(^|[^a-z])dp[0-9]*([^a-z]|$)'
 
 usage() {
-  echo "Usage: omarchy-rollcall [--json] [--list] [check...]"
+  echo "Usage: sushi-rollcall [--json] [--list] [check...]"
   echo "Checks: ${CHECKS[*]}"
 }
 
@@ -101,12 +101,12 @@ describe_pci() {
 }
 
 laptop() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input \
-    OMARCHY_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type omarchy-hw-laptop
+  SUSHI_ACPI_LID_PATH=$proc/acpi/button/lid SUSHI_INPUT_CLASS_PATH=$sys/class/input \
+    SUSHI_DMI_CHASSIS_TYPE_PATH=$sys/class/dmi/id/chassis_type sushi-hw-laptop
 }
 
 lid_closed() {
-  OMARCHY_ACPI_LID_PATH=$proc/acpi/button/lid OMARCHY_INPUT_CLASS_PATH=$sys/class/input omarchy-hw-laptop-closed
+  SUSHI_ACPI_LID_PATH=$proc/acpi/button/lid SUSHI_INPUT_CLASS_PATH=$sys/class/input sushi-hw-laptop-closed
 }
 
 # rfkill state for a radio type: "hard" when any switch is held by hardware,
@@ -244,7 +244,7 @@ check_bluetooth() {
   local -a hcis=("$sys"/class/bluetooth/hci*)
   shopt -u nullglob
 
-  # Omarchy turns Bluetooth off with an rfkill block (omarchy-bluetooth-power).
+  # Sushi turns Bluetooth off with an rfkill block (sushi-bluetooth-power).
   block=$(rfkill_block bluetooth)
   if [[ -n $block ]]; then
     blocked_reason "$block"
@@ -518,7 +518,7 @@ check_backlight() {
 
   open_laptop || return $SKIP
 
-  if ! device=$(OMARCHY_BACKLIGHT_PATH=$sys/class/backlight omarchy-hw-display); then
+  if ! device=$(SUSHI_BACKLIGHT_PATH=$sys/class/backlight sushi-hw-display); then
     echo "no backlight control"
     return $FAIL
   fi
@@ -593,12 +593,12 @@ check_graphics() {
     return $FAIL
   fi
 
-  renderer=$(timeout 10s omarchy-hw-software-rendering --print 2>/dev/null)
+  renderer=$(timeout 10s sushi-hw-software-rendering --print 2>/dev/null)
   status=$?
 
   case $status in
     0)
-      if omarchy-hw-vm; then
+      if sushi-hw-vm; then
         echo "virtual machine, rendering in software (${renderer:-unknown})"
         return $SKIP
       else
@@ -621,7 +621,7 @@ check_graphics() {
   esac
 }
 
-# The machine's own battery, decided as omarchy-battery-present decides it.
+# The machine's own battery, decided as sushi-battery-present decides it.
 system_battery() {
   local battery
   for battery in "$sys"/class/power_supply/*; do
@@ -704,8 +704,8 @@ check_services() {
 
 # A last guard on what the machine and the check details say: MAC addresses (as
 # kernels, BlueZ and PipeWire write them, and inside wlx/enx interface names),
-# the hostname and the username. Names under three letters, and "omarchy",
-# which the kernel and Omarchy's own units carry, would garble the text rather
+# the hostname and the username. Names under three letters, and "sushi",
+# which the kernel and Sushi's own units carry, would garble the text rather
 # than hide anyone. Done in jq on values only, so a username that is also a key
 # stays a key.
 redact() {
@@ -715,7 +715,7 @@ redact() {
   jq --arg host "$host" --arg user "$user" '
     def escape: gsub("(?<c>[.*+?^${}()|\\[\\]\\\\/-])"; "\\\(.c)");
     ([{word: $host, as: "<host>"}, {word: ($host | split(".")[0]), as: "<host>"}, {word: $user, as: "<user>"}]
-      | map(select((.word | length >= 3) and (.word | ascii_downcase) != "omarchy"))) as $words
+      | map(select((.word | length >= 3) and (.word | ascii_downcase) != "sushi"))) as $words
     | def scrub:
         gsub("([0-9A-Fa-f]{2}[:_-]){5}[0-9A-Fa-f]{2}"; "<mac>")
         | gsub("(?<p>wl|en)x[0-9a-fA-F]{12}"; "\(.p)x<mac>")
@@ -763,13 +763,13 @@ render_text() {
   jq -r '
     def mark: {pass: "✓", fail: "✗", skip: "–"}[.];
     def line($k; $v): if $v == null or $v == "" then empty else "\($k | . + " " * (10 - length))\($v)" end;
-    "Omarchy roll call\n",
+    "Sushi roll call\n",
     line("Machine"; [.machine.vendor, .machine.product, .machine.version, .machine.model] | map(select(. != null and . != "")) | join(" · ")),
     line("CPU"; .machine.cpu),
     line("GPU"; (.machine.gpus // []) | join(", ")),
     line("Platform"; .platform),
     line("Kernel"; .kernel),
-    line("Omarchy"; if .omarchy == "" then "" elif .channel == "" then .omarchy else "\(.omarchy) (\(.channel))" end),
+    line("Sushi"; if .sushi == "" then "" elif .channel == "" then .sushi else "\(.sushi) (\(.channel))" end),
     "",
     (.checks[] | "  \(.result | mark) \(.id | . + " " * (14 - length))\(if .result == "skip" then "skipped: " else "" end)\(.detail)"),
     "",
@@ -824,13 +824,13 @@ else
   (( ${#selected[@]} )) || selected=("${CHECKS[@]}")
 
   report=$(jq -n \
-    --arg omarchy "$(omarchy-version 2>/dev/null)" \
-    --arg channel "$(omarchy-version-channel 2>/dev/null)" \
+    --arg sushi "$(sushi-version 2>/dev/null)" \
+    --arg channel "$(sushi-version-channel 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
-    --arg platform "$(omarchy-hw-platform 2>/dev/null)" \
+    --arg platform "$(sushi-hw-platform 2>/dev/null)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
-    '{version: 1, omarchy: $omarchy, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
+    '{version: 1, sushi: $sushi, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
   report=$(redact <<<"$report")
 
   if [[ $json == "true" ]]; then

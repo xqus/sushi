@@ -1,12 +1,12 @@
 # Lenovo Yoga Slim 7x (14Q8X9, DMI product name 83ED) board-specific setup.
 
-modules_load_dir=${OMARCHY_YOGA_MODULES_LOAD_DIR:-/etc/modules-load.d}
-mkinitcpio_dir=${OMARCHY_YOGA_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
-limine_config_dir=${OMARCHY_YOGA_LIMINE_CONFIG_DIR:-/etc/limine-entry-tool.d}
-systemd_dir=${OMARCHY_YOGA_SYSTEMD_DIR:-/etc/systemd/system}
-sleep_hook_dir=${OMARCHY_YOGA_SLEEP_HOOK_DIR:-/usr/lib/systemd/system-sleep}
+modules_load_dir=${SUSHI_YOGA_MODULES_LOAD_DIR:-/etc/modules-load.d}
+mkinitcpio_dir=${SUSHI_YOGA_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+limine_config_dir=${SUSHI_YOGA_LIMINE_CONFIG_DIR:-/etc/limine-entry-tool.d}
+systemd_dir=${SUSHI_YOGA_SYSTEMD_DIR:-/etc/systemd/system}
+sleep_hook_dir=${SUSHI_YOGA_SLEEP_HOOK_DIR:-/usr/lib/systemd/system-sleep}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "83ED"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "83ED"; then
   echo "Detected Lenovo Yoga Slim 7x, applying board-specific support..."
 
   # The Yoga exposes its CPU performance domains through SCMI.
@@ -24,8 +24,8 @@ for firmware in \
   qcom/gen70500_sqe.fw \
   qcom/gen70500_gmu.bin; do
   for suffix in '' .zst .xz; do
-    for directory in "${OMARCHY_YOGA_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
-      "${OMARCHY_YOGA_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
+    for directory in "${SUSHI_YOGA_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
+      "${SUSHI_YOGA_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
       if [[ -f $directory/$firmware$suffix ]]; then
         FILES+=("$directory/$firmware$suffix")
         break 2
@@ -38,7 +38,7 @@ CONF
 
   # console=tty0 keeps the boot splash and the keyboard hooks on the laptop
   # console, not the serial port.
-  OMARCHY_BOOT_LIMINE_DROPINS=$limine_config_dir omarchy-boot-cmdline set yoga-slim7x \
+  SUSHI_BOOT_LIMINE_DROPINS=$limine_config_dir sushi-boot-cmdline set yoga-slim7x \
     initcall_blacklist=simpledrm_platform_driver_init console=tty0
 
   # Start the board's DSP remote processors.
@@ -59,6 +59,6 @@ UNIT
   systemctl enable yoga-slim7x-remoteprocs.service
 
   # Keep deep suspend with the lid open from waking itself.
-  install -Dm755 "$OMARCHY_PATH/default/systemd/system-sleep/yoga-slim7x-lid-wake" \
+  install -Dm755 "$SUSHI_PATH/default/systemd/system-sleep/yoga-slim7x-lid-wake" \
     "$sleep_hook_dir/yoga-slim7x-lid-wake"
 fi

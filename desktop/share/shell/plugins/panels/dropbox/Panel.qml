@@ -9,8 +9,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.dropbox"
-  ipcTarget: "omarchy.dropbox"
+  moduleName: "sushi.dropbox"
+  ipcTarget: "sushi.dropbox"
   manageIpc: false
 
   // Items inside the panel's lazily built content, null until it first
@@ -19,7 +19,7 @@ Panel {
   readonly property Item hero: panel.loadedContent ? panel.loadedContent.hero : null
   readonly property Item fileColumn: panel.loadedContent ? panel.loadedContent.fileColumn : null
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string sushiPath: Quickshell.env("SUSHI_PATH")
   property string focusSection: "login"
   property int fileIndex: 0
   property bool cursorActive: false
@@ -154,7 +154,7 @@ Panel {
     id: dropbox
     panelOpen: root.opened
     settings: root.settings
-    omarchyPath: root.omarchyPath
+    sushiPath: root.sushiPath
   }
 
   Connections {

@@ -1,6 +1,6 @@
 echo "Let Neovim's current line and status line show the terminal background"
 
-# ~/.config/nvim is copied once from omarchy-nvim, so it misses the package's
+# ~/.config/nvim is copied once from sushi-nvim, so it misses the package's
 # later changes. Bring in the transparency file and lualine spec it now ships.
 config="$HOME/.config/nvim"
 package="/usr/local/share/desktop-nvim/config"
@@ -8,8 +8,8 @@ files=(plugin/after/transparency.lua lua/plugins/lualine-transparent.lua)
 
 [[ -d $config ]] || exit 0
 
-# Users without omarchy-nvim manage their own Neovim configuration.
-omarchy-pkg-present omarchy-nvim || exit 0
+# Users without sushi-nvim manage their own Neovim configuration.
+sushi-pkg-present sushi-nvim || exit 0
 
 # Dotfile managers may own a file or a parent directory through a symlink.
 # Preserve that layout rather than detaching or editing its target.
@@ -27,7 +27,7 @@ done
 # Updates install packages before migrations. An older package leaves this
 # pending rather than copying files it does not have yet.
 if [[ ! -f $package/${files[1]} ]]; then
-  echo "Update omarchy-nvim to 2026.9.21-5 or newer before rerunning this migration." >&2
+  echo "Update sushi-nvim to 2026.9.21-5 or newer before rerunning this migration." >&2
   exit 1
 fi
 
@@ -41,7 +41,7 @@ install_from_package() {
   mv -fT -- "$staged" "$config/$1"
 }
 
-# Only a transparency file still as Omarchy shipped it is replaced, so one the
+# Only a transparency file still as Sushi shipped it is replaced, so one the
 # user changed is kept.
 if [[ -f $config/${files[0]} ]]; then
   case $(sha256sum <"$config/${files[0]}") in

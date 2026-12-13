@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Overwrite the user config for hyprsunset with the Omarchy default and restart the service.
+# sushi:summary=Overwrite the user config for hyprsunset with the Sushi default and restart the service.
 
-omarchy-refresh-config hypr/hyprsunset.conf
-omarchy-restart-hyprsunset
+sushi-refresh-config hypr/hyprsunset.conf
+sushi-restart-hyprsunset

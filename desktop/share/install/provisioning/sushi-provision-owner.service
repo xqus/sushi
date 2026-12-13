@@ -1,7 +1,7 @@
 # First-boot provisioning: asks for the user on tty1 before the login screen
 # starts.
-# Armed by /var/lib/omarchy/provisioning/pending (written by a deferred-provisioning ISO install or
-# omarchy-system-factory-reset); installed to /etc/systemd/system by whichever of
+# Armed by /var/lib/sushi/provisioning/pending (written by a deferred-provisioning ISO install or
+# sushi-system-factory-reset); installed to /etc/systemd/system by whichever of
 # those staged it. Not shipped enabled — a normal install never runs it.
 
 # plymouth is dismissed via ExecStartPre rather than ordered against
@@ -12,10 +12,10 @@
 # the new account on state a wipe retry later deletes. While wipe-pending
 # remains, setup stays down and the wipe retries on the next boot.
 [Unit]
-Description=Omarchy provisioning first-boot user setup
-ConditionPathExists=/var/lib/omarchy/provisioning/pending
-ConditionPathExists=!/var/lib/omarchy/provisioning/wipe-pending
-After=systemd-user-sessions.service omarchy-system-factory-reset-finish.service
+Description=Sushi provisioning first-boot user setup
+ConditionPathExists=/var/lib/sushi/provisioning/pending
+ConditionPathExists=!/var/lib/sushi/provisioning/wipe-pending
+After=systemd-user-sessions.service sushi-system-factory-reset-finish.service
 Before=display-manager.service getty@tty1.service
 Conflicts=getty@tty1.service
 
@@ -23,7 +23,7 @@ Conflicts=getty@tty1.service
 Type=oneshot
 RemainAfterExit=yes
 ExecStartPre=-/usr/bin/plymouth quit
-ExecStart=/usr/local/bin/omarchy-provision-owner
+ExecStart=/usr/local/bin/sushi-provision-owner
 StandardInput=tty
 StandardOutput=tty
 StandardError=tty

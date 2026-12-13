@@ -4,10 +4,10 @@ echo "Drop the N1x rescue boot entry"
 # every module, which cost about a minute on every kernel update and install.
 # Release firmware boots the GPU, and snapshots cover recovery. A rebuild with
 # no fallback configured removes the fallback UKI and its menu entry.
-conf="${OMARCHY_N1X_BOOT_ORDER_CONF:-/etc/limine-entry-tool.d/zz-omarchy-n1x-boot-order.conf}"
+conf="${SUSHI_N1X_BOOT_ORDER_CONF:-/etc/limine-entry-tool.d/zz-sushi-n1x-boot-order.conf}"
 # Removing the drop-in also removes what this migration looks for, so a marker
 # keeps the rebuild pending until it finishes: an interrupted run retries it.
-pending="${OMARCHY_N1X_RESCUE_REBUILD_MARKER:-/var/lib/omarchy/migrations/1794673542.pending}"
+pending="${SUSHI_N1X_RESCUE_REBUILD_MARKER:-/var/lib/sushi/migrations/1794673542.pending}"
 
 if [[ -f $conf ]]; then
   sudo install -Dm644 /dev/null "$pending"

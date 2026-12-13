@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Rebuild the boot images after an initramfs, kernel or command line change
-# omarchy:args=[--initramfs PKGBASE=FILE]... [PKGBASE...] | --prebuilt | --pacman-install | --pacman-remove
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sushi:summary=Rebuild the boot images after an initramfs, kernel or command line change
+# sushi:args=[--initramfs PKGBASE=FILE]... [PKGBASE...] | --prebuilt | --pacman-install | --pacman-remove
+# sushi:hidden=true
+# sushi:requires-sudo=true
 
 # Limine: limine-mkinitcpio, which reports a kernel it could not rebuild but
 # still exits 0, so its output is checked. systemd-boot: mkinitcpio builds a
-# plain initramfs per kernel, omarchy-boot-sync stores it as a boot image with
+# plain initramfs per kernel, sushi-boot-sync stores it as a boot image with
 # the command line in effect and publishes the images. Either way a failure
 # exits non-zero.
 #
@@ -19,18 +19,18 @@
 # its root image carries, which saves the install its mkinitcpio build. Every
 # other kernel builds as usual, and so does this one when FILE is missing or
 # the kernel isn't installed. An import touches $STORE/prebuilt-initramfs so
-# omarchy-boot-confirm schedules a background rebuild with autodetect and early
+# sushi-boot-confirm schedules a background rebuild with autodetect and early
 # KMS after the first boot.
 
 set -euo pipefail
 
-MODULES=${OMARCHY_BOOT_MODULES:-/usr/lib/modules}
-MKINITCPIO=${OMARCHY_BOOT_MKINITCPIO:-/usr/bin/mkinitcpio}
-STORE=${OMARCHY_BOOT_STORE:-/var/lib/omarchy/boot}
+MODULES=${SUSHI_BOOT_MODULES:-/usr/lib/modules}
+MKINITCPIO=${SUSHI_BOOT_MKINITCPIO:-/usr/bin/mkinitcpio}
+STORE=${SUSHI_BOOT_STORE:-/var/lib/sushi/boot}
 PREBUILT_MARKER=$STORE/prebuilt-initramfs
-REBUILD_LOCK=${OMARCHY_BOOT_REBUILD_LOCK:-/run/omarchy-boot-rebuild.lock}
-PACMAN_LOCK=${OMARCHY_PACMAN_LOCK:-/var/lib/pacman/db.lck}
-PACMAN_LOCAL_DB=${OMARCHY_PACMAN_LOCAL_DB:-/var/lib/pacman/local}
+REBUILD_LOCK=${SUSHI_BOOT_REBUILD_LOCK:-/run/sushi-boot-rebuild.lock}
+PACMAN_LOCK=${SUSHI_PACMAN_LOCK:-/var/lib/pacman/db.lck}
+PACMAN_LOCAL_DB=${SUSHI_PACMAN_LOCAL_DB:-/var/lib/pacman/local}
 DEFER_ON_PACMAN=0
 declare -A PREBUILT=()
 
@@ -39,7 +39,7 @@ with_rebuild_lock() {
     echo "cannot open boot rebuild lock $REBUILD_LOCK" >&2
     return 1
   fi
-  flock -w "${OMARCHY_BOOT_REBUILD_LOCK_WAIT:-300}" 8 || {
+  flock -w "${SUSHI_BOOT_REBUILD_LOCK_WAIT:-300}" 8 || {
     echo "another boot image rebuild is still running" >&2
     return 1
   }
@@ -80,12 +80,12 @@ rebuild_limine() {
 # (install/hardware/qualcomm/dtb-uki.sh). Exit codes 100 and up stop the build.
 run_pre_hooks() {
   local hook status
-  for hook in "${OMARCHY_BOOT_HOOKS_DIR:-/etc/boot/hooks/pre.d}"/*; do
+  for hook in "${SUSHI_BOOT_HOOKS_DIR:-/etc/boot/hooks/pre.d}"/*; do
     [[ -x $hook && $hook != *.disabled ]] || continue
     # Limine's own hooks (config enrollment) are Limine's business.
     [[ $(readlink -f "$hook") == */limine-* ]] && continue
     status=0
-    HOOK_CALLER=omarchy-boot-rebuild "$hook" || status=$?
+    HOOK_CALLER=sushi-boot-rebuild "$hook" || status=$?
     if ((status >= 100)); then
       echo "Boot hook $hook failed ($status); not building boot images" >&2
       return 1
@@ -114,7 +114,7 @@ rebuild_systemd_boot() {
     fi
     if [[ -n $initramfs ]]; then
       echo "Using the pre-built initramfs $initramfs for kernel $pkgbase ($kver)"
-      if omarchy-boot-sync import "$pkgbase" "$kver" "$MODULES/$kver/vmlinuz" "$initramfs"; then
+      if sushi-boot-sync import "$pkgbase" "$kver" "$MODULES/$kver/vmlinuz" "$initramfs"; then
         used_prebuilt=1
       else
         failed=1
@@ -128,7 +128,7 @@ rebuild_systemd_boot() {
           rm -f "$initramfs"
           break
         fi
-        omarchy-boot-sync import "$pkgbase" "$kver" "$MODULES/$kver/vmlinuz" "$initramfs" || failed=1
+        sushi-boot-sync import "$pkgbase" "$kver" "$MODULES/$kver/vmlinuz" "$initramfs" || failed=1
         built=1
       else
         echo "mkinitcpio failed for kernel $pkgbase ($kver)" >&2
@@ -141,7 +141,7 @@ rebuild_systemd_boot() {
     echo "Kernel $pkgbase isn't installed or isn't being rebuilt; ignoring its pre-built initramfs" >&2
   done
   if ((built)); then
-    omarchy-boot-sync sync || failed=1
+    sushi-boot-sync sync || failed=1
   fi
   if ((failed == 0 && built && !deferred)); then
     if ((used_prebuilt)); then
@@ -173,8 +173,8 @@ pacman_kernels() {
 }
 
 record_initcpio_state() {
-  if command -v omarchy-boot-sync-initcpio >/dev/null 2>&1; then
-    omarchy-boot-sync-initcpio --record || true
+  if command -v sushi-boot-sync-initcpio >/dev/null 2>&1; then
+    sushi-boot-sync-initcpio --record || true
   fi
 }
 
@@ -194,7 +194,7 @@ case ${1:-} in
   # After the transaction: the sync drops the live entries of a kernel that is
   # no longer installed, and an upgraded kernel keeps its published image until
   # the install hook replaces it. A snapshot pinned to an image keeps it.
-  omarchy-boot-sync sync
+  sushi-boot-sync sync
   ;;
 *)
   kernels=()
@@ -210,7 +210,7 @@ case ${1:-} in
     shift
   done
   status=0
-  for backend in $(omarchy-boot-backend --managed); do
+  for backend in $(sushi-boot-backend --managed); do
     case $backend in
     limine) rebuild_limine "${kernels[@]}" || status=1 ;;
     systemd-boot) rebuild_systemd_boot "${kernels[@]}" || status=1 ;;

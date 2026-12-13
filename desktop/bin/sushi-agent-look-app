@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Screenshot a desktop program an agent built, then close it
-# omarchy:args=[--keys "Down Return"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
-# omarchy:examples=omarchy agent look app -- ./build/tally | omarchy agent look app --keys "N" -- ./build/tally | omarchy agent look app --theme catppuccin-latte --language ar -- ./build/tally
+# sushi:summary=Screenshot a desktop program an agent built, then close it
+# sushi:args=[--keys "Down Return"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]
+# sushi:examples=sushi agent look app -- ./build/tally | sushi agent look app --keys "N" -- ./build/tally | sushi agent look app --theme catppuccin-latte --language ar -- ./build/tally
 
-# An Omarchy app started from the omarchy-make-app scaffold draws itself offscreen
+# A Sushi app started from the sushi-make-app scaffold draws itself offscreen
 # when OMARCHY_LOOK_SCREENSHOT names a file: it presses the keys in
 # OMARCHY_LOOK_KEYS through its window's Shortcuts, saves the window, and
 # quits. That needs no display, takes no focus, and shows nothing on the
@@ -43,7 +43,7 @@ if [[ -n $size && ! $size =~ ^[0-9]+x[0-9]+$ ]]; then
   exit 2
 fi
 if (( $# == 0 )); then
-  echo "Usage: omarchy agent look app [--keys \"Down Return\"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]" >&2
+  echo "Usage: sushi agent look app [--keys \"Down Return\"] [--theme <name|dir>] [--language <code>] [--after seconds] [--size WxH] [--out file.png] -- <command> [args...]" >&2
   exit 2
 fi
 
@@ -52,7 +52,7 @@ fi
 colors=""
 if [[ -n $theme ]]; then
   slug=$(tr '[:upper:] ' '[:lower:]-' <<<"$theme")
-  for dir in "$theme" "$HOME/.config/omarchy/themes/$slug" "$OMARCHY_PATH/themes/$slug"; do
+  for dir in "$theme" "$HOME/.config/sushi/themes/$slug" "$SUSHI_PATH/themes/$slug"; do
     if [[ -f $dir/colors.toml ]]; then
       colors=$dir/colors.toml
       break
@@ -98,12 +98,12 @@ if grep -qa OMARCHY_LOOK_SCREENSHOT "$(type -P -- "$1")" 2>/dev/null; then
   if [[ -n $theme || -n $language ]]; then
     # What isn't asked for comes from the user's own theme and language.
     home=$(mktemp -d)
-    mkdir -p "$home/.local/state/omarchy/current/theme" "$home/.config/omarchy"
-    cp "${colors:-$HOME/.local/state/omarchy/current/theme/colors.toml}" "$home/.local/state/omarchy/current/theme/colors.toml" 2>/dev/null
+    mkdir -p "$home/.local/state/sushi/current/theme" "$home/.config/sushi"
+    cp "${colors:-$HOME/.local/state/sushi/current/theme/colors.toml}" "$home/.local/state/sushi/current/theme/colors.toml" 2>/dev/null
     if [[ -n $language ]]; then
-      echo "$language" >"$home/.config/omarchy/language"
+      echo "$language" >"$home/.config/sushi/language"
     else
-      cp "$HOME/.config/omarchy/language" "$home/.config/omarchy/language" 2>/dev/null
+      cp "$HOME/.config/sushi/language" "$home/.config/sushi/language" 2>/dev/null
     fi
   fi
   # The program is resolved before HOME changes, so a command found through
@@ -124,15 +124,15 @@ fi
 
 # Not a scaffolded app, or one without the hook: capture its window on screen.
 if [[ -n $theme || -n $language ]]; then
-  echo "This program can't be shown in another theme or language: --theme and --language need the OMARCHY_LOOK_SCREENSHOT handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
+  echo "This program can't be shown in another theme or language: --theme and --language need the OMARCHY_LOOK_SCREENSHOT handling in the sushi-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
   rm -f "$log"
   exit 2
 fi
 if [[ -n $keys ]]; then
-  echo "This program can't press keys for a screenshot: --keys needs the OMARCHY_LOOK_KEYS handling in the omarchy-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
+  echo "This program can't press keys for a screenshot: --keys needs the OMARCHY_LOOK_KEYS handling in the sushi-make-app template's main.cpp, and the built binary itself as the command, not a script that starts it." >&2
 fi
 if ! hyprctl monitors -j | jq -e 'any(.[]; .dpmsStatus)' >/dev/null; then
-  echo "The display is off, so the window can't be captured on screen, and this program didn't draw itself offscreen (the omarchy-make-app template's main.cpp does, on OMARCHY_LOOK_SCREENSHOT). It printed:" >&2
+  echo "The display is off, so the window can't be captured on screen, and this program didn't draw itself offscreen (the sushi-make-app template's main.cpp does, on OMARCHY_LOOK_SCREENSHOT). It printed:" >&2
   head -40 "$log" >&2
   rm -f "$log"
   exit 1

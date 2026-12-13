@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Launch a terminal in the active terminal's current directory
-# omarchy:args=[--pid=<terminal-pid>] [--dir=<dir>] [command...]
+# sushi:summary=Launch a terminal in the active terminal's current directory
+# sushi:args=[--pid=<terminal-pid>] [--dir=<dir>] [command...]
 
 pid=""
 dir_override=""
@@ -50,7 +50,7 @@ done
 if [[ -n $dir_override ]]; then
   cwd=$dir_override
 else
-  cwd=$(omarchy-cmd-terminal-cwd "$pid")
+  cwd=$(sushi-cmd-terminal-cwd "$pid")
 fi
 
 executable_present() {

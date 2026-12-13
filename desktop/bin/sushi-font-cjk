@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the glyph forms for Chinese, Japanese, and Korean text
-# omarchy:args=[jp|kr|sc|tc|hk|default]
-# omarchy:examples=omarchy font cjk | omarchy font cjk jp | omarchy font cjk default
+# sushi:summary=Show or set the glyph forms for Chinese, Japanese, and Korean text
+# sushi:args=[jp|kr|sc|tc|hk|default]
+# sushi:examples=sushi font cjk | sushi font cjk jp | sushi font cjk default
 
 set -euo pipefail
 
 # Also seeded by the first CJK input method or language chosen. Tagged text and
 # a CJK session language keep their own forms regardless.
-preference=${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/50-omarchy-input-method.conf
+preference=${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/50-sushi-input-method.conf
 
 case "${1:-}" in
 "")
@@ -20,12 +20,12 @@ case "${1:-}" in
   echo "${variant:-default}"
   ;;
 jp | kr | sc | tc | hk | default)
-  /usr/bin/python3 "$OMARCHY_PATH/default/input-methods/configure.py" font "$1"
-  omarchy-restart-shell
-  omarchy-notification-send -g  "$(omarchy-i18n font.cjkChanged)" "$(omarchy-i18n font.restartAppsToSeeChange)"
+  /usr/bin/python3 "$SUSHI_PATH/default/input-methods/configure.py" font "$1"
+  sushi-restart-shell
+  sushi-notification-send -g  "$(sushi-i18n font.cjkChanged)" "$(sushi-i18n font.restartAppsToSeeChange)"
   ;;
 *)
-  echo "Usage: omarchy-font-cjk [jp|kr|sc|tc|hk|default]" >&2
+  echo "Usage: sushi-font-cjk [jp|kr|sc|tc|hk|default]" >&2
   exit 1
   ;;
 esac

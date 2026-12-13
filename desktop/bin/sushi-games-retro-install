@@ -1,32 +1,32 @@
 #!/bin/bash
 
-# omarchy:summary=Create a desktop launcher for a RetroArch game
-# omarchy:args=[core path-to-game]
-# omarchy:examples=omarchy games retro install snes9x ~/Games/roms/snes/game.sfc | omarchy-games-retro-install /usr/lib/libretro/mgba_libretro.so ~/Games/roms/gba/game.gba
+# sushi:summary=Create a desktop launcher for a RetroArch game
+# sushi:args=[core path-to-game]
+# sushi:examples=sushi games retro install snes9x ~/Games/roms/snes/game.sfc | sushi-games-retro-install /usr/lib/libretro/mgba_libretro.so ~/Games/roms/gba/game.gba
 
 set -e
 
 if (( $# == 0 )); then
-  mapfile -t cores < <(omarchy-games-retro-cores)
+  mapfile -t cores < <(sushi-games-retro-cores)
 
   if (( ${#cores[@]} == 0 )); then
-    omarchy-notification-send -g 󰯉 "$(omarchy-i18n games.noCores)" "/usr/lib/libretro"
+    sushi-notification-send -g 󰯉 "$(sushi-i18n games.noCores)" "/usr/lib/libretro"
     exit 1
   fi
 
-  core=$(omarchy-menu-select "$(omarchy-i18n games.corePrompt)" "${cores[@]}") || exit 0
+  core=$(sushi-menu-select "$(sushi-i18n games.corePrompt)" "${cores[@]}") || exit 0
   [[ -n $core ]] || exit 0
   core="${core##*(}"
   core="${core%)}"
 
-  game_path=$(omarchy-menu-file "$(omarchy-i18n games.pickGame)" "$HOME/Games/roms" "7z bin ccd chd cue dmg elf fds gb gba gbc iso lha m3u md n64 nds nes pbp sfc smc swc zip z64") || exit 0
+  game_path=$(sushi-menu-file "$(sushi-i18n games.pickGame)" "$HOME/Games/roms" "7z bin ccd chd cue dmg elf fds gb gba gbc iso lha m3u md n64 nds nes pbp sfc smc swc zip z64") || exit 0
   [[ -n $game_path ]] || exit 0
 elif (( $# == 2 )); then
   core="$1"
   game_path="$2"
 else
-  echo "Usage: omarchy-games-retro-install [core path-to-game]"
-  echo "Example: omarchy-games-retro-install snes9x ~/Games/roms/snes/game.sfc"
+  echo "Usage: sushi-games-retro-install [core path-to-game]"
+  echo "Example: sushi-games-retro-install snes9x ~/Games/roms/snes/game.sfc"
   exit 1
 fi
 
@@ -102,4 +102,4 @@ EOF
 chmod +x "$desktop_file"
 update-desktop-database "$desktop_dir" &>/dev/null || true
 
-omarchy-notification-send -g 󰯉 "$(omarchy-i18n games.installed "$game_name")" "$(omarchy-i18n games.startHint)"
+sushi-notification-send -g 󰯉 "$(sushi-i18n games.installed "$game_name")" "$(sushi-i18n games.startHint)"

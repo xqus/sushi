@@ -1,9 +1,9 @@
-echo "Make Bluetooth Xbox controllers work out of the box on linux-omarchy"
+echo "Make Bluetooth Xbox controllers work out of the box on linux-sushi"
 
-omarchy-pkg-present linux-omarchy || exit 0
+sushi-pkg-present linux-sushi || exit 0
 
 # Already set up, through the Xbox installer or the move off xpadneo-dkms just before this.
-if omarchy-pkg-present xpadneo || omarchy-pkg-present xpadneo-dkms; then
+if sushi-pkg-present xpadneo || sushi-pkg-present xpadneo-dkms; then
   exit 0
 fi
 
@@ -14,19 +14,19 @@ if [[ -z $kernels ]]; then
   exit 75
 fi
 # Another kernel needs DKMS, which stays a choice in Install > Gaming > Xbox Controllers.
-[[ $kernels == "linux-omarchy" ]] || exit 0
+[[ $kernels == "linux-sushi" ]] || exit 0
 
 # A kernel pinned with IgnorePkg never moves in step with the module package, which would then block updates.
 while read -r pattern; do
-  case linux-omarchy in $pattern) exit 0 ;; esac
+  case linux-sushi in $pattern) exit 0 ;; esac
 done < <(LC_ALL=C pacman-conf IgnorePkg 2>/dev/null || true)
 
-installed=$(pacman -Q linux-omarchy | cut -d' ' -f2)
-offered=$(pacman -Si linux-omarchy-xpadneo 2>/dev/null | grep -o -m1 'linux-omarchy=[^ ]*' || true)
+installed=$(pacman -Q linux-sushi | cut -d' ' -f2)
+offered=$(pacman -Si linux-sushi-xpadneo 2>/dev/null | grep -o -m1 'linux-sushi=[^ ]*' || true)
 
-if [[ $offered != "linux-omarchy=$installed" ]] || ! pacman -Si xpadneo &>/dev/null; then
-  echo "Waiting for linux-omarchy-xpadneo $installed to reach this machine's packages"
+if [[ $offered != "linux-sushi=$installed" ]] || ! pacman -Si xpadneo &>/dev/null; then
+  echo "Waiting for linux-sushi-xpadneo $installed to reach this machine's packages"
   exit 75
 fi
 
-omarchy-pkg-add linux-omarchy-xpadneo xpadneo
+sushi-pkg-add linux-sushi-xpadneo xpadneo

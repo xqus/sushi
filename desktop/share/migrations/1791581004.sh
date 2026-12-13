@@ -3,16 +3,16 @@ echo "Stop the boot from waiting on a black screen for the console to answer"
 # systemd asks the console for its size when PID 1 starts and waits for the
 # reply. With Plymouth holding the screen the reply sometimes never comes, and
 # about 1 boot in 10 sits on a black screen until a key is pressed.
-# omarchy-defaults.conf now carries systemd.tty.term.console=dumb, which makes
+# sushi-defaults.conf now carries systemd.tty.term.console=dumb, which makes
 # systemd skip the query. The package has already written that file by the
 # time this runs; the boot image still holds the old command line until it is
 # rebuilt.
 
-defaults_conf="${OMARCHY_LIMINE_DEFAULTS_CONF:-/etc/limine-entry-tool.d/omarchy-defaults.conf}"
-running_cmdline="${OMARCHY_RUNNING_CMDLINE:-/proc/cmdline}"
-rebuild_marker="${OMARCHY_LIMINE_REBUILD_MARKER:-/var/lib/omarchy/migrations/1791581004}"
-modules_dir="${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}"
-limine_functions="${OMARCHY_LIMINE_FUNCTIONS:-/usr/lib/limine/limine-common-functions}"
+defaults_conf="${SUSHI_LIMINE_DEFAULTS_CONF:-/etc/limine-entry-tool.d/sushi-defaults.conf}"
+running_cmdline="${SUSHI_RUNNING_CMDLINE:-/proc/cmdline}"
+rebuild_marker="${SUSHI_LIMINE_REBUILD_MARKER:-/var/lib/sushi/migrations/1791581004}"
+modules_dir="${SUSHI_KERNEL_MODULES_DIR:-/usr/lib/modules}"
+limine_functions="${SUSHI_LIMINE_FUNCTIONS:-/usr/lib/limine/limine-common-functions}"
 param="systemd.tty.term.console=dumb"
 
 # Whether a command line carries the parameter as systemd reads it: split on
@@ -37,11 +37,11 @@ carries_param() {
   [[ $last == "$param" ]]
 }
 
-backends=$(omarchy-boot-backend --managed 2>/dev/null) || backends=""
+backends=$(sushi-boot-backend --managed 2>/dev/null) || backends=""
 if [[ -n $backends ]]; then
   grep -qx 'limine' <<<"$backends" || exit 0
 fi
-omarchy-cmd-present limine-mkinitcpio || exit 0
+sushi-cmd-present limine-mkinitcpio || exit 0
 [[ -f $defaults_conf && -r $running_cmdline ]] || exit 0
 
 # The running kernel keeps its old command line until reboot, so a marker
@@ -59,7 +59,7 @@ sudo limine-mkinitcpio
 
 # The boot menu is on the ESP, which /etc/default/limine names; /boot when it
 # does not, or is not there.
-limine_conf="${OMARCHY_LIMINE_CONF:-}"
+limine_conf="${SUSHI_LIMINE_CONF:-}"
 if [[ -z $limine_conf ]]; then
   esp=""
   if [[ -r /etc/default/limine ]]; then
@@ -106,7 +106,7 @@ if [[ -n $menu_cmdlines ]] && ((!built)); then
     exit 1
   fi
 
-  echo "The Limine kernel command line leaves out $param; use += rather than = in /etc/default/limine to keep Omarchy's defaults"
+  echo "The Limine kernel command line leaves out $param; use += rather than = in /etc/default/limine to keep Sushi's defaults"
 fi
 
 sudo install -Dm644 /dev/null "$rebuild_marker"

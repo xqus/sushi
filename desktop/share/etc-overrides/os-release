@@ -1,6 +1,6 @@
-NAME="Omarchy"
-PRETTY_NAME="Omarchy"
-ID=omarchy
+NAME="Sushi"
+PRETTY_NAME="Sushi"
+ID=sushi
 ID_LIKE=arch
 BUILD_ID="4.6.0"
 VERSION_ID="4.6.0"
@@ -9,4 +9,4 @@ HOME_URL="https://omarchy.org/"
 DOCUMENTATION_URL="https://learn.omacom.io/2/the-omarchy-manual"
 SUPPORT_URL="https://discord.gg/tXFUdasqhY"
 BUG_REPORT_URL="https://github.com/omacom/omarchy/issues"
-LOGO=omarchy
+LOGO=sushi

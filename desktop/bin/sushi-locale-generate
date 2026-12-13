@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Generate the system locale for an Omarchy language or region
-# omarchy:args=<code>
-# omarchy:hidden=true
+# sushi:summary=Generate the system locale for a Sushi language or region
+# sushi:args=<code>
+# sushi:hidden=true
 
 set -euo pipefail
 
-# Runs as root through the passwordless rule in etc/sudoers.d/omarchy-locale-generate,
+# Runs as root through the passwordless rule in etc/sudoers.d/sushi-locale-generate,
 # which names each registry code as the whole argument. Under sudo's
 # secure_path a dev link prepends a user-writable checkout bin/ to PATH, and
 # every helper this calls by bare name (grep, sed, localedef) is a system
@@ -19,19 +19,19 @@ fi
 
 # Root reads only the packaged registries (languages, and the regions that
 # Setup > Region > Formats adds) and the real locale.gen; the overrides are for
-# unprivileged tests (same convention as omarchy-language).
+# unprivileged tests (same convention as sushi-language).
 registry=/usr/local/share/desktop/default/i18n/locales.json
 regions=/usr/local/share/desktop/default/i18n/regions.json
 locale_gen=/etc/locale.gen
 if (( EUID != 0 )); then
-  registry=${OMARCHY_LOCALE_REGISTRY:-$registry}
-  regions=${OMARCHY_REGION_REGISTRY:-$regions}
-  locale_gen=${OMARCHY_LOCALE_GEN:-$locale_gen}
+  registry=${SUSHI_LOCALE_REGISTRY:-$registry}
+  regions=${SUSHI_REGION_REGISTRY:-$regions}
+  locale_gen=${SUSHI_LOCALE_GEN:-$locale_gen}
 fi
 
 code=${1:-}
 if (( $# != 1 )) || [[ ! $code =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ ]]; then
-  echo "Usage: omarchy-locale-generate <code>" >&2
+  echo "Usage: sushi-locale-generate <code>" >&2
   exit 1
 fi
 

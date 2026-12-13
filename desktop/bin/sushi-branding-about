@@ -1,28 +1,28 @@
 #!/bin/bash
 
-# omarchy:summary=Edit, set, or reset About branding
-# omarchy:group=branding
-# omarchy:name=about
-# omarchy:args=<image|text|reset>
-# omarchy:examples=omarchy branding about image | omarchy branding about text | omarchy branding about reset
+# sushi:summary=Edit, set, or reset About branding
+# sushi:group=branding
+# sushi:name=about
+# sushi:args=<image|text|reset>
+# sushi:examples=sushi branding about image | sushi branding about text | sushi branding about reset
 
 set -euo pipefail
 
 case "${1:-}" in
 image)
-  image=$(omarchy-file-select --title "$(omarchy-i18n branding.pickAboutImage)" --extensions "png svg")
-  if omarchy-transcode-ascii "$image" ~/.config/omarchy/branding/about.txt --width 54 --height 26; then
-    omarchy-launch-about >/dev/null 2>&1
+  image=$(sushi-file-select --title "$(sushi-i18n branding.pickAboutImage)" --extensions "png svg")
+  if sushi-transcode-ascii "$image" ~/.config/sushi/branding/about.txt --width 54 --height 26; then
+    sushi-launch-about >/dev/null 2>&1
   fi
   ;;
 text)
-  omarchy-launch-editor ~/.config/omarchy/branding/about.txt >/dev/null 2>&1 && omarchy-launch-about >/dev/null 2>&1
+  sushi-launch-editor ~/.config/sushi/branding/about.txt >/dev/null 2>&1 && sushi-launch-about >/dev/null 2>&1
   ;;
 reset)
-  cp "$OMARCHY_PATH/icon.txt" ~/.config/omarchy/branding/about.txt && omarchy-launch-about >/dev/null 2>&1
+  cp "$SUSHI_PATH/icon.txt" ~/.config/sushi/branding/about.txt && sushi-launch-about >/dev/null 2>&1
   ;;
 *)
-  echo "Usage: omarchy-branding-about <image|text|reset>" >&2
+  echo "Usage: sushi-branding-about <image|text|reset>" >&2
   exit 1
   ;;
 esac

@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Install gaming performance tools (MangoHud, Gamescope, GameMode).
-# omarchy:requires-sudo=true
+# sushi:summary=Install gaming performance tools (MangoHud, Gamescope, GameMode).
+# sushi:requires-sudo=true
 
 set -e
 
 echo "Installing gaming performance tools..."
 
 packages=(mangohud gamescope gamemode)
-if omarchy-hw-x86; then
+if sushi-hw-x86; then
   packages+=(lib32-mangohud lib32-gamemode)
 fi
 
-omarchy-pkg-add "${packages[@]}"
+sushi-pkg-add "${packages[@]}"
 
 added_gamemode_group=0
 if ! id -nG "$USER" | grep -qw gamemode; then

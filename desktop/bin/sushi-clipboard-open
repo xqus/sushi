@@ -1,25 +1,25 @@
 #!/bin/bash
 
-# omarchy:summary=Open a clipboard history entry
-# omarchy:group=clipboard
-# omarchy:args=--history-index <index>
-# omarchy:hidden=true
+# sushi:summary=Open a clipboard history entry
+# sushi:group=clipboard
+# sushi:args=--history-index <index>
+# sushi:hidden=true
 
 history_index=""
-history_path="$HOME/.local/state/omarchy/clipboard-history.json"
+history_path="$HOME/.local/state/sushi/clipboard-history.json"
 
 while (( $# > 0 )); do
   case "$1" in
     --history-index)
       if (( $# < 2 )); then
-        echo "Usage: omarchy-clipboard-open --history-index <index>" >&2
+        echo "Usage: sushi-clipboard-open --history-index <index>" >&2
         exit 1
       fi
       history_index="$2"
       shift 2
       ;;
     *)
-      echo "Usage: omarchy-clipboard-open --history-index <index>" >&2
+      echo "Usage: sushi-clipboard-open --history-index <index>" >&2
       exit 1
       ;;
   esac
@@ -60,14 +60,14 @@ open_text() {
   fi
 
   if [[ -n $url ]]; then
-    exec omarchy-launch-browser "$url"
+    exec sushi-launch-browser "$url"
   fi
 
-  open_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/clipboard-open"
+  open_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/clipboard-open"
   mkdir -p "$open_dir"
   open_file=$(mktemp --tmpdir="$open_dir" clipboard.XXXXXX.txt) || exit 1
   printf '%s' "$text" >"$open_file"
-  exec omarchy-launch-editor "$open_file"
+  exec sushi-launch-editor "$open_file"
 }
 
 case "$entry_type" in

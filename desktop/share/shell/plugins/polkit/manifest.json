@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.polkit",
+  "id": "sushi.polkit",
   "name": "Polkit Agent",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Sushi",
   "description": "Theme-aware authentication dialog for privileged actions.",
-  "omarchy": {
+  "sushi": {
     "capabilities": [
       "authentication"
     ]

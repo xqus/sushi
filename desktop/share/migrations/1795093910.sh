@@ -1,6 +1,6 @@
-echo "Relink agent skills for the omarchy-make-* and omarchy-contribute skills"
+echo "Relink agent skills for the sushi-make-* and sushi-contribute skills"
 
-# web-game and omarchy-app became omarchy-make-game and omarchy-make-app, and
-# omarchy-make-theme, omarchy-make-plugin and omarchy-contribute are new.
+# web-game and sushi-app became sushi-make-game and sushi-make-app, and
+# sushi-make-theme, sushi-make-plugin and sushi-contribute are new.
 # Relinking drops the links to the old names and adds the new ones.
-"$OMARCHY_PATH/bin/omarchy-agent-skills-link"
+"$SUSHI_PATH/bin/sushi-agent-skills-link"

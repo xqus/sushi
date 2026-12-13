@@ -3,7 +3,7 @@ echo "Keep Neovim as the editor on existing installs now that new ones start wit
 # New installs edit in Plain. An existing install keeps the editor it has
 # until its owner picks another under Setup > Default > Editor. Without a saved
 # choice it has been Neovim, so save that.
-editor_file="$HOME/.local/state/omarchy/defaults/editor"
+editor_file="$HOME/.local/state/sushi/defaults/editor"
 if [[ ! -s $editor_file ]]; then
   mkdir -p "$(dirname "$editor_file")"
   printf 'nvim\n' >"$editor_file"

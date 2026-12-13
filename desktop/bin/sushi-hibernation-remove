@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Remove hibernation setup including swap and boot resume settings
-# omarchy:requires-sudo=true
+# sushi:summary=Remove hibernation setup including swap and boot resume settings
+# sushi:requires-sudo=true
 
-MKINITCPIO_CONF="/etc/mkinitcpio.conf.d/omarchy_resume.conf"
-RESUME_REBUILD_PENDING="/var/lib/omarchy/hibernation-resume-rebuild"
+MKINITCPIO_CONF="/etc/mkinitcpio.conf.d/sushi_resume.conf"
+RESUME_REBUILD_PENDING="/var/lib/sushi/hibernation-resume-rebuild"
 SWAP_SUBVOLUME="/swap"
 SWAP_FILE="$SWAP_SUBVOLUME/swapfile"
 
 # Check if hibernation is configured (including partial setup or stale resume parameters)
 if ! grep -qs "^HOOKS+=(resume)$" "$MKINITCPIO_CONF" &&
-  [[ -z $(omarchy-boot-cmdline get resume) && ! -f $RESUME_REBUILD_PENDING && ! -f $SWAP_FILE ]] &&
+  [[ -z $(sushi-boot-cmdline get resume) && ! -f $RESUME_REBUILD_PENDING && ! -f $SWAP_FILE ]] &&
   ! grep -Fq "$SWAP_FILE" /etc/fstab 2>/dev/null; then
   echo "Hibernation is not set up"
   exit 0
@@ -54,21 +54,21 @@ if [[ -f $MKINITCPIO_CONF ]]; then
   rebuild_initramfs=true
 fi
 
-if [[ -n $(omarchy-boot-cmdline get resume) || -f $RESUME_REBUILD_PENDING ]]; then
+if [[ -n $(sushi-boot-cmdline get resume) || -f $RESUME_REBUILD_PENDING ]]; then
   echo "Removing resume kernel parameters"
-  sudo omarchy-boot-cmdline unset resume || exit 1
+  sudo sushi-boot-cmdline unset resume || exit 1
   sudo rm -f "$RESUME_REBUILD_PENDING" || exit 1
   rebuild_initramfs=true
 fi
 
-if [[ -n $(omarchy-boot-cmdline get rtc-alarm) ]]; then
-  sudo omarchy-boot-cmdline unset rtc-alarm || exit 1
+if [[ -n $(sushi-boot-cmdline get rtc-alarm) ]]; then
+  sudo sushi-boot-cmdline unset rtc-alarm || exit 1
   rebuild_initramfs=true
 fi
 
 if $rebuild_initramfs; then
   echo "Regenerating initramfs..."
-  sudo omarchy-boot-rebuild
+  sudo sushi-boot-rebuild
 fi
 
 echo "Hibernation removed"

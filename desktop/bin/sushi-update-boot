@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Verify the platform's boot chain after the update's package changes
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sushi:summary=Verify the platform's boot chain after the update's package changes
+# sushi:hidden=true
+# sushi:requires-sudo=true
 
 # Proves that the boot files the package steps left boot the updated system;
-# omarchy update neither finishes nor offers a reboot until this passes. It is
+# sushi update neither finishes nor offers a reboot until this passes. It is
 # the update-verify lifecycle dispatch operation: a no-op where the platform
 # registers no boot package, x86 included, and the platform's own entrypoint
 # says what failed.
@@ -13,7 +13,7 @@
 set -e
 
 if (( $# )); then
-  echo "Usage: omarchy-update-boot" >&2
+  echo "Usage: sushi-update-boot" >&2
   exit 2
 fi
 operation=update-verify
@@ -24,16 +24,16 @@ operation=update-verify
 errors=$(mktemp)
 trap 'rm -f "$errors"' EXIT
 status=0
-resolved=$(omarchy-lifecycle-dispatch --resolve "$operation" 2>"$errors") || status=$?
+resolved=$(sushi-lifecycle-dispatch --resolve "$operation" 2>"$errors") || status=$?
 
 # 3: the platform's boot package is not installed at all. Such a machine
 # predates it and boots a chain the package does not manage, so verification
 # warns instead of failing every update until the package is installed.
 if (( status == 3 )); then
-  echo -e "\e[33m\n$(sed 's/^Error: //' "$errors")\n$(omarchy-i18n update.bootNotVerified)\e[0m" >&2
+  echo -e "\e[33m\n$(sed 's/^Error: //' "$errors")\n$(sushi-i18n update.bootNotVerified)\e[0m" >&2
 elif (( status != 0 )); then
   cat "$errors" >&2
   exit "$status"
 elif [[ -n $resolved ]]; then
-  sudo omarchy-lifecycle-dispatch "$operation"
+  sudo sushi-lifecycle-dispatch "$operation"
 fi

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Send an IPC call to the running Omarchy shell
-# omarchy:args=[-q] <target> <method> [args...]
-# omarchy:examples=omarchy shell shell ping | omarchy-shell shell toggle omarchy.menu '{"menu":"root"}'
+# sushi:summary=Send an IPC call to the running Sushi shell
+# sushi:args=[-q] <target> <method> [args...]
+# sushi:examples=sushi shell shell ping | sushi-shell shell toggle sushi.menu '{"menu":"root"}'
 
 QUIET=0
 if [[ ${1:-} == "-q" ]]; then
@@ -18,9 +18,9 @@ fail() {
 
 if (( $# == 0 )) || [[ $1 == "-h" || $1 == "--help" ]]; then
   cat <<USAGE
-Usage: omarchy-shell [-q] <target> <method> [args...]
+Usage: sushi-shell [-q] <target> <method> [args...]
 
-Forwards an IPC call to the running Omarchy shell. The shell is expected
+Forwards an IPC call to the running Sushi shell. The shell is expected
 to already be running; this command does not start it.
 
 Options:
@@ -28,20 +28,20 @@ Options:
       the shell, target, method, or arguments are unavailable.
 
 Examples:
-  omarchy-shell shell ping
-  omarchy-shell -q omarchy.indicators refresh
-  omarchy-shell shell listPlugins
-  omarchy-shell shell toggle omarchy.menu '{"menu":"root"}'
+  sushi-shell shell ping
+  sushi-shell -q sushi.indicators refresh
+  sushi-shell shell listPlugins
+  sushi-shell shell toggle sushi.menu '{"menu":"root"}'
 USAGE
   exit 0
 fi
 
-(( $# >= 2 )) || fail "Usage: omarchy-shell <target> <method> [args...]"
-[[ -n ${OMARCHY_PATH:-} ]] || fail "OMARCHY_PATH is not set"
-[[ -f $OMARCHY_PATH/shell/shell.qml ]] || fail "omarchy-shell config not found: $OMARCHY_PATH/shell/shell.qml"
+(( $# >= 2 )) || fail "Usage: sushi-shell <target> <method> [args...]"
+[[ -n ${SUSHI_PATH:-} ]] || fail "SUSHI_PATH is not set"
+[[ -f $SUSHI_PATH/shell/shell.qml ]] || fail "sushi-shell config not found: $SUSHI_PATH/shell/shell.qml"
 
 # qs matches instances by display, and a caller from outside the session (an
-# ssh or TTY omarchy-restart-shell, and the migrations it runs for) has none,
+# ssh or TTY sushi-restart-shell, and the migrations it runs for) has none,
 # so recover it from the compositor socket. A display whose socket is gone is
 # no better: a second Hyprland session, say one started from a TTY, leaves its
 # own in the systemd user environment, and services started after it would
@@ -56,7 +56,7 @@ if [[ -z ${WAYLAND_DISPLAY:-} || ! -e $display_socket ]]; then
 fi
 
 if [[ -z ${WAYLAND_DISPLAY:-} ]]; then
-  fail "omarchy-shell is not running"
+  fail "sushi-shell is not running"
 fi
 
 if [[ $1 == "shell" && ( $2 == "summon" || $2 == "toggle" ) ]] && (( $# == 3 )); then
@@ -72,8 +72,8 @@ fi
 # request is out is reported, not retried: the call may already have run.
 # Like qs ipc, the socket belongs to one shell, the one running this config on
 # this display, and the shell derives its name from the same two values.
-socket_id=$(printf '%s\n%s' "$OMARCHY_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
-socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/omarchy-shell-${socket_id:0:16}.sock"
+socket_id=$(printf '%s\n%s' "$SUSHI_PATH/shell" "${WAYLAND_DISPLAY:-}" | md5sum)
+socket="${XDG_RUNTIME_DIR:-/run/user/$UID}/sushi-shell-${socket_id:0:16}.sock"
 request="$*"
 if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   saved_ifs=$IFS
@@ -103,7 +103,7 @@ if [[ -S $socket && $request != *$'\x1e'* && $request != *$'\x1f'* ]]; then
   else
     # Out of time, cut off, or failed after the request went out: the call
     # may have run, so it is reported rather than retried.
-    fail "omarchy-shell is not responding"
+    fail "sushi-shell is not responding"
   fi
 fi
 
@@ -111,43 +111,43 @@ fi
 # positionals. qs reports connection failures with a nonzero exit, but IPC-level
 # failures (unknown target/function, bad arguments) go to stdout with exit 0.
 ipc_timeout=${OMARCHY_SHELL_IPC_TIMEOUT:-2s}
-output=$(timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$OMARCHY_PATH/shell" call -- "$@" 2>/dev/null)
+output=$(timeout --kill-after=1s "$ipc_timeout" qs ipc -n -p "$SUSHI_PATH/shell" call -- "$@" 2>/dev/null)
 ipc_status=$?
 
 if (( ipc_status == 124 || ipc_status == 137 )); then
-  fail "omarchy-shell is not responding"
+  fail "sushi-shell is not responding"
 elif (( ipc_status != 0 )); then
-  # After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
-  # caller using the configured install tree points at the new OMARCHY_PATH
+  # After dev-link/dev-unlink (or sushi channel set dev) before reboot, a
+  # caller using the configured install tree points at the new SUSHI_PATH
   # while the running desktop shell still serves the session path exported at
-  # login (see omarchy-restart-shell). Fail closed by redirecting only exact
+  # login (see sushi-restart-shell). Fail closed by redirecting only exact
   # non-config-mutating session calls once qs exits 255 with its no-instance
   # diagnostic (proving no request was sent) and the caller matches
-  # /etc/omarchy.conf (keeping scratch tests and unlinked worktrees isolated).
+  # /etc/sushi.conf (keeping scratch tests and unlinked worktrees isolated).
   case "$1"$'\x1f'"$2" in
     "notifications"$'\x1f'"ping" | "notifications"$'\x1f'"dismiss" | \
     "lock"$'\x1f'"lock" | "lock"$'\x1f'"status" | "lock"$'\x1f'"wake" | \
-    "omarchy.system-update"$'\x1f'"clear" | \
+    "sushi.system-update"$'\x1f'"clear" | \
     "background"$'\x1f'"set" | "shell"$'\x1f'"ping")
       if (( ipc_status == 255 )) && [[ $output == "No running instances for"* ]]; then
-        conf="${OMARCHY_CONF_FILE:-/etc/omarchy.conf}"
+        conf="${SUSHI_CONF_FILE:-/etc/sushi.conf}"
         # shellcheck source=/dev/null
-        configured=$(unset OMARCHY_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${OMARCHY_PATH:-/usr/local/share/desktop}")
-        if [[ $OMARCHY_PATH -ef $configured ]]; then
+        configured=$(unset SUSHI_PATH; [[ -r $conf ]] && . "$conf" 2>/dev/null; printf '%s' "${SUSHI_PATH:-/usr/local/share/desktop}")
+        if [[ $SUSHI_PATH -ef $configured ]]; then
           session=$(timeout --kill-after=0.1s 0.25s busctl --user --timeout=250ms -j get-property \
             org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager Environment 2>/dev/null |
-            jq -r '.data[] | select(startswith("OMARCHY_PATH=")) | sub("^OMARCHY_PATH="; "")' 2>/dev/null | tail -n 1)
-          if [[ -n $session && ! $session -ef $OMARCHY_PATH && -f $session/shell/shell.qml ]]; then
+            jq -r '.data[] | select(startswith("SUSHI_PATH=")) | sub("^SUSHI_PATH="; "")' 2>/dev/null | tail -n 1)
+          if [[ -n $session && ! $session -ef $SUSHI_PATH && -f $session/shell/shell.qml ]]; then
             quiet=()
             (( QUIET )) && quiet=(-q)
-            # Drop BASH_ENV via env so even a readonly startup hook cannot reset OMARCHY_PATH.
-            exec env -u BASH_ENV OMARCHY_PATH="$session" "$0" "${quiet[@]}" "$@"
+            # Drop BASH_ENV via env so even a readonly startup hook cannot reset SUSHI_PATH.
+            exec env -u BASH_ENV SUSHI_PATH="$session" "$0" "${quiet[@]}" "$@"
           fi
         fi
       fi
       ;;
   esac
-  fail "omarchy-shell is not running"
+  fail "sushi-shell is not running"
 fi
 
 case $output in
@@ -157,7 +157,7 @@ case $output in
   # A starting shell answers on stdout and exits 0, so a ping reads it as up
   # and the next call's answer as a result. It is as unreachable as none.
   "Not ready to accept queries yet"*)
-    fail "omarchy-shell is not ready"
+    fail "sushi-shell is not ready"
     ;;
 esac
 

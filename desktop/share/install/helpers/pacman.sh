@@ -5,13 +5,13 @@
 
 # The directory holding <platform>'s pacman-<channel>.conf and
 # mirrorlist-<channel>. A channel without both files isn't offered there.
-omarchy_pacman_templates() {
+sushi_pacman_templates() {
   case ${1:-} in
-    x86) echo "$OMARCHY_PATH/default/pacman" ;;
-    aarch64 | aarch64-apple) echo "$OMARCHY_PATH/default/pacman/$1" ;;
-    # Snapdragon, the N1x and the GB10 use Arch Linux ARM and Omarchy's aarch64
+    x86) echo "$SUSHI_PATH/default/pacman" ;;
+    aarch64 | aarch64-apple) echo "$SUSHI_PATH/default/pacman/$1" ;;
+    # Snapdragon, the N1x and the GB10 use Arch Linux ARM and Sushi's aarch64
     # repository like any other ARM machine, so they share its templates.
-    aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo "$OMARCHY_PATH/default/pacman/aarch64" ;;
+    aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo "$SUSHI_PATH/default/pacman/aarch64" ;;
     *)
       echo "Error: Unknown platform '${1:-}'." >&2
       return 1
@@ -22,7 +22,7 @@ omarchy_pacman_templates() {
 # The channel a machine takes when none is named: stable, except on Apple
 # Silicon, whose machines have followed edge from the start and stay there
 # unless they choose another channel.
-omarchy_pacman_default_channel() {
+sushi_pacman_default_channel() {
   case ${1:-} in
     x86 | aarch64 | aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo stable ;;
     aarch64-apple) echo edge ;;

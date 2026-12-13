@@ -11,10 +11,10 @@ ConditionMemory=>=5G
 
 [Service]
 Type=exec
-ExecStart=/usr/local/bin/omarchy-launch-browser-prewarm
+ExecStart=/usr/local/bin/sushi-launch-browser-prewarm
 # The browser leaves this cgroup at startup, so it is asked to quit before
 # systemd kills the helpers it needs to shut down cleanly.
-ExecStop=/usr/local/bin/omarchy-cmd-browser-prewarm-stop
+ExecStop=/usr/local/bin/sushi-cmd-browser-prewarm-stop
 StandardOutput=null
 StandardError=null
 Restart=on-failure

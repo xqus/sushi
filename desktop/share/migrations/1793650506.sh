@@ -10,21 +10,21 @@ echo "Install the OEM firmware package on Snapdragon machines that have one"
 #
 # Once a package is in, a rerun no longer sees the package list change, so a
 # marker keeps the firmware setup and the rebuild pending until both finish.
-if omarchy-hw-aarch64-qualcomm; then
-  pending="$HOME/.local/state/omarchy/qcom-oem-firmware-pending"
+if sushi-hw-aarch64-qualcomm; then
+  pending="$HOME/.local/state/sushi/qcom-oem-firmware-pending"
   packages_before=$(pacman -Qq)
   status=0
-  bash -euo pipefail -c 'source "$OMARCHY_PATH/install/hardware/qualcomm/oem-firmware.sh"' || status=$?
+  bash -euo pipefail -c 'source "$SUSHI_PATH/install/hardware/qualcomm/oem-firmware.sh"' || status=$?
 
   if [[ $(pacman -Qq) != "$packages_before" ]]; then
-    omarchy-state set qcom-oem-firmware-pending
+    sushi-state set qcom-oem-firmware-pending
   fi
 
   if ((status != 0)); then
     exit "$status"
   elif [[ -f $pending ]]; then
-    sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail -c '
-      source "$OMARCHY_PATH/install/hardware/qualcomm/firmware.sh"
+    sudo env PATH="$PATH" SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail -c '
+      source "$SUSHI_PATH/install/hardware/qualcomm/firmware.sh"
     '
 
     rebuild_log=$(mktemp)
@@ -32,11 +32,11 @@ if omarchy-hw-aarch64-qualcomm; then
     sudo limine-mkinitcpio 2>&1 | tee "$rebuild_log"
     # limine-mkinitcpio reports a kernel it could not rebuild and still exits 0.
     if grep -q 'mkinitcpio failed for kernel' "$rebuild_log"; then
-      echo "A boot image was not rebuilt. Fix the error above, then run omarchy-migrate again before rebooting." >&2
+      echo "A boot image was not rebuilt. Fix the error above, then run sushi-migrate again before rebooting." >&2
       exit 1
     fi
 
-    omarchy-state set reboot-required
-    omarchy-state clear qcom-oem-firmware-pending
+    sushi-state set reboot-required
+    sushi-state clear qcom-oem-firmware-pending
   fi
 fi

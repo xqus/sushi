@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Watch Hyprland monitor events and reconcile clamshell display state
-# omarchy:hidden=true
+# sushi:summary=Watch Hyprland monitor events and reconcile clamshell display state
+# sushi:hidden=true
 
 is_pgid_leader() {
   local stat="" pgrp=""
@@ -14,15 +14,15 @@ is_pgid_leader() {
 # Lead our own process group in-place (preserving PID and cgroup) so shutdown
 # stops every worker and stuck helper atomically with `kill -- -$$`, even when
 # launched in a shared process group (uwsm-app).
-if ! is_pgid_leader && [[ -z ${OMARCHY_MONITOR_WATCH_PGID:-} ]] && command -v setsid >/dev/null 2>&1; then
-  exec env OMARCHY_MONITOR_WATCH_PGID=1 setsid "$0" "$@"
+if ! is_pgid_leader && [[ -z ${SUSHI_MONITOR_WATCH_PGID:-} ]] && command -v setsid >/dev/null 2>&1; then
+  exec env SUSHI_MONITOR_WATCH_PGID=1 setsid "$0" "$@"
 fi
-unset OMARCHY_MONITOR_WATCH_PGID
+unset SUSHI_MONITOR_WATCH_PGID
 
 SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
-LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-monitor-clamshell.lock"
-MODELESS_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-monitor-modeless.lock"
-BACKSTOP_SECONDS="${OMARCHY_CLAMSHELL_BACKSTOP_SECONDS:-60}"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/sushi-monitor-clamshell.lock"
+MODELESS_LOCK="${XDG_RUNTIME_DIR:-/tmp}/sushi-monitor-modeless.lock"
+BACKSTOP_SECONDS="${SUSHI_CLAMSHELL_BACKSTOP_SECONDS:-60}"
 [[ $BACKSTOP_SECONDS =~ ^[1-9][0-9]*$ ]] || BACKSTOP_SECONDS=60
 socket_fd=""
 
@@ -51,8 +51,8 @@ reap_children() {
 sync_clamshell() {
   (
     flock -n 9 || exit 1
-    omarchy-hyprland-monitor-clamshell 9>&-
-    omarchy-system-lid-inhibit 9>&-
+    sushi-hyprland-monitor-clamshell 9>&-
+    sushi-system-lid-inhibit 9>&-
     exit 0
   ) 9>"$LOCK"
 }
@@ -74,8 +74,8 @@ retry_clamshell_sync() {
         flock -n 8 || exit 0
         flock 9
         exec 8>&-
-        omarchy-hyprland-monitor-clamshell 9>&-
-        omarchy-system-lid-inhibit 9>&-
+        sushi-hyprland-monitor-clamshell 9>&-
+        sushi-system-lid-inhibit 9>&-
       ) 8>"$LOCK.wait" 9>"$LOCK"
     fi
   ) &
@@ -98,7 +98,7 @@ recover_modeless() {
     local delay=3 state reloaded unanswered=0
 
     while true; do
-      omarchy-hyprland-monitor-modeless 9>&-
+      sushi-hyprland-monitor-modeless 9>&-
       state=$?
 
       # A monitor reporting a mode is recovered. One the compositor cannot speak
@@ -111,8 +111,8 @@ recover_modeless() {
 
       reloaded=0
       # Reloading into half-replaced package config is what the guard prevents.
-      if (( state == 0 )) && ! omarchy-hyprland-reload-guard paused 9>&-; then
-        omarchy-restart-hyprctl 9>&-
+      if (( state == 0 )) && ! sushi-hyprland-reload-guard paused 9>&-; then
+        sushi-restart-hyprctl 9>&-
         reloaded=1
       fi
 
@@ -244,14 +244,14 @@ stop_logind_watch() {
 }
 
 sync_logind_watch() {
-  if ! omarchy-hw-laptop; then
+  if ! sushi-hw-laptop; then
     logind_watch_recheck=0
     stop_logind_watch
     return
   fi
 
   local state=0
-  omarchy-hyprland-monitor-external-active || state=$?
+  sushi-hyprland-monitor-external-active || state=$?
 
   case $state in
     0)
@@ -273,7 +273,7 @@ sync_logind_watch() {
         logind_recheck_at=$(( now + BACKSTOP_SECONDS ))
       fi
       logind_watch_recheck=1
-      omarchy-hw-external-monitors && start_logind_watch
+      sushi-hw-external-monitors && start_logind_watch
       ;;
   esac
 }

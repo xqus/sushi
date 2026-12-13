@@ -2,7 +2,7 @@
 # - BCM4360 (2013–2015 MacBooks)
 # - BCM4331 (2012, early 2013 MacBooks)
 
-if omarchy-hw-pci 14e4:43a0 14e4:4331; then
+if sushi-hw-pci 14e4:43a0 14e4:4331; then
   echo "BCM4360 / BCM4331 detected"
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add broadcom-wl-dkms
+  SUSHI_PKG_DEFER=1 sushi-pkg-add broadcom-wl-dkms
 fi

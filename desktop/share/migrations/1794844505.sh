@@ -1,20 +1,20 @@
 echo "Build Snapdragon boot images with a stub that holds every device tree"
 
-# linux-omarchy-dtbs 7.3-42 ships more Snapdragon device trees than Arch Linux
+# linux-sushi-dtbs 7.3-42 ships more Snapdragon device trees than Arch Linux
 # ARM's systemd stub has header room for, so ukify stops building the boot
-# image. systemd-stub-omarchy is the same stub with room for all of them, and
-# omarchy-update-qualcomm-device-trees names it in the UKI configuration once
+# image. systemd-stub-sushi is the same stub with room for all of them, and
+# sushi-update-qualcomm-device-trees names it in the UKI configuration once
 # it is installed. The image is rebuilt, as the last kernel update's build may
 # have failed. The marker records the rebuild as owed before the package is
 # added, so a retry rebuilds even when the package is already there.
-if ! omarchy-hw-aarch64-qualcomm || ! grep -Fqx '# BEGIN OMARCHY QUALCOMM DEVICE TREES' /etc/kernel/uki.conf 2>/dev/null; then
+if ! sushi-hw-aarch64-qualcomm || ! grep -Fqx '# BEGIN SUSHI QUALCOMM DEVICE TREES' /etc/kernel/uki.conf 2>/dev/null; then
   exit 0
 fi
 
-rebuild_pending=/var/lib/omarchy/migrations/1794844505-rebuild-pending
-if [[ -e $rebuild_pending ]] || omarchy-pkg-missing systemd-stub-omarchy; then
+rebuild_pending=/var/lib/sushi/migrations/1794844505-rebuild-pending
+if [[ -e $rebuild_pending ]] || sushi-pkg-missing systemd-stub-sushi; then
   sudo install -Dm644 /dev/null "$rebuild_pending" || exit 1
-  omarchy-pkg-add systemd-stub-omarchy || exit 1
+  sushi-pkg-add systemd-stub-sushi || exit 1
 fi
 
 if [[ -e $rebuild_pending ]]; then
@@ -24,10 +24,10 @@ if [[ -e $rebuild_pending ]]; then
 
   # limine-mkinitcpio reports a kernel it could not rebuild and still exits 0.
   if grep -q 'mkinitcpio failed for kernel' "$rebuild_log"; then
-    echo "A boot image was not rebuilt. Fix the error above, then run omarchy-migrate again before rebooting." >&2
+    echo "A boot image was not rebuilt. Fix the error above, then run sushi-migrate again before rebooting." >&2
     exit 1
   fi
 
   sudo rm -f "$rebuild_pending"
-  omarchy-state set reboot-required
+  sushi-state set reboot-required
 fi

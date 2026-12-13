@@ -6,12 +6,12 @@ import Quickshell.Services.Greetd
 // The login screen. greetd runs it as the greeter user under Hyprland
 // (default/splash/greeter) on the boot splash's own window: the logo and the
 // password field, for the one user greetd's configuration names
-// (omarchy-system-login writes it). greetd checks the password through PAM and
+// (sushi-system-login writes it). greetd checks the password through PAM and
 // starts that user's session.
 ShellRoot {
   id: root
 
-  readonly property string user: Quickshell.env("OMARCHY_GREETER_USER") ?? ""
+  readonly property string user: Quickshell.env("SUSHI_GREETER_USER") ?? ""
   // default/splash/login-session, which autologin starts too.
   readonly property var session: ["/usr/local/share/desktop/default/splash/login-session"]
 
@@ -27,8 +27,8 @@ ShellRoot {
   // The layouts default/splash/greeter exported, which Hyprland switches
   // between on a click or Shift+Tab (Splash.qml).
   readonly property Layouts layouts: Layouts {
-    layout: Quickshell.env("OMARCHY_SPLASH_XKBLAYOUT") ?? ""
-    variant: Quickshell.env("OMARCHY_SPLASH_XKBVARIANT") ?? ""
+    layout: Quickshell.env("SUSHI_SPLASH_XKBLAYOUT") ?? ""
+    variant: Quickshell.env("SUSHI_SPLASH_XKBVARIANT") ?? ""
     onIndexChanged: {
       switchLayout.command = ["hyprctl", "switchxkblayout", "all", String(index)]
       switchLayout.running = true
@@ -107,7 +107,7 @@ ShellRoot {
 
   SplashColors {
     id: theme
-    path: "/var/lib/omarchy/login/colors"
+    path: "/var/lib/sushi/login/colors"
   }
 
   NumberAnimation {

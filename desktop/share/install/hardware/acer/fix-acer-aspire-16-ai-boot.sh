@@ -1,10 +1,10 @@
 # Disk unlock on the Acer Aspire 16 AI A16-11M (Snapdragon X X1-26-100).
 
-mkinitcpio_dir=${OMARCHY_ASPIRE_16_AI_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_ASPIRE_16_AI_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # The Aspire 14 AI A14-11M shares the tree's display outputs and has not been
 # tested.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "Aspire A16-11M"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "Aspire A16-11M"; then
   # The display driver binds only when every output's chain is there, and those
   # load from the real root, so the screen stays black at the unlock prompt.
   # The panel needs its PHY and PWM backlight, the USB-C ports' DisplayPort

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the identity of the monitor on a connector
-# omarchy:args=OUTPUT
-# omarchy:hidden=true
+# sushi:summary=Print the identity of the monitor on a connector
+# sushi:args=OUTPUT
+# sushi:hidden=true
 
 # The physical monitor behind a connector, which saved monitor settings are kept
 # by, since a dock renames connectors between plugs. That's its name in
@@ -12,11 +12,11 @@
 output="${1:-}"
 
 if [[ -z $output ]]; then
-  echo "Usage: omarchy-hyprland-monitor-identity OUTPUT" >&2
+  echo "Usage: sushi-hyprland-monitor-identity OUTPUT" >&2
   exit 1
 fi
 
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sushi"
 
 identity=$(awk -F'\t' -v connector="$output" '$2 == connector { print $3; exit }' "$state_dir/monitors/workspaces" 2>/dev/null)
 if [[ -z $identity ]]; then

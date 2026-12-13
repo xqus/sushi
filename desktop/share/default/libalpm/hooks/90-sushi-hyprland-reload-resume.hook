@@ -2,11 +2,11 @@
 Operation = Install
 Operation = Upgrade
 Type = Package
-Target = omarchy-settings
-Target = omarchy-settings-dev
+Target = sushi-settings
+Target = sushi-settings-dev
 
 [Action]
-Description = Reloading Hyprland after Omarchy settings update...
+Description = Reloading Hyprland after Sushi settings update...
 When = PostTransaction
-Depends = omarchy
-Exec = /usr/local/bin/omarchy-hyprland-reload-guard resume
+Depends = sushi
+Exec = /usr/local/bin/sushi-hyprland-reload-guard resume

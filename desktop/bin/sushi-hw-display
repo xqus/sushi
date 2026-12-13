@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Print the most likely display backlight device.
-# omarchy:examples=omarchy-hw-display
+# sushi:summary=Print the most likely display backlight device.
+# sushi:examples=sushi-hw-display
 
-backlight_path="${OMARCHY_BACKLIGHT_PATH:-/sys/class/backlight}"
+backlight_path="${SUSHI_BACKLIGHT_PATH:-/sys/class/backlight}"
 
 # The platform package may name backlights to skip and to prefer (see
 # docs/file-layout.md).

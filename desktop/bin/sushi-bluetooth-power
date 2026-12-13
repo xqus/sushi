@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Turn Bluetooth on or off, remembered across reboots
-# omarchy:group=bluetooth
-# omarchy:args=<on|off|toggle|is-on>
+# sushi:summary=Turn Bluetooth on or off, remembered across reboots
+# sushi:group=bluetooth
+# sushi:args=<on|off|toggle|is-on>
 
 # BlueZ never persists an adapter's Powered property, so turning Bluetooth off
 # through bluetoothctl lasts only until the next boot. The rfkill soft block does
@@ -13,10 +13,10 @@
 #
 # So the block is the state, and BlueZ follows it: unblocking leaves AutoEnable
 # at its stock default and bluetoothd powers the adapter up by itself. Every
-# Omarchy path that turns Bluetooth on or off goes through here, because a plain
+# Sushi path that turns Bluetooth on or off goes through here, because a plain
 # `bluetoothctl power on` fails outright while the block is set.
 
-POWER_WAIT_SECONDS=${OMARCHY_BLUETOOTH_POWER_WAIT_SECONDS:-2}
+POWER_WAIT_SECONDS=${SUSHI_BLUETOOTH_POWER_WAIT_SECONDS:-2}
 
 controllers() {
   timeout 2s bluetoothctl list 2>/dev/null | awk '{print $2}'
@@ -59,7 +59,7 @@ power_on() {
   timeout 5s bluetoothctl power on >/dev/null 2>&1
   wait_powered && return 0
 
-  echo "omarchy-bluetooth-power: adapter did not come up" >&2
+  echo "sushi-bluetooth-power: adapter did not come up" >&2
   return 1
 }
 
@@ -105,7 +105,7 @@ case "${1:-}" in
     powered
     ;;
   *)
-    echo "Usage: omarchy-bluetooth-power <on|off|toggle|is-on>" >&2
+    echo "Usage: sushi-bluetooth-power <on|off|toggle|is-on>" >&2
     exit 1
     ;;
 esac

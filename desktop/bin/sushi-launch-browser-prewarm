@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Start the default browser with no window, so it opens instantly later
-# omarchy:hidden=true
+# sushi:summary=Start the default browser with no window, so it opens instantly later
+# sushi:hidden=true
 
-# Run by omarchy-browser-prewarm.service. The launchers hand each new window to
+# Run by sushi-browser-prewarm.service. The launchers hand each new window to
 # a running browser over its singleton socket in tens of milliseconds, where
 # starting one takes hundreds.
 
-default_browser=$(omarchy-cmd-default-browser)
+default_browser=$(sushi-cmd-default-browser)
 
-# Read Exec= the way omarchy-launch-browser does, so this is the browser the
+# Read Exec= the way sushi-launch-browser does, so this is the browser the
 # launchers would start.
 IFS=: read -ra data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 browser=""

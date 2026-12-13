@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Reset shell.json to Omarchy defaults
-# omarchy:examples=omarchy refresh shell
+# sushi:summary=Reset shell.json to Sushi defaults
+# sushi:examples=sushi refresh shell
 
 set -euo pipefail
 
-omarchy-refresh-config omarchy/shell.json
-omarchy-bar defaults
+sushi-refresh-config sushi/shell.json
+sushi-bar defaults
 
-omarchy-restart-shell
+sushi-restart-shell

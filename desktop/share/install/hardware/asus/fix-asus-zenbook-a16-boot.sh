@@ -1,9 +1,9 @@
 # Disk unlock and display power on the ASUS Zenbook A16 UX3607OA (Snapdragon X2 Elite).
 
-mkinitcpio_dir=${OMARCHY_ZENBOOK_A16_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
-limine_config_dir=${OMARCHY_ZENBOOK_A16_LIMINE_CONFIG_DIR:-/etc/limine-entry-tool.d}
+mkinitcpio_dir=${SUSHI_ZENBOOK_A16_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+limine_config_dir=${SUSHI_ZENBOOK_A16_LIMINE_CONFIG_DIR:-/etc/limine-entry-tool.d}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "UX3607OA"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "UX3607OA"; then
   # Bring up the keyboard, the embedded controller and the USB-C and USB-A
   # chains before disk unlock. The ? skips a module a kernel does not have.
   # The DSP driver stays out: listing it here would bypass the USB-root guard.
@@ -30,5 +30,5 @@ CONF
   # unlock prompt the boot splash leaves to it. Enable Panel Self Refresh
   # (msm.psr_enabled=1, covering eDP and DP sinks) so the display controller
   # suspends on static screens (~2-2.5 W saved on the internal OLED panel).
-  OMARCHY_BOOT_LIMINE_DROPINS=$limine_config_dir omarchy-boot-cmdline set zenbook-a16 console=tty0 msm.psr_enabled=1
+  SUSHI_BOOT_LIMINE_DROPINS=$limine_config_dir sushi-boot-cmdline set zenbook-a16 console=tty0 msm.psr_enabled=1
 fi

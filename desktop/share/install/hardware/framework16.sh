@@ -1,3 +1,3 @@
-if omarchy-hw-framework16; then
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add qmk-hid
+if sushi-hw-framework16; then
+  SUSHI_PKG_DEFER=1 sushi-pkg-add qmk-hid
 fi

@@ -1,4 +1,4 @@
-echo "Update Hyprland Lua entrypoint to load Omarchy bootstrap"
+echo "Update Hyprland Lua entrypoint to load Sushi bootstrap"
 
 hyprland_config="$HOME/.config/hypr/hyprland.lua"
 
@@ -10,12 +10,12 @@ if [[ -f $hyprland_config ]] && ! grep -Fq '/default/hypr/bootstrap.lua' "$hyprl
       replaced = 0
     }
 
-    !replaced && $0 == "-- Load user modules from ~/.config and Omarchy defaults from $OMARCHY_PATH." {
+    !replaced && $0 == "-- Load user modules from ~/.config and Sushi defaults from $SUSHI_PATH." {
       comment = $0
       got_next = getline next_line
       if (got_next > 0 && next_line == "package.path = os.getenv(\"HOME\")") {
-        print "-- Omarchy'\''s bootstrap keeps path setup out of this user config."
-        print "dofile((os.getenv(\"OMARCHY_PATH\") or \"/usr/local/share/desktop\") .. \"/default/hypr/bootstrap.lua\")"
+        print "-- Sushi'\''s bootstrap keeps path setup out of this user config."
+        print "dofile((os.getenv(\"SUSHI_PATH\") or \"/usr/local/share/desktop\") .. \"/default/hypr/bootstrap.lua\")"
         replaced = 1
 
         while ((getline line) > 0) {

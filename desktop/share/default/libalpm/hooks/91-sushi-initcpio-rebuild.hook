@@ -2,11 +2,11 @@
 Operation = Install
 Operation = Upgrade
 Type = Package
-Target = omarchy-settings
-Target = omarchy-settings-dev
+Target = sushi-settings
+Target = sushi-settings-dev
 
 [Action]
-Description = Checking Omarchy initramfs inputs...
+Description = Checking Sushi initramfs inputs...
 When = PostTransaction
-Depends = omarchy
-Exec = /usr/local/bin/omarchy-boot-sync-initcpio --pacman-hook
+Depends = sushi
+Exec = /usr/local/bin/sushi-boot-sync-initcpio --pacman-hook

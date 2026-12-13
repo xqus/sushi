@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install RetroArch with the full libretro core set plus FBNeo and a ~/Games ROM directory.
+# sushi:summary=Install RetroArch with the full libretro core set plus FBNeo and a ~/Games ROM directory.
 
 set -e
 
@@ -29,10 +29,10 @@ packages=(
   retroarch-joypad-autoconfig-git
 )
 # Controller udev rules (DualSense, DualShock, Switch Pro, 8BitDo, etc.) live in multilib (x86_64 only).
-if omarchy-hw-x86; then
+if sushi-hw-x86; then
   packages+=(steam-devices)
 fi
-omarchy-pkg-add "${packages[@]}"
+sushi-pkg-add "${packages[@]}"
 
 # Set up ~/Games for BIOS files and ROMs
 mkdir -p "$HOME/Games/bios" "$HOME/Games/roms"

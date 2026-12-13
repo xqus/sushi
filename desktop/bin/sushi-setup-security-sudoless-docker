@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Enable sudoless Docker by adding your user to the docker group (root-equivalent!)
-# omarchy:requires-sudo=true
+# sushi:summary=Enable sudoless Docker by adding your user to the docker group (root-equivalent!)
+# sushi:requires-sudo=true
 
 set -e
 
 # Ask about the configured groups, not this session's: once enabled it stays
 # enabled for the account even before the reboot that lets this session use it.
-if ! omarchy-sudo-docker --configured; then
+if ! sushi-sudo-docker --configured; then
   echo "Sudoless Docker is already enabled: $USER is in the docker group."
-  echo "To disable it again, run: omarchy-remove-security-sudoless-docker"
+  echo "To disable it again, run: sushi-remove-security-sudoless-docker"
   exit 0
 fi
 
@@ -24,25 +24,25 @@ echo "    docker run -v /:/host alpine   # full read/write of the host, as root"
 echo ""
 echo "and take over the machine with no password prompt. A single rogue script,"
 echo "dependency, or plugin running as you is enough. It is convenient for"
-echo "development, but it removes the protection Omarchy keeps by default, where"
+echo "development, but it removes the protection Sushi keeps by default, where"
 echo "Docker access goes through a polkit/sudo prompt."
 echo ""
 
-if gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.enableSudoless)"; then
+if gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$(sushi-i18n docker.enableSudoless)"; then
   sudo usermod -aG docker "$USER"
   # A new docker group membership is only picked up by a fresh session, and in
   # practice logging out or newgrp isn't enough — only a reboot reliably applies
-  # it. Record it so a later `omarchy update` still prompts
-  # (omarchy-update-restart reads this), then offer to do it now.
-  omarchy-state set reboot-required
+  # it. Record it so a later `sushi update` still prompts
+  # (sushi-update-restart reads this), then offer to do it now.
+  sushi-state set reboot-required
   echo ""
   echo "Sudoless Docker ENABLED. It takes effect after a reboot."
   echo "To disable it again: Setup > Security > Sudoless Docker."
   echo ""
-  # The migration reuses this command during 'omarchy update' and defers the
-  # reboot to omarchy-update-restart, so it doesn't cut the update short.
-  if [[ -z ${OMARCHY_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n docker.rebootToApply)"; then
-    omarchy-system reboot
+  # The migration reuses this command during 'sushi update' and defers the
+  # reboot to sushi-update-restart, so it doesn't cut the update short.
+  if [[ -z ${SUSHI_DEFER_REBOOT:-} ]] && gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$(sushi-i18n docker.rebootToApply)"; then
+    sushi-system reboot
   fi
 else
   echo "Aborted. No changes made. Docker access still goes through a prompt."

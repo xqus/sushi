@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Remove all TUIs installed via omarchy-tui-install.
+# sushi:summary=Remove all TUIs installed via sushi-tui-install.
 
 set -e
 
@@ -30,7 +30,7 @@ for file in "${tui_desktop_files[@]}"; do
   rm -f "$ICON_DIR/$icon_name.png" "$ICON_DIR/$app_name.png" "$OLD_ICON_DIR/$app_name.png"
 done
 
-if omarchy-cmd-present update-desktop-database; then
+if sushi-cmd-present update-desktop-database; then
   update-desktop-database "$APP_DIR" &>/dev/null || true
 fi
 

@@ -13,12 +13,12 @@ done
 
 # The system Python, since mise may put its own first on PATH without system packages.
 if [[ $config == *.yml ]] && ! /usr/bin/python3 -I -c "import yaml" 2>/dev/null; then
-  omarchy-pkg-add python-yaml
+  sushi-pkg-add python-yaml
 fi
 
-# omarchy-drive-unlock finds a keyfile by the LUKS UUID alone, so only a drive
+# sushi-drive-unlock finds a keyfile by the LUKS UUID alone, so only a drive
 # named by exactly one UUID translates. Anything less certain is named, not guessed.
-/usr/bin/python3 -I - "$config" "$HOME/.config/omarchy/drive-keys" <<'PY'
+/usr/bin/python3 -I - "$config" "$HOME/.config/sushi/drive-keys" <<'PY'
 import fnmatch
 import json
 import os
@@ -103,7 +103,7 @@ for uuid in uuids:
         continue
 
     keyfile = resolve(uuid, "keyfile", None)
-    # Omarchy started udiskie with --automount, so automounting was on unless a rule turned it off.
+    # Sushi started udiskie with --automount, so automounting was on unless a rule turned it off.
     ignore = resolve(uuid, "ignore", False)
     automount = resolve(uuid, "automount", True)
 

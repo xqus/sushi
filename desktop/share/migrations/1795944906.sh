@@ -1,9 +1,9 @@
 echo "Cap NVMe APST wake latency"
 
-nvme_rule=/etc/udev/rules.d/60-omarchy-nvme-tuning.rules
+nvme_rule=/etc/udev/rules.d/60-sushi-nvme-tuning.rules
 
 if [[ ! -r $nvme_rule ]]; then
-  echo "Waiting for omarchy-settings to ship $nvme_rule"
+  echo "Waiting for sushi-settings to ship $nvme_rule"
   exit 75
 fi
 

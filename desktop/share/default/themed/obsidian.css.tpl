@@ -1,4 +1,4 @@
-/* Omarchy Theme for Obsidian */
+/* Sushi Theme for Obsidian */
 
 .theme-dark, .theme-light {
   /* Core colors */

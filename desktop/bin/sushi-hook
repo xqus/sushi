@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Run a named hook from ~/.config/omarchy/hooks/<name> and ~/.config/omarchy/hooks/<name>.d/.
-# omarchy:args=[name] [args...]
+# sushi:summary=Run a named hook from ~/.config/sushi/hooks/<name> and ~/.config/sushi/hooks/<name>.d/.
+# sushi:args=[name] [args...]
 
 set -e
 
 if (( $# < 1 )); then
-  echo "Usage: omarchy-hook [name] [args...]"
+  echo "Usage: sushi-hook [name] [args...]"
   exit 1
 fi
 
 HOOK=$1
 
-# Hook names are fixed labels chosen by Omarchy code (post-update, theme-set,
+# Hook names are fixed labels chosen by Sushi code (post-update, theme-set,
 # font-set). The name becomes a filename under the hooks directory. A slash
 # would turn it into directory levels, and a bare `.` or `..` would point bash
 # at the directory itself or its parent. Refuse those rather than follow them.
@@ -23,7 +23,7 @@ if [[ -z $HOOK || $HOOK == */* || $HOOK == "." || $HOOK == ".." ]]; then
   exit 2
 fi
 
-HOOK_PATH="$HOME/.config/omarchy/hooks/$1"
+HOOK_PATH="$HOME/.config/sushi/hooks/$1"
 HOOK_DIR="$HOOK_PATH.d"
 shift
 

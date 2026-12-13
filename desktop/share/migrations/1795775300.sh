@@ -1,14 +1,14 @@
 echo "Disable NMI watchdog to save power"
 
 watchdog=/proc/sys/kernel/nmi_watchdog
-dropin=/etc/sysctl.d/99-omarchy-nmi-watchdog.conf
+dropin=/etc/sysctl.d/99-sushi-nmi-watchdog.conf
 
 [[ -r $watchdog ]] || exit 0
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of sushi-settings: stay pending until the
 # drop-in lands so the setting persists across reboots too.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for sushi-settings to ship $dropin"
   exit 75
 fi
 

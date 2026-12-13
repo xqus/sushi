@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Claude desktop app
-# omarchy:requires-sudo=true
+# sushi:summary=Install the Claude desktop app
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
 echo "Installing Claude..."
-omarchy-pkg-add-curated claude-desktop
+sushi-pkg-add-curated claude-desktop
 
 echo "Opening Claude..."
 setsid uwsm-app -- /usr/bin/claude-desktop >/dev/null 2>&1 &

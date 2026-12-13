@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Apply clamshell display state to Hyprland monitors
-# omarchy:hidden=true
+# sushi:summary=Apply clamshell display state to Hyprland monitors
+# sushi:hidden=true
 
-TOGGLES_DIR="$HOME/.local/state/omarchy/toggles/hypr"
+TOGGLES_DIR="$HOME/.local/state/sushi/toggles/hypr"
 CLAMSHELL_FLAG="$TOGGLES_DIR/internal-monitor-clamshell.lua"
 MANUAL_DISABLE_FLAG="$TOGGLES_DIR/internal-monitor-disable.lua"
 SCALE_STATE="$TOGGLES_DIR/internal-monitor-scale"
 MONITOR_LUA="$HOME/.config/hypr/monitors.lua"
-MONITOR_SETTINGS="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitors/settings"
+MONITOR_SETTINGS="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/monitors/settings"
 
-INTERNAL=$(omarchy-hyprland-monitor-laptop)
+INTERNAL=$(sushi-hyprland-monitor-laptop)
 
 # INTERNAL is written into generated Lua and hyprctl eval/dispatch below, so a
 # name that is not a plain connector string could execute on the next reload.
@@ -53,7 +53,7 @@ lua_local_value() {
 }
 
 # A quoted capture is a Lua string and stands for itself; a bare word may instead
-# name a local the rule refers to, as the shipped scale = omarchy_monitor_scale
+# name a local the rule refers to, as the shipped scale = sushi_monitor_scale
 # does. A bare word naming no local is left alone to fail validation.
 lua_scalar() {
   local value="$1" resolved
@@ -105,7 +105,7 @@ monitor_rules() {
 
 # monitors.lua can switch the panel's choices off, leaving itself in charge.
 panel_settings_off() {
-  monitor_rules | grep -Eq '^[[:space:]]*omarchy_monitor_panel_settings[[:space:]]*=[[:space:]]*false'
+  monitor_rules | grep -Eq '^[[:space:]]*sushi_monitor_panel_settings[[:space:]]*=[[:space:]]*false'
 }
 
 monitor_rule_regex() {
@@ -143,7 +143,7 @@ saved_internal_monitor_value() {
   *) return 0 ;;
   esac
 
-  identity=$(omarchy-hyprland-monitor-identity "$INTERNAL")
+  identity=$(sushi-hyprland-monitor-identity "$INTERNAL")
   # The identity is the last field: lines saved before rotation was saved lack
   # the transform before it.
   awk -F'\t' -v identity="$identity" -v field="$field" '$NF == identity { print $field; exit }' "$MONITOR_SETTINGS"
@@ -155,10 +155,10 @@ configured_monitor_scale() {
   [[ -n $scale ]] || scale=$(configured_internal_monitor_value scale)
   # An internal rule that names a scale settles it, even when the name resolves
   # to nothing usable. Only a rule that names none at all defers to the catch-all,
-  # which is the scale Omarchy has always applied for that config.
+  # which is the scale Sushi has always applied for that config.
   [[ -n $scale ]] || scale=$(configured_monitor_value "" scale)
-  # No rule carries a scale at all: fall back to Omarchy's own knob.
-  [[ -n $scale ]] || scale=$(lua_local_value omarchy_monitor_scale)
+  # No rule carries a scale at all: fall back to Sushi's own knob.
+  [[ -n $scale ]] || scale=$(lua_local_value sushi_monitor_scale)
 
   printf '%s\n' "$scale"
 }
@@ -243,7 +243,7 @@ enable_internal_output() {
   # is physically connected and no other output is enabled: that is the unplug
   # this recovers from (#16307). Otherwise the choice to run elsewhere stands,
   # and this is reached every two seconds by the docked poll.
-  omarchy-hw-external-monitors || other_output_enabled || enable="disabled = false, "
+  sushi-hw-external-monitors || other_output_enabled || enable="disabled = false, "
   hyprctl eval "hl.monitor({ output = \"$INTERNAL\", ${enable}mode = \"$mode\", position = \"$position\", scale = $scale })" >/dev/null 2>&1 || true
 }
 
@@ -296,10 +296,10 @@ enable_internal() {
   fi
 
   if (( changed )); then
-    omarchy-restart-hyprctl
+    sushi-restart-hyprctl
   fi
 
-  [[ -f $MANUAL_DISABLE_FLAG ]] && omarchy-hyprland-monitor-external-active && return 0
+  [[ -f $MANUAL_DISABLE_FLAG ]] && sushi-hyprland-monitor-external-active && return 0
   sync_internal_scale
 
   if (( changed )); then
@@ -319,14 +319,14 @@ disable_internal() {
 
   if [[ ! -f $CLAMSHELL_FLAG ]] || [[ $(< "$CLAMSHELL_FLAG") != $config ]]; then
     printf '%s\n' "$config" >"$CLAMSHELL_FLAG"
-    omarchy-restart-hyprctl
+    sushi-restart-hyprctl
   fi
 }
 
-omarchy-hyprland-monitor-internal recover >/dev/null 2>&1 || true
-omarchy-hyprland-monitor-internal-mirror recover >/dev/null 2>&1 || true
+sushi-hyprland-monitor-internal recover >/dev/null 2>&1 || true
+sushi-hyprland-monitor-internal-mirror recover >/dev/null 2>&1 || true
 
-if omarchy-hw-clamshell && omarchy-hyprland-monitor-external-active; then
+if sushi-hw-clamshell && sushi-hyprland-monitor-external-active; then
   disable_internal
 else
   enable_internal

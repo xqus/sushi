@@ -1,8 +1,8 @@
 [Metadata]
-Name=Omarchy
+Name=Sushi
 Version=1
-Author=Omarchy
-Description=Generated from the current Omarchy theme
+Author=Sushi
+Description=Generated from the current Sushi theme
 ScaleWithDPI=True
 
 [InputPanel]

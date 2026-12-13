@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove the Antigravity desktop app along with its configuration and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove the Antigravity desktop app along with its configuration and caches.
+# sushi:requires-sudo=true
 
 # -u so an unset HOME is an error rather than a set of rm -rf paths rooted at /.
 set -euo pipefail
@@ -11,7 +11,7 @@ set -euo pipefail
 pkill -x antigravity || true
 
 echo "Removing Antigravity Desktop..."
-omarchy-pkg-drop antigravity
+sushi-pkg-drop antigravity
 
 # Not ~/.gemini/antigravity, ~/.gemini/antigravity-cli, or ~/.gemini/config:
 # those hold Antigravity CLI (agy) state, shared skills, and user data that

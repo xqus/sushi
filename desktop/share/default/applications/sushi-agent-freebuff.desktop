@@ -2,11 +2,11 @@
 Version=1.0
 Name=Freebuff
 Comment=Start Freebuff in a terminal
-Exec=omarchy-agent --agent freebuff --app-id=org.omarchy.freebuff
-Icon=omarchy-agent-freebuff
-X-Omarchy-Titlebar-Icon=omarchy-agent-freebuff-logo
-StartupWMClass=org.omarchy.freebuff
+Exec=sushi-agent --agent freebuff --app-id=org.sushi.freebuff
+Icon=sushi-agent-freebuff
+X-Sushi-Titlebar-Icon=sushi-agent-freebuff-logo
+StartupWMClass=org.sushi.freebuff
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

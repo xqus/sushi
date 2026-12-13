@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Generate themed config files from Omarchy templates
-# omarchy:hidden=true
+# sushi:summary=Generate themed config files from Sushi templates
+# sushi:hidden=true
 
-TEMPLATES_DIR="$OMARCHY_PATH/default/themed"
-USER_TEMPLATES_DIR="$HOME/.config/omarchy/themed"
-NEXT_THEME_DIR="$HOME/.local/state/omarchy/current/next-theme"
+TEMPLATES_DIR="$SUSHI_PATH/default/themed"
+USER_TEMPLATES_DIR="$HOME/.config/sushi/themed"
+NEXT_THEME_DIR="$HOME/.local/state/sushi/current/next-theme"
 COLORS_FILE="$NEXT_THEME_DIR/colors.toml"
 
 # With --icons <theme dir> <out dir> <set dir>, render only the app icon
 # templates in set dir, from that theme's colors, into out dir.
-# omarchy-theme-set-icons does this after the theme is on screen, so drawing
+# sushi-theme-set-icons does this after the theme is on screen, so drawing
 # icons never holds up a switch.
 ICONS_ONLY=false
 if [[ ${1:-} == "--icons" ]]; then
@@ -454,7 +454,7 @@ if [[ -f $COLORS_FILE ]]; then
   # shades, mode/theme_type) is shared with every other colors.toml consumer.
   while IFS=$'\t' read -r key value; do
     THEME_COLORS[$key]="$value"
-  done < <(omarchy-theme-color --file "$COLORS_FILE" --all)
+  done < <(sushi-theme-color --file "$COLORS_FILE" --all)
 
   # The app icons draw from roles derived from the palette, and only render
   # when every role resolved.
@@ -466,8 +466,8 @@ if [[ -f $COLORS_FILE ]]; then
     done < <({
       for key in "${!THEME_COLORS[@]}"; do printf '%s\t%s\n' "$key" "${THEME_COLORS[$key]}"; done
       # The keys the theme wrote itself, so its own greys aren't taken for gaps.
-      omarchy-theme-color --file "$COLORS_FILE" --raw | sed 's/^/raw_/'
-    } | omarchy-theme-icon-palette)
+      sushi-theme-color --file "$COLORS_FILE" --raw | sed 's/^/raw_/'
+    } | sushi-theme-icon-palette)
 
     if (( icon_roles > 0 )); then
       template_files=("$ICON_SET_DIR"/*.svg.tpl)
@@ -486,5 +486,5 @@ fi
 
 if [[ $ICONS_ONLY != "true" ]]; then
   apply_shell_section_overrides
-  omarchy-theme-set-glass "$NEXT_THEME_DIR"
+  sushi-theme-set-glass "$NEXT_THEME_DIR"
 fi

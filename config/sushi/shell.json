@@ -5,13 +5,13 @@
         {
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "omarchy.clock",
+          "id": "sushi.clock",
           "verticalFormat": "HH\n—\nmm"
         }
       ],
       "centerBegin": [
         {
-          "id": "omarchy.indicators",
+          "id": "sushi.indicators",
           "items": ["PasswordlessLogin", "ScreenRecording", "RemoteSession", "Reminder", "NightLight", "Dnd", "StayAwake"]
         },
         {
@@ -30,18 +30,18 @@
               "zone": "Asia/Tokyo"
             }
           ],
-          "id": "omarchy.elsewhen"
+          "id": "sushi.elsewhen"
         },
         {
-          "id": "omarchy.weather"
+          "id": "sushi.weather"
         },
         {
-          "id": "omarchy.system-update"
+          "id": "sushi.system-update"
         }
       ],
       "left": [
         {
-          "id": "omarchy.menu"
+          "id": "sushi.menu"
         },
         {
           "id": "xqus.workspaces"
@@ -49,28 +49,28 @@
       ],
       "right": [
         {
-          "id": "omarchy.tray"
+          "id": "sushi.tray"
         },
         {
-          "id": "omarchy.keyboard-layout"
+          "id": "sushi.keyboard-layout"
         },
         {
-          "id": "omarchy.agents"
+          "id": "sushi.agents"
         },
         {
-          "id": "omarchy.bluetooth"
+          "id": "sushi.bluetooth"
         },
         {
-          "id": "omarchy.network"
+          "id": "sushi.network"
         },
         {
-          "id": "omarchy.mv7plus"
+          "id": "sushi.mv7plus"
         },
         {
-          "id": "omarchy.audio"
+          "id": "sushi.audio"
         },
         {
-          "id": "omarchy.monitor"
+          "id": "sushi.monitor"
         },
         {
           "id": "xqus.protondrive-sync",
@@ -79,7 +79,7 @@
           "remoteFolder": "/my-files/00 laptop"
         },
         {
-          "id": "omarchy.power"
+          "id": "sushi.power"
         }
       ],
       "tray": []

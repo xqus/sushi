@@ -1,16 +1,16 @@
 echo "Restore kernel default proactive memory compaction"
 
 proactiveness=/proc/sys/vm/compaction_proactiveness
-sysctl_dropin=/etc/sysctl.d/99-omarchy-desktop.conf
+sysctl_dropin=/etc/sysctl.d/99-sushi-desktop.conf
 
 [[ -r $proactiveness ]] || exit 0
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of sushi-settings: stay pending until the
 # updated drop-in removes vm.compaction_proactiveness so the change persists
 # across reboots too.
 if [[ -r $sysctl_dropin ]] &&
   grep -Eq '^[[:space:]]*-?vm[./]compaction_proactiveness[[:space:]]*=' "$sysctl_dropin"; then
-  echo "Waiting for omarchy-settings to drop vm.compaction_proactiveness from $sysctl_dropin"
+  echo "Waiting for sushi-settings to drop vm.compaction_proactiveness from $sysctl_dropin"
   exit 75
 fi
 

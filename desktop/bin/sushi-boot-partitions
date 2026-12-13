@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Print the EFI system partition systemd-boot starts from and the partition its boot images go on
-# omarchy:args=[--fstab FILE] [--devices] [--expect ESP BOOT]
-# omarchy:hidden=true
+# sushi:summary=Print the EFI system partition systemd-boot starts from and the partition its boot images go on
+# sushi:args=[--fstab FILE] [--devices] [--expect ESP BOOT]
+# sushi:hidden=true
 
 # One line: the ESP systemd-boot starts from, a tab, and $BOOT, where the boot
 # images go; with --devices, then each one's device. Beside Windows' ESP at
@@ -22,21 +22,21 @@ set -euo pipefail
 
 ESP_TYPE=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
 XBOOTLDR_TYPE=bc13c2ff-59e6-4262-a352-b275fd6f7172
-DISK_BY=${OMARCHY_BOOT_DISK_BY:-/dev/disk}
+DISK_BY=${SUSHI_BOOT_DISK_BY:-/dev/disk}
 
-fstab=${OMARCHY_BOOT_FSTAB:-/etc/fstab} live=1 devices=0 expect=""
+fstab=${SUSHI_BOOT_FSTAB:-/etc/fstab} live=1 devices=0 expect=""
 while (($#)); do
   case $1 in
   --fstab) fstab=${2:?--fstab needs a file}; live=0; shift ;;
   --devices) devices=1 ;;
   --expect) expect="${2:?--expect needs ESP and BOOT} ${3:?--expect needs ESP and BOOT}"; shift 2 ;;
-  *) echo "usage: omarchy-boot-partitions [--fstab FILE] [--devices] [--expect ESP BOOT]" >&2; exit 2 ;;
+  *) echo "usage: sushi-boot-partitions [--fstab FILE] [--devices] [--expect ESP BOOT]" >&2; exit 2 ;;
   esac
   shift
 done
 
 refuse() {
-  echo "omarchy-boot-partitions: $*" >&2
+  echo "sushi-boot-partitions: $*" >&2
   exit 1
 }
 

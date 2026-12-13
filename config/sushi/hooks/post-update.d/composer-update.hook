@@ -3,10 +3,10 @@
 set -e
 
 # Composer itself is installed via pacman here, so it's already kept current
-# by the system package update step earlier in `omarchy update` -- running
+# by the system package update step earlier in `sushi update` -- running
 # `composer self-update` on top of that would fight the package manager and
 # fail without sudo, so we only refresh the globally installed packages.
-if omarchy-cmd-present composer; then
+if sushi-cmd-present composer; then
   echo -e "\e[32m\nUpdate global Composer packages\e[0m"
   composer global update
 fi

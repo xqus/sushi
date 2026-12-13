@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Open the omarchy-shell dev gallery (qs.Ui kit preview)
-# omarchy:args=[section]
-# omarchy:examples=omarchy dev ui-preview | omarchy dev ui-preview button | omarchy dev ui-preview button-group | omarchy dev ui-preview slider
+# sushi:summary=Open the sushi-shell dev gallery (qs.Ui kit preview)
+# sushi:args=[section]
+# sushi:examples=sushi dev ui-preview | sushi dev ui-preview button | sushi dev ui-preview button-group | sushi dev ui-preview slider
 #
 # Pass a section name to jump straight to that component instead of
 # scrolling from the top. Section names match the cursor section ids in
@@ -17,4 +17,4 @@ else
   payload='{}'
 fi
 
-omarchy-shell shell summon omarchy.dev-gallery "$payload"
+sushi-shell shell summon sushi.dev-gallery "$payload"

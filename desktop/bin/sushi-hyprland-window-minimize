@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Minimize a window to the dock
-# omarchy:args=[window-address]
+# sushi:summary=Minimize a window to the dock
+# sushi:args=[window-address]
 
 # The active window when given no address. Minimized windows wait on a special
 # workspace, and the dock brings them back.
@@ -15,17 +15,17 @@ fi
 [[ -n $ADDRESS && $WORKSPACE =~ ^[0-9]+$ ]] || exit 1
 
 # Without a dock there is nowhere to bring a window back from.
-[[ $(omarchy-dock visibility) != "off" ]] || exit 0
+[[ $(sushi-dock visibility) != "off" ]] || exit 0
 
 remember_minimized_from() {
   local address=$1 workspace=$2 clients tag
   if clients=$(hyprctl clients -j); then
     while read -r tag; do
-      [[ $tag =~ ^omarchy-minimized-from-[0-9]+$ && $tag != "omarchy-minimized-from-$workspace" ]] || continue
+      [[ $tag =~ ^sushi-minimized-from-[0-9]+$ && $tag != "sushi-minimized-from-$workspace" ]] || continue
       hyprctl dispatch "hl.dsp.window.tag({ tag = \"-$tag\", window = \"address:$address\" })" >/dev/null
     done < <(jq -r --arg address "$address" '.[] | select(.address == $address) | (.tags // [])[]' <<<"$clients")
   fi
-  hyprctl dispatch "hl.dsp.window.tag({ tag = \"+omarchy-minimized-from-$workspace\", window = \"address:$address\" })" >/dev/null
+  hyprctl dispatch "hl.dsp.window.tag({ tag = \"+sushi-minimized-from-$workspace\", window = \"address:$address\" })" >/dev/null
 }
 
 remember_minimized_from "$ADDRESS" "$WORKSPACE"

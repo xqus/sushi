@@ -1,13 +1,13 @@
 echo "Tune kernel VM, split-lock, THP, and network defaults for desktop responsiveness"
 
-sysctl_dropin=/etc/sysctl.d/99-omarchy-desktop.conf
-thp_dropin=/etc/tmpfiles.d/omarchy-thp.conf
+sysctl_dropin=/etc/sysctl.d/99-sushi-desktop.conf
+thp_dropin=/etc/tmpfiles.d/sushi-thp.conf
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until both
+# A dev checkout can run ahead of sushi-settings: stay pending until both
 # drop-ins land so the settings persist across reboots too.
 if [[ ! -r $sysctl_dropin || ! -r $thp_dropin ]] ||
   ! grep -Fq 'w! /sys/kernel/mm/transparent_hugepage/khugepaged/defrag' "$thp_dropin"; then
-  echo "Waiting for omarchy-settings to ship desktop sysctl and THP drop-ins"
+  echo "Waiting for sushi-settings to ship desktop sysctl and THP drop-ins"
   exit 75
 fi
 

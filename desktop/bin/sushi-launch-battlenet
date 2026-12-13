@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the installed Battle.net client via umu-launcher + GE-Proton.
-# omarchy:args=[--with-mangohud]
-# omarchy:examples=omarchy launch battlenet | omarchy launch battlenet --with-mangohud
+# sushi:summary=Launch the installed Battle.net client via umu-launcher + GE-Proton.
+# sushi:args=[--with-mangohud]
+# sushi:examples=sushi launch battlenet | sushi launch battlenet --with-mangohud
 
 set -e
 
@@ -15,7 +15,7 @@ for arg in "$@"; do
     --with-mangohud) with_mangohud=1 ;;
     -h|--help)
       cat <<'EOF'
-Usage: omarchy-launch-battlenet [--with-mangohud]
+Usage: sushi-launch-battlenet [--with-mangohud]
 
 Options:
   --with-mangohud   Enable the MangoHud FPS overlay for games launched from
@@ -26,14 +26,14 @@ EOF
       ;;
     *)
       echo "Unknown argument: $arg" >&2
-      echo "Try: omarchy-launch-battlenet --help" >&2
+      echo "Try: sushi-launch-battlenet --help" >&2
       exit 1
       ;;
   esac
 done
 
 if [[ ! -f $LAUNCHER ]]; then
-  echo "Battle.net is not installed. Run omarchy-install-gaming-battlenet first." >&2
+  echo "Battle.net is not installed. Run sushi-install-gaming-battlenet first." >&2
   exit 1
 fi
 
@@ -78,10 +78,10 @@ if ! prefix_running; then
   match_dpi_to_monitor_scale
 fi
 
-if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${OMARCHY_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && omarchy-hw-hybrid-gpu; then
-  omarchy-notification-send --transient -g "" \
-    "$(omarchy-i18n gpu.integratedActive)" \
-    "$(omarchy-i18n gpu.switchToDgpuHint)" </dev/null >/dev/null 2>&1 &
+if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${SUSHI_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && sushi-hw-hybrid-gpu; then
+  sushi-notification-send --transient -g "" \
+    "$(sushi-i18n gpu.integratedActive)" \
+    "$(sushi-i18n gpu.switchToDgpuHint)" </dev/null >/dev/null 2>&1 &
 fi
 
 env_args=(

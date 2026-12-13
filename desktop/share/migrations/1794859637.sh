@@ -1,9 +1,9 @@
-echo "Take the T2 Mac packages from the Omarchy repository"
+echo "Take the T2 Mac packages from the Sushi repository"
 
-# Omarchy builds linux-t2 and the T2 support packages in its own repository
+# Sushi builds linux-t2 and the T2 support packages in its own repository
 # now, so the extra repository T2 installs used to add is no longer needed.
 # Done once per machine; other users find the marker.
-marker="${OMARCHY_T2_REPO_MARKER:-/var/lib/omarchy/migrations/1794859637}"
+marker="${SUSHI_T2_REPO_MARKER:-/var/lib/sushi/migrations/1794859637}"
 [[ ! -e $marker ]] || exit 0
 
 pacman_conf=/etc/pacman.conf
@@ -13,7 +13,7 @@ t2_packages=(linux-t2 linux-t2-headers apple-t2-audio-config apple-bcm-firmware-
 repos=$(pacman-conf --repo-list)
 grep -qx "$old_repo" <<<"$repos" || exit 0
 
-# Every installed T2 package must come from [omarchy]. Reinstall them from
+# Every installed T2 package must come from [sushi]. Reinstall them from
 # there by name first, while the old repository is still configured, so a
 # failed transaction leaves this migration pending with nothing removed.
 targets=()
@@ -21,11 +21,11 @@ for pkg in "${t2_packages[@]}"; do
   # pacman -Q also answers for a package that only provides the name, like
   # t2bce_audio-alsa-ucm-conf for apple-t2-audio-config; leave those alone.
   [[ $(pacman -Qq -- "$pkg" 2>/dev/null) == "$pkg" ]] || continue
-  if ! pacman -Si "omarchy/$pkg" &>/dev/null; then
-    echo "omarchy/$pkg is not available on this channel yet; leaving the $old_repo repository in place" >&2
+  if ! pacman -Si "sushi/$pkg" &>/dev/null; then
+    echo "sushi/$pkg is not available on this channel yet; leaving the $old_repo repository in place" >&2
     exit 1
   fi
-  targets+=("omarchy/$pkg")
+  targets+=("sushi/$pkg")
 done
 if (( ${#targets[@]} )); then
   sudo pacman -S --noconfirm "${targets[@]}"
@@ -56,7 +56,7 @@ for (( i = 0; i < ${#conf_files[@]}; i++ )); do
 done
 
 if (( ${#holders[@]} == 0 )); then
-  echo "Could not find [$old_repo] in ${conf_files[*]}; remove it by hand and rerun omarchy-migrate" >&2
+  echo "Could not find [$old_repo] in ${conf_files[*]}; remove it by hand and rerun sushi-migrate" >&2
   exit 1
 fi
 
@@ -64,11 +64,11 @@ fi
 # (invisible to Include globs) and restore originals if pacman-conf disagrees.
 sudo bash -euo pipefail -s -- "$old_repo" "$marker" "${holders[@]}" <<'EOF'
 old_repo=$1 marker=$2; shift 2
-exec {lock_fd}>/run/omarchy-t2-repo-migration.lock
+exec {lock_fd}>/run/sushi-t2-repo-migration.lock
 flock "$lock_fd"
 [[ ! -e $marker ]] || exit 0
 
-backup_dir=/var/lib/omarchy/t2-repo-backup
+backup_dir=/var/lib/sushi/t2-repo-backup
 saved=$(mktemp -d)
 targets=()
 tmp=""
@@ -119,7 +119,7 @@ for file in "$@"; do
 done
 
 if ! pacman-conf >"$saved/actual" || ! cmp -s -- "$saved/expected" "$saved/actual"; then
-  echo "Could not remove [$old_repo] from ${targets[*]} by itself; remove it by hand and rerun omarchy-migrate" >&2
+  echo "Could not remove [$old_repo] from ${targets[*]} by itself; remove it by hand and rerun sushi-migrate" >&2
   exit 1
 fi
 

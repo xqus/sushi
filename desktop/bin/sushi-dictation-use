@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:hidden=true
-# omarchy:summary=Save a configured dictation backend after stopping the previous backend
-# omarchy:args=<backend>
+# sushi:hidden=true
+# sushi:summary=Save a configured dictation backend after stopping the previous backend
+# sushi:args=<backend>
 
 set -e
 
 if (($# != 1)) || [[ ! $1 =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
-  echo "Usage: omarchy-dictation-use <backend>" >&2
+  echo "Usage: sushi-dictation-use <backend>" >&2
   exit 1
 fi
 
-config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/defaults/dictation"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/sushi/defaults/dictation"
 mkdir -p "${config%/*}"
 exec 9> "$config.lock"
 if ! flock -w 5 9; then
@@ -19,9 +19,9 @@ if ! flock -w 5 9; then
   exit 1
 fi
 
-previous=$(omarchy-default-dictation 2>/dev/null) || previous=""
-if [[ -n $previous && $previous != "$1" ]] && omarchy-cmd-present "omarchy-dictation-$previous"; then
-  if ! "omarchy-dictation-$previous" stop 9>&-; then
+previous=$(sushi-default-dictation 2>/dev/null) || previous=""
+if [[ -n $previous && $previous != "$1" ]] && sushi-cmd-present "sushi-dictation-$previous"; then
+  if ! "sushi-dictation-$previous" stop 9>&-; then
     echo "Could not stop $previous; keeping the existing dictation backend." >&2
     exit 1
   fi

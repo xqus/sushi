@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Resolve semantic colors from an Omarchy theme colors.toml
-# omarchy:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
-# omarchy:hidden=true
+# sushi:summary=Resolve semantic colors from a Sushi theme colors.toml
+# sushi:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
+# sushi:hidden=true
 
 # Shared colors.toml parser/resolver. The alias/fallback cascade mirrors what
-# omarchy-theme-set-templates bakes into the generated configs at theme-set
+# sushi-theme-set-templates bakes into the generated configs at theme-set
 # time, so every consumer (templates, OSC sequences, tmux, GNOME, previews)
 # resolves the exact same palette.
 #
@@ -17,13 +17,13 @@
 # Theme mode precedence: `mode` key, legacy `theme_type` key, a light.mode
 # file beside the colors.toml, background luminance auto-detect, dark.
 
-COLORS_FILE="$HOME/.local/state/omarchy/current/theme/colors.toml"
+COLORS_FILE="$HOME/.local/state/sushi/current/theme/colors.toml"
 OUTPUT=""
 QUERY_KEY=""
 QUERY_FALLBACK=""
 
 usage() {
-  echo "Usage: omarchy-theme-color [--file <colors.toml>] (--all | --raw | <key> [fallback])"
+  echo "Usage: sushi-theme-color [--file <colors.toml>] (--all | --raw | <key> [fallback])"
 }
 
 while (( $# > 0 )); do
@@ -172,12 +172,12 @@ parse_colors_file() {
     # decimals, and bare words. Rejections are announced so a third-party theme
     # doesn't lose a key silently and leave a raw {{ placeholder }} behind.
     if [[ ! $key =~ ^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-]+$ ]]; then
-      printf 'omarchy-theme-color: skipping key with unsupported characters\n' >&2
+      printf 'sushi-theme-color: skipping key with unsupported characters\n' >&2
       continue
     fi
 
     if [[ ! $value =~ ^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#(),._+/%\ -]*$ ]]; then
-      printf 'omarchy-theme-color: skipping %s: unsupported characters in value\n' "$key" >&2
+      printf 'sushi-theme-color: skipping %s: unsupported characters in value\n' "$key" >&2
       continue
     fi
 

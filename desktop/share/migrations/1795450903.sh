@@ -2,12 +2,12 @@ echo "Unload MediaTek MT7925 Bluetooth cleanly on shutdown or reboot"
 
 # MediaTek MT7925 / AMD RZ717 combo cards can wedge their internal USB
 # Bluetooth interface across warm reboots without a clean driver teardown.
-if ! omarchy-hw-pci 14c3:7925 14c3:0717; then
+if ! sushi-hw-pci 14c3:7925 14c3:0717; then
   exit 0
 fi
 
-service=omarchy-mt7925-bluetooth-shutdown.service
-source_unit="$OMARCHY_PATH/default/systemd/system/$service"
+service=sushi-mt7925-bluetooth-shutdown.service
+source_unit="$SUSHI_PATH/default/systemd/system/$service"
 unit="/etc/systemd/system/$service"
 
 if [[ ! -e $unit ]]; then

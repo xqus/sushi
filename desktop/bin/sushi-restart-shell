@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Restart the Omarchy shell
-# omarchy:examples=omarchy restart shell
+# sushi:summary=Restart the Sushi shell
+# sushi:examples=sushi restart shell
 
 # A caller opened after dev link/unlink may disagree with the still-running
 # desktop. The user manager receives Hyprland's environment at session start.
-session_omarchy_path=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^OMARCHY_PATH=//p' | tail -n 1)
-: "${session_omarchy_path:=$OMARCHY_PATH}"
+session_sushi_path=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^SUSHI_PATH=//p' | tail -n 1)
+: "${session_sushi_path:=$SUSHI_PATH}"
 
-CONFIG_DIR="$session_omarchy_path/shell"
-[[ -f $CONFIG_DIR/shell.qml ]] || { echo "Omarchy shell config not found: $CONFIG_DIR" >&2; exit 1; }
+CONFIG_DIR="$session_sushi_path/shell"
+[[ -f $CONFIG_DIR/shell.qml ]] || { echo "Sushi shell config not found: $CONFIG_DIR" >&2; exit 1; }
 
 # Allow running from outside the session (e.g. over ssh) by deriving the
 # Hyprland instance signature from the newest instance runtime dir.
@@ -26,11 +26,11 @@ fi
 # ask the lock service rather than merely pinging the shell: only a locker
 # that reports the lock secure or in progress is worth preserving.
 relock=0
-if omarchy-hyprland-session-locked; then
-  locking=$(OMARCHY_PATH="$session_omarchy_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s omarchy-shell lock status 2>/dev/null |
+if sushi-hyprland-session-locked; then
+  locking=$(SUSHI_PATH="$session_sushi_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s sushi-shell lock status 2>/dev/null |
     jq -r '.secure or .requested' 2>/dev/null)
   if [[ $locking == "true" ]]; then
-    echo "Refusing to restart Omarchy shell while the session is locked." >&2
+    echo "Refusing to restart Sushi shell while the session is locked." >&2
     exit 1
   fi
   relock=1
@@ -38,7 +38,7 @@ fi
 
 # The lock plugin loads asynchronously, so a fresh shell answers ping before
 # it can lock, and may even refuse early lock requests while its plugins or
-# PAM config are still loading. Mirror omarchy-system-sleep-lock: request the
+# PAM config are still loading. Mirror sushi-system-sleep-lock: request the
 # lock and poll until the session reports secure, re-requesting as needed, so
 # recovery never claims success while the failsafe is still up. The deadline
 # is generous because slow plugin discovery delays the lock IPC target.
@@ -46,13 +46,13 @@ relock_session() {
   local state deadline=$((SECONDS + 30))
 
   while (( SECONDS < deadline )); do
-    state=$(OMARCHY_PATH="$session_omarchy_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s omarchy-shell lock status 2>/dev/null |
+    state=$(SUSHI_PATH="$session_sushi_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s sushi-shell lock status 2>/dev/null |
       jq -r 'if .secure == true then "secure" elif .requested == true then "locking" else "idle" end' 2>/dev/null)
 
     case $state in
       secure) return 0 ;;
       locking) ;;
-      *) OMARCHY_PATH="$session_omarchy_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s omarchy-shell lock lock >/dev/null 2>&1 ;;
+      *) SUSHI_PATH="$session_sushi_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s sushi-shell lock lock >/dev/null 2>&1 ;;
     esac
 
     sleep 0.1
@@ -103,18 +103,18 @@ fi
 # still-dying instance (-n), which is how a restart used to end with no bar.
 #
 # Another checkout's shell goes too: a worktree's, left after a visual check.
-# omarchy-shell cannot reach it, and until it is gone it keeps the
+# sushi-shell cannot reach it, and until it is gone it keeps the
 # notification server and polkit agent from the fresh shell. Only a config
-# inside an Omarchy tree counts, so someone's own Quickshell config stays.
+# inside a Sushi tree counts, so someone's own Quickshell config stays.
 # A worktree is often deleted while its shell still runs, leaving nothing on
-# disk to recognise, so the shell's own OMARCHY_PATH naming its tree counts too.
-omarchy_shell_pids() {
+# disk to recognise, so the shell's own SUSHI_PATH naming its tree counts too.
+sushi_shell_pids() {
   local pid dir tree
 
   while IFS=$'\t' read -r pid dir; do
     tree=${dir%/shell}
-    if [[ -x $tree/bin/omarchy-launch-shell ]] ||
-      tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | grep -Fxq "OMARCHY_PATH=$tree"; then
+    if [[ -x $tree/bin/sushi-launch-shell ]] ||
+      tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | grep -Fxq "SUSHI_PATH=$tree"; then
       printf '%s\n' "$pid"
     fi
   done < <(quickshell list -a -j 2>/dev/null |
@@ -125,16 +125,16 @@ omarchy_shell_pids() {
 while timeout 30 quickshell kill -p "$CONFIG_DIR" --any-display >/dev/null 2>&1; do :; done
 while IFS= read -r pid; do
   timeout 30 quickshell kill --pid "$pid" >/dev/null 2>&1
-done < <(omarchy_shell_pids)
+done < <(sushi_shell_pids)
 
 deadline=$((SECONDS + 30))
-while (( SECONDS < deadline )) && [[ -n $(omarchy_shell_pids) ]]; do
+while (( SECONDS < deadline )) && [[ -n $(sushi_shell_pids) ]]; do
   sleep 0.1
 done
 
 # Spawn from Hyprland so the shell inherits the canonical session environment,
 # not transient variables from a terminal, SSH connection, or development tool.
-hyprctl dispatch 'hl.dsp.exec_cmd("omarchy-launch-shell")' >/dev/null
+hyprctl dispatch 'hl.dsp.exec_cmd("sushi-launch-shell")' >/dev/null
 
 shell_ready=0
 # The shell answers once its plugins have loaded, which on a large bar is
@@ -142,14 +142,14 @@ shell_ready=0
 # of attempts.
 deadline=$((SECONDS + 60))
 while (( SECONDS < deadline )); do
-  if OMARCHY_PATH="$session_omarchy_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s omarchy-shell shell ping >/dev/null 2>&1; then
+  if SUSHI_PATH="$session_sushi_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s sushi-shell shell ping >/dev/null 2>&1; then
     shell_ready=1
     break
   fi
   sleep 0.1
 done
 if (( shell_ready == 0 )); then
-  echo "Omarchy shell did not become ready after restart." >&2
+  echo "Sushi shell did not become ready after restart." >&2
   exit 1
 fi
 
@@ -158,7 +158,7 @@ fi
 if [[ -n ${cover_pid:-} ]]; then
   deadline=$((SECONDS + 3))
   while (( SECONDS < deadline )) && kill -0 "$cover_pid" 2>/dev/null &&
-    [[ $(OMARCHY_PATH="$session_omarchy_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s omarchy-shell shell desktopReady 2>/dev/null) != "true" ]]; do
+    [[ $(SUSHI_PATH="$session_sushi_path" OMARCHY_SHELL_IPC_TIMEOUT=0.5s sushi-shell shell desktopReady 2>/dev/null) != "true" ]]; do
     sleep 0.05
   done
 fi
@@ -168,7 +168,7 @@ fi
 # first and depends on nothing else: a user stranded behind the failsafe must
 # not wait on the notification plugin, which may be slow or absent.
 if (( relock )) && ! relock_session; then
-  echo "Omarchy shell restarted, but the session lock was not re-secured." >&2
+  echo "Sushi shell restarted, but the session lock was not re-secured." >&2
   exit 1
 fi
 
@@ -184,16 +184,16 @@ if (( notifications_were_running )); then
     sleep 0.1
   done
   if (( notifications_restored == 0 )); then
-    echo "Omarchy shell restarted, but its notification service did not become ready." >&2
+    echo "Sushi shell restarted, but its notification service did not become ready." >&2
     exit 1
   fi
 fi
 
 # Invitation toasts (like Voxtype/fingerprint setup) die with the old
 # shell, and their notify-send waiters hang forever: the dying server
-# never emits NotificationClosed. A still-running omarchy-*-invitation
+# never emits NotificationClosed. A still-running sushi-*-invitation
 # unit is therefore an unanswered invitation — re-run it so its toast
 # reappears on the new shell. Answered invitations have already exited
 # and been collected, so the glob no longer matches them.
-systemctl --user try-restart 'omarchy-*-invitation.service' 2>/dev/null || true
+systemctl --user try-restart 'sushi-*-invitation.service' 2>/dev/null || true
 exit 0

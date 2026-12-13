@@ -1,3 +1,3 @@
-echo "Ensure udisks2 is explicitly installed for omarchy-drive-automount"
+echo "Ensure udisks2 is explicitly installed for sushi-drive-automount"
 
-omarchy-pkg-add udisks2
+sushi-pkg-add udisks2

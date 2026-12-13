@@ -66,7 +66,7 @@
   "learn.keybindings": {
     "label": "Keybindings"
   },
-  "learn.omarchy": {
+  "learn.sushi": {
     "label": "sushi"
   },
   "learn.hyprland": {
@@ -1418,7 +1418,7 @@
   "remove.development.elixir.phoenix": {
     "label": "Phoenix"
   },
-  "update.omarchy": {
+  "update.sushi": {
     "label": "sushi"
   },
   "update.channel": {

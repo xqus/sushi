@@ -1,10 +1,10 @@
 [Unit]
-Description=Omarchy CPU frequency floor for the power profile
+Description=Sushi CPU frequency floor for the power profile
 After=power-profiles-daemon.service systemd-logind.service
 
 [Service]
-ExecStart=/usr/local/bin/omarchy-powerprofiles-floor monitor
-ExecStopPost=/usr/local/bin/omarchy-powerprofiles-floor release
+ExecStart=/usr/local/bin/sushi-powerprofiles-floor monitor
+ExecStopPost=/usr/local/bin/sushi-powerprofiles-floor release
 Restart=on-failure
 RestartSec=2
 # Setting another process's utilisation clamp needs CAP_SYS_NICE, and only that

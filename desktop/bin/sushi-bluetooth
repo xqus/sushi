@@ -1,18 +1,18 @@
 #!/usr/bin/python3
 
-# omarchy:summary=Control Bluetooth power, scanning, pairing, and devices
-# omarchy:group=bluetooth
-# omarchy:subcommand=status [--json] — Show Bluetooth adapter power, controller, and connected devices
-# omarchy:subcommand=on|off|toggle [--json] — Turn Bluetooth on, off, or toggle it (persists across reboots)
-# omarchy:subcommand=list [--connected] [--paired] [--all] [--json] — List known or discovered Bluetooth devices
-# omarchy:subcommand=scan [--timeout <sec>] [--all] [--json] — Scan for nearby Bluetooth devices
-# omarchy:subcommand=info <device> [--json] — Show detailed info for a Bluetooth device (name or MAC)
-# omarchy:subcommand=pair <device> [--json] — Pair, trust, and connect to a Bluetooth device (name or MAC)
-# omarchy:subcommand=connect <device> [--json] — Connect to a Bluetooth device (name or MAC)
-# omarchy:subcommand=disconnect <device> [--json] — Disconnect a Bluetooth device (name or MAC)
-# omarchy:subcommand=forget <device> [--json] — Disconnect and remove a paired Bluetooth device (name or MAC)
-# omarchy:subcommand=trust|untrust <device> [--json] — Mark or unmark a Bluetooth device as trusted
-# omarchy:examples=omarchy bluetooth status | omarchy bluetooth scan | omarchy bluetooth connect "AirPods Pro" | omarchy bluetooth off
+# sushi:summary=Control Bluetooth power, scanning, pairing, and devices
+# sushi:group=bluetooth
+# sushi:subcommand=status [--json] — Show Bluetooth adapter power, controller, and connected devices
+# sushi:subcommand=on|off|toggle [--json] — Turn Bluetooth on, off, or toggle it (persists across reboots)
+# sushi:subcommand=list [--connected] [--paired] [--all] [--json] — List known or discovered Bluetooth devices
+# sushi:subcommand=scan [--timeout <sec>] [--all] [--json] — Scan for nearby Bluetooth devices
+# sushi:subcommand=info <device> [--json] — Show detailed info for a Bluetooth device (name or MAC)
+# sushi:subcommand=pair <device> [--json] — Pair, trust, and connect to a Bluetooth device (name or MAC)
+# sushi:subcommand=connect <device> [--json] — Connect to a Bluetooth device (name or MAC)
+# sushi:subcommand=disconnect <device> [--json] — Disconnect a Bluetooth device (name or MAC)
+# sushi:subcommand=forget <device> [--json] — Disconnect and remove a paired Bluetooth device (name or MAC)
+# sushi:subcommand=trust|untrust <device> [--json] — Mark or unmark a Bluetooth device as trusted
+# sushi:examples=sushi bluetooth status | sushi bluetooth scan | sushi bluetooth connect "AirPods Pro" | sushi bluetooth off
 
 """Human- and agent-friendly CLI for Bluetooth management via BlueZ."""
 
@@ -24,7 +24,7 @@ import sys
 import time
 
 USAGE = """\
-Usage: omarchy bluetooth [--json] <command> [args...]
+Usage: sushi bluetooth [--json] <command> [args...]
 
   status [--json]                         Show Bluetooth adapter power and connected devices
   on | off | toggle [--json]              Turn Bluetooth on, off, or toggle it
@@ -97,7 +97,7 @@ def bt_cmd(args: list[str], *, timeout: float = 10, check: bool = False) -> subp
 
 def power_bin() -> str:
     script_dir = os.path.dirname(os.path.realpath(__file__))
-    return os.path.join(script_dir, "omarchy-bluetooth-power")
+    return os.path.join(script_dir, "sushi-bluetooth-power")
 
 
 def normalize_mac(value: str) -> str:
@@ -202,7 +202,7 @@ def ensure_powered() -> None:
 
 def wait_powered_off() -> None:
     try:
-        wait_s = float(os.environ.get("OMARCHY_BLUETOOTH_POWER_WAIT_SECONDS", "2"))
+        wait_s = float(os.environ.get("SUSHI_BLUETOOTH_POWER_WAIT_SECONDS", "2"))
     except ValueError:
         wait_s = 2.0
     deadline = time.monotonic() + max(0.0, wait_s)
@@ -370,7 +370,7 @@ def resolve_device(query: str) -> tuple[dict, bool]:
         choices = ", ".join(f"{d['label']} ({d['address']})" for d in partial)
         raise RuntimeError(f"ambiguous Bluetooth device '{query}'; matches: {choices}")
 
-    raise RuntimeError(f"Bluetooth device '{query}' not found (run `omarchy bluetooth scan` first)")
+    raise RuntimeError(f"Bluetooth device '{query}' not found (run `sushi bluetooth scan` first)")
 
 
 def read_status() -> dict:
@@ -524,7 +524,7 @@ def cmd_scan(args: list[str], as_json: bool) -> int:
 def cmd_device_action(action: str, args: list[str], as_json: bool) -> int:
     pos = strip_double_dash(args)
     if len(pos) != 1:
-        raise UsageError(f"Usage: omarchy bluetooth {action} <device>")
+        raise UsageError(f"Usage: sushi bluetooth {action} <device>")
     dev, known_in_bluez = resolve_device(pos[0])
     addr = dev["address"]
     label = dev["label"]
@@ -640,13 +640,13 @@ def main(argv: list[str]) -> int:
 
     if cmd == "status":
         if strip_double_dash(rest):
-            raise UsageError("Usage: omarchy bluetooth status [--json]")
+            raise UsageError("Usage: sushi bluetooth status [--json]")
         print_status(read_status(), as_json)
         return 0
 
     if cmd in ("on", "off", "toggle"):
         if strip_double_dash(rest):
-            raise UsageError(f"Usage: omarchy bluetooth {cmd} [--json]")
+            raise UsageError(f"Usage: sushi bluetooth {cmd} [--json]")
         target = ("off" if any_powered() else "on") if cmd == "toggle" else cmd
         run_cmd([power_bin(), target], timeout=15, check=True)
         if target == "off":
@@ -675,8 +675,8 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         raise SystemExit(130)
     except UsageError as exc:
-        sys.stderr.write(f"omarchy-bluetooth: {exc}\n")
+        sys.stderr.write(f"sushi-bluetooth: {exc}\n")
         raise SystemExit(2)
     except (RuntimeError, OSError) as exc:
-        sys.stderr.write(f"omarchy-bluetooth: {exc}\n")
+        sys.stderr.write(f"sushi-bluetooth: {exc}\n")
         raise SystemExit(1)

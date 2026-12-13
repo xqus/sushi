@@ -6,12 +6,12 @@
 # Hold all cores open across sleep and hand control back 25 seconds after wake,
 # keeping Performance mode off so PerformanceDef=-1 is respected.
 
-ctl="${OMARCHY_LPMD_CONTROL:-/usr/bin/intel_lpmd_control}"
+ctl="${SUSHI_LPMD_CONTROL:-/usr/bin/intel_lpmd_control}"
 [[ -x $ctl ]] || exit 0
 systemctl is-active --quiet intel_lpmd.service 2>/dev/null || exit 0
 
 hook=$(readlink -f "$0")
-unit="omarchy-lpmd-wake-boost-end"
+unit="sushi-lpmd-wake-boost-end"
 
 restore_lpmd() {
   case $(timeout 2 powerprofilesctl get 2>/dev/null || true) in

@@ -1,8 +1,8 @@
 #!/bin/bash -p
 
-# omarchy:summary=Manage sleep and idle inhibition during an update
-# omarchy:args=<start|stop>
-# omarchy:hidden=true
+# sushi:summary=Manage sleep and idle inhibition during an update
+# sushi:args=<start|stop>
+# sushi:hidden=true
 
 if [[ $- != *p* ]]; then
   echo "Refusing an unsafe Bash startup." >&2
@@ -10,15 +10,15 @@ if [[ $- != *p* ]]; then
 fi
 
 security_entrypoint=$(/usr/bin/readlink -e -- "${BASH_SOURCE[0]}") || exit 126
-source "${security_entrypoint%/*}/omarchy-security-functions" || exit 126
-omarchy_security_require_privileged_bash_startup || exit 126
+source "${security_entrypoint%/*}/sushi-security-functions" || exit 126
+sushi_security_require_privileged_bash_startup || exit 126
 set -e
-omarchy_security_sanitize_bash_environment "$0" "$@"
-omarchy_security_require_source_root "$0"
-omarchy_security_install_signal_exit_traps
-export PATH="$OMARCHY_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
+sushi_security_sanitize_bash_environment "$0" "$@"
+sushi_security_require_source_root "$0"
+sushi_security_install_signal_exit_traps
+export PATH="$SUSHI_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 
-stay_awake_state="$HOME/.local/state/omarchy/indicators/stay-awake"
+stay_awake_state="$HOME/.local/state/sushi/indicators/stay-awake"
 caller_uid=""
 state_base=""
 state_dir=""
@@ -29,7 +29,7 @@ launch_pending=0
 launch_token=""
 
 fail_state_boundary() {
-  echo "Refusing to use an unsafe Omarchy update inhibitor state path." >&2
+  echo "Refusing to use an unsafe Sushi update inhibitor state path." >&2
   return 1
 }
 
@@ -103,11 +103,11 @@ initialize_state_boundary() {
     read -r tmp_owner tmp_mode < <(stat -Lc '%u %a' -- /tmp) || fail_state_boundary
     [[ $canonical_tmp == "/tmp" && $tmp_owner == "0" && $tmp_mode == "1777" ]] || fail_state_boundary
 
-    state_base="/tmp/omarchy-$caller_uid"
+    state_base="/tmp/sushi-$caller_uid"
     ensure_private_directory "$state_base" || fail_state_boundary
   fi
 
-  state_dir="$state_base/omarchy-update-stay-awake"
+  state_dir="$state_base/sushi-update-stay-awake"
   idle_owner_file="$state_dir/idle-owner"
   inhibit_pid_file="$state_dir/inhibit-pid"
   launch_control_file="$state_dir/launch-control"
@@ -218,7 +218,7 @@ cleanup_pending_launch() {
 
   trap - EXIT HUP INT TERM
   if ! rollback_pending_launch; then
-    echo "Failed to roll back the pending Omarchy update sleep inhibitor." >&2
+    echo "Failed to roll back the pending Sushi update sleep inhibitor." >&2
     (( status != 0 )) || status=1
   fi
   exit "$status"
@@ -258,7 +258,7 @@ process_has_token() {
   local process_pid="$1"
   local token="$2"
   local argument=""
-  local expected="--why=Omarchy update in progress [$token]"
+  local expected="--why=Sushi update in progress [$token]"
 
   [[ -r /proc/$process_pid/cmdline ]] || return 1
   while IFS= read -r -d '' argument; do
@@ -386,10 +386,10 @@ stop_locked() {
         current_idle_owner=$(<"$stay_awake_state")
       fi
       if [[ $current_idle_owner == "$idle_owner" ]]; then
-        omarchy-toggle-idle allow-idle >/dev/null 2>&1 || true
+        sushi-toggle-idle allow-idle >/dev/null 2>&1 || true
       fi
     else
-      echo "Ignoring unsafe Omarchy update idle ownership state." >&2
+      echo "Ignoring unsafe Sushi update idle ownership state." >&2
       failed=1
     fi
     rm -f -- "$idle_owner_file"
@@ -419,13 +419,13 @@ stop_locked() {
         fi
       fi
     else
-      echo "Ignoring unsafe Omarchy update sleep inhibitor state." >&2
+      echo "Ignoring unsafe Sushi update sleep inhibitor state." >&2
       failed=1
     fi
     if [[ -n $inhibit_pid ]] && (( remove_inhibit_state == 1 )); then
       if process_matches "$inhibit_pid" "$recorded_start_time" "$recorded_owner" "$token"; then
         if ! terminate_inhibitor "$inhibit_pid" "$recorded_start_time" "$recorded_owner" "$token"; then
-          echo "Failed to stop the Omarchy update sleep inhibitor." >&2
+          echo "Failed to stop the Sushi update sleep inhibitor." >&2
           failed=1
           remove_inhibit_state=0
         fi
@@ -462,8 +462,8 @@ start_locked() {
   # starts. It stays a shell so stop's TERM ends it with a clean exit, since
   # systemd-inhibit reports a child killed by a signal as an error.
   local hold_command=(
-    /usr/bin/systemd-inhibit --what=sleep:idle --who=omarchy-update
-    --why="Omarchy update in progress [$token]" --mode=block
+    /usr/bin/systemd-inhibit --what=sleep:idle --who=sushi-update
+    --why="Sushi update in progress [$token]" --mode=block
     /usr/bin/setpriv --reuid "$caller_uid" --regid "$(/usr/bin/id -g)" --clear-groups
     /usr/bin/bash -p -c '
       set -e
@@ -493,12 +493,12 @@ start_locked() {
       trap "kill \$!; exit 0" TERM
       /usr/bin/sleep infinity &
       wait
-    ' "--why=Omarchy update in progress [$token]" "$state_dir" "$token" "$caller_uid" "$launch_control_file"
+    ' "--why=Sushi update in progress [$token]" "$state_dir" "$token" "$caller_uid" "$launch_control_file"
   )
 
   if (( EUID == 0 )); then
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SUSHI_UPDATE_LOCK_FD:-} ]] || exec {SUSHI_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec "${hold_command[@]}"
     ) &
@@ -509,7 +509,7 @@ start_locked() {
     sudo_options=(-b)
     [[ -t 0 ]] || sudo_options=(-n -b)
     if ! (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SUSHI_UPDATE_LOCK_FD:-} ]] || exec {SUSHI_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/sudo "${sudo_options[@]}" -- "${hold_command[@]}"
     ); then
@@ -517,7 +517,7 @@ start_locked() {
     fi
   else
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SUSHI_UPDATE_LOCK_FD:-} ]] || exec {SUSHI_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/pkexec "${hold_command[@]}"
     ) &
@@ -555,7 +555,7 @@ start_locked() {
     # The idle toggle uses this marker. Publish its owner in the same write so
     # cancellation cannot leave an unowned Stay Awake setting behind.
     if ! printf '%s\n' "$idle_owner" >"$stay_awake_state"; then
-      omarchy-toggle-idle allow-idle >/dev/null 2>&1 || true
+      sushi-toggle-idle allow-idle >/dev/null 2>&1 || true
       return 1
     fi
   fi
@@ -566,7 +566,7 @@ start_locked() {
 case "${1:-}" in
   start | stop) ;;
   *)
-    echo "Usage: omarchy-update-stay-awake <start|stop>" >&2
+    echo "Usage: sushi-update-stay-awake <start|stop>" >&2
     exit 2
     ;;
 esac

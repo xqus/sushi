@@ -1,12 +1,12 @@
-# Hyprland global shortcuts the Omarchy shell registers, one per line: a menu
+# Hyprland global shortcuts the Sushi shell registers, one per line: a menu
 # route to toggle, a panel plugin to toggle, a volume or brightness key, or an
 # argument-free IPC call as target.method. A binding written as o.bind(keys,
-# description, { menu = "theme" }), { panel = "omarchy.emojis" },
+# description, { menu = "theme" }), { panel = "sushi.emojis" },
 # { audio = "raise" }, { brightness = "raise" } or { ipc = "media.next" }
 # dispatches the matching shortcut straight to the shell, with no process to
 # spawn per keypress. Anything missing here still binds, through the
-# omarchy-menu, omarchy-shell, omarchy-audio-output-volume or
-# omarchy-brightness-display command instead.
+# sushi-menu, sushi-shell, sushi-audio-output-volume or
+# sushi-brightness-display command instead.
 menu root
 menu apps
 menu capture
@@ -18,16 +18,16 @@ menu theme
 menu share
 menu reminder-set
 menu learn.keybindings
-panel omarchy.clipboard
-panel omarchy.emojis
-panel omarchy.audio
-panel omarchy.bluetooth
-panel omarchy.monitor
-panel omarchy.clock
-panel omarchy.elsewhen
-panel omarchy.network
-panel omarchy.power
-panel omarchy.agents
+panel sushi.clipboard
+panel sushi.emojis
+panel sushi.audio
+panel sushi.bluetooth
+panel sushi.monitor
+panel sushi.clock
+panel sushi.elsewhen
+panel sushi.network
+panel sushi.power
+panel sushi.agents
 audio raise
 audio lower
 audio mute-toggle
@@ -43,7 +43,7 @@ ipc notifications.invokeLast
 ipc notifications.keyboard
 ipc notifications.showHistory
 ipc notifications.toggleDnd
-ipc omarchy.dock.apps
+ipc sushi.dock.apps
 panelAt right:1
 panelAt right:2
 panelAt right:3

@@ -1,56 +1,56 @@
 ---
-name: omarchy-contribute
+name: sushi-contribute
 description: >
-  Report an Omarchy bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Omarchy's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this an Omarchy bug, feature request, suggestion, contribute, submit a fix, open a PR to Omarchy.
+  Report a Sushi bug, suggest a feature, or submit a fix upstream to omacom/omarchy: deciding whether it is Sushi's bug at all, where it belongs (issue, Discussions, Discord), gathering diagnostics and a capture, searching for duplicates, getting the user's go-ahead, filing or commenting with gh, and opening a pull request from a fork. Triggers: report a bug, file an issue, is this a Sushi bug, feature request, suggestion, contribute, submit a fix, open a PR to Sushi.
 ---
 
-# Contributing to Omarchy
+# Contributing to Sushi
 
-Omarchy lives at https://github.com/omacom/omarchy. Route each request to the right place:
+Sushi lives at https://github.com/omacom/omarchy. Route each request to the right place:
 
 - **Verified bugs** -> GitHub issues. Issues are for validated bugs only, not support requests.
 - **Feature ideas and suggestions** -> https://github.com/omacom/omarchy/discussions/categories/suggestions
-- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Omarchy itself.
+- **Support and "is this a bug?" questions** -> the Discord community at https://omarchy.org/discord. Start here when the problem isn't clearly a bug in Sushi itself.
 
-## Is It Even Omarchy's Bug?
+## Is It Even Sushi's Bug?
 
-Be strict here. Omarchy is a configuration layer over Arch Linux, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Omarchy.
+Be strict here. Sushi is a configuration layer over Arch Linux, so a bug inside a third-party application — a file manager, a browser, a GNOME or Qt library — is almost always an upstream bug in **that** project, not in Sushi.
 
-Omarchy's sphere of control is roughly:
+Sushi's sphere of control is roughly:
 
-- the `omarchy-*` commands
+- the `sushi-*` commands
 - the Quickshell shell and its plugins
 - the Hyprland and terminal configuration it ships
 - its themes
 - its install and migration scripts
 - how it packages and configures what it installs
 
-A bug in a program Omarchy merely installs is **not** an Omarchy bug unless Omarchy's own packaging or configuration is implicated. If it is not Omarchy's, say so and stop. Suggesting the right upstream project is useful; filing there yourself is not part of this.
+A bug in a program Sushi merely installs is **not** a Sushi bug unless Sushi's own packaging or configuration is implicated. If it is not Sushi's, say so and stop. Suggesting the right upstream project is useful; filing there yourself is not part of this.
 
 ## Three Conditions, All Required
 
-1. **It is a verified bug in Omarchy's sphere**, established on evidence.
+1. **It is a verified bug in Sushi's sphere**, established on evidence.
 2. **The user has explicitly agreed.** Show them the exact title and body you propose, and wait for a yes. Never file unprompted.
 3. **The machine can file it** — `gh auth status` must succeed. If `gh` is missing or unauthenticated, do not install or authenticate it. Say so, and hand the user the finished text to submit themselves.
 
 ## Gather the Details
 
-The bug template asks for system details (CPU, GPU, Omarchy version), a description with steps to reproduce, and diagnostics:
+The bug template asks for system details (CPU, GPU, Sushi version), a description with steps to reproduce, and diagnostics:
 
 ```bash
-omarchy version
+sushi version
 
-# Generate the diagnostic log (also written to /tmp/omarchy-debug.log)
-omarchy-debug --no-sudo --print
+# Generate the diagnostic log (also written to /tmp/sushi-debug.log)
+sushi-debug --no-sudo --print
 
-# Interactive variant: `omarchy-debug` offers to upload the log to
+# Interactive variant: `sushi-debug` offers to upload the log to
 # logs.omarchy.org (expires after 24h) and prints a shareable URL to
 # include in the issue.
 ```
 
-**Capture the problem on screen.** A screenshot or short recording of the bug is often worth more than the description: `omarchy capture screenshot region`, or `omarchy screenrecord --fullscreen` and `omarchy screenrecord --stop-recording`. Keep recordings short and focused on the misbehavior. When the bug or feature is visual, attach the capture with `gh --attach` wherever you file, comment, or open a PR (below).
+**Capture the problem on screen.** A screenshot or short recording of the bug is often worth more than the description: `sushi capture screenshot region`, or `sushi screenrecord --fullscreen` and `sushi screenrecord --stop-recording`. Keep recordings short and focused on the misbehavior. When the bug or feature is visual, attach the capture with `gh --attach` wherever you file, comment, or open a PR (below).
 
-For screen-recording failures specifically, rerun with `OMARCHY_SCREENRECORD_DEBUG=true` and paste the contents of `$XDG_RUNTIME_DIR/omarchy-screenrecord.log` (or `${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/omarchy-screenrecord.log` without a session runtime directory).
+For screen-recording failures specifically, rerun with `SUSHI_SCREENRECORD_DEBUG=true` and paste the contents of `$XDG_RUNTIME_DIR/sushi-screenrecord.log` (or `${XDG_STATE_HOME:-$HOME/.local/state}/sushi/sushi-screenrecord.log` without a session runtime directory).
 
 ## Search Before Filing
 
@@ -107,7 +107,7 @@ Never develop against `/usr/local/share/desktop`. Clone a working copy instead:
 
 ```bash
 gh repo fork omacom/omarchy --clone
-cd omarchy
+cd sushi
 ```
 
 Follow the repository's own `AGENTS.md` for style, testing, and commit conventions — it is the authority on contributions. Keep commits atomic, run `./test/all` before pushing, and open the PR with `gh pr create`. A PR that fixes a visual problem or adds a visual feature includes screenshots or a screencast of it, before and after when something changed, attached with `gh pr create --attach './before.png#Before' --attach './after.png#After'`.

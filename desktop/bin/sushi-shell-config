@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Shared helpers for editing ~/.config/omarchy/shell.json (source this, don't run it).
-# omarchy:hidden=true
+# sushi:summary=Shared helpers for editing ~/.config/sushi/shell.json (source this, don't run it).
+# sushi:hidden=true
 
-CONFIG_FILE="$HOME/.config/omarchy/shell.json"
-DEFAULTS_FILE="$OMARCHY_PATH/config/omarchy/shell.json"
+CONFIG_FILE="$HOME/.config/sushi/shell.json"
+DEFAULTS_FILE="$SUSHI_PATH/config/sushi/shell.json"
 
 fail() {
   echo "${0##*/}: $*" >&2
@@ -12,8 +12,8 @@ fail() {
 }
 
 refresh_shell_config() {
-  if ! omarchy-shell shell reloadConfig >/dev/null 2>&1; then
-    omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+  if ! sushi-shell shell reloadConfig >/dev/null 2>&1; then
+    sushi-shell -q shell rescanPlugins >/dev/null 2>&1 || true
   fi
 }
 

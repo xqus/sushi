@@ -11,14 +11,14 @@ import "AppSearch.js" as AppSearch
 Item {
   id: root
 
-  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  property string sushiPath: Quickshell.env("SUSHI_PATH")
   // The shell that owns this library; launch feedback drives the OSD plugin
-  // through it in-process rather than through a spawned omarchy-shell call.
+  // through it in-process rather than through a spawned sushi-shell call.
   property var shell: null
 
   property var configuredHiddenEntryIds: ({})
   property var desktopHiddenEntryIds: ({})
-  // Desktop id -> X-Omarchy-Dock-Click, which Quickshell doesn't parse.
+  // Desktop id -> X-Sushi-Dock-Click, which Quickshell doesn't parse.
   property var dockClickModes: ({})
 
   // Maps an icon name to a file on disk (e.g. "omacut" -> ".../apps/omacut.svg").
@@ -30,7 +30,7 @@ Item {
   property bool iconRescanQueued: false
   property bool desktopEntryRescanQueued: false
 
-  // Omarchy's own app icons are linked into the user's icon dir and redrawn in
+  // Sushi's own app icons are linked into the user's icon dir and redrawn in
   // place after each theme switch, which then writes icons.revision. The
   // revision goes on their URLs to make images reload instead of showing the
   // cached previous theme, and the rescan picks up links created for the first
@@ -133,12 +133,12 @@ Item {
     var id = String(desktopId || "")
     if (!id) return
     root.beginLaunchFeedback(name)
-    // A terminal app goes through Omarchy's TUI launcher, which names its
-    // terminal window after the command (org.omarchy.nvim), so the dock and
+    // A terminal app goes through Sushi's TUI launcher, which names its
+    // terminal window after the command (org.sushi.nvim), so the dock and
     // titlebars can tell Neovim from the terminal it runs in.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
-      Util.execArgv(["omarchy-launch-tui"].concat(command))
+      Util.execArgv(["sushi-launch-tui"].concat(command))
       return
     }
     // Start gtk-launch inside a scope under app-graphical.slice so apps do not
@@ -160,7 +160,7 @@ Item {
     if (!id) return
     // The login shell gives the removal commands the session PATH.
     removal.createObject(root, {
-      command: ["bash", "-lc", 'exec "$@"', "bash", root.omarchyPath + "/bin/omarchy-remove-launcher-entry", id, String(name || id)],
+      command: ["bash", "-lc", 'exec "$@"', "bash", root.sushiPath + "/bin/sushi-remove-launcher-entry", id, String(name || id)],
       running: true
     })
   }
@@ -271,7 +271,7 @@ Item {
 
   function desktopEntryScanCommand() {
     var desktop = [Quickshell.env("XDG_CURRENT_DESKTOP"), Quickshell.env("XDG_SESSION_DESKTOP"), Quickshell.env("DESKTOP_SESSION")].filter(function(v) { return String(v || "").length > 0 }).join(":")
-    var script = root.omarchyPath + "/shell/services/desktop-entries.sh"
+    var script = root.sushiPath + "/shell/services/desktop-entries.sh"
     return Util.shellQuote(script) + " " + Util.shellQuote(desktop)
   }
 
@@ -293,7 +293,7 @@ Item {
     launchDelay.stop()
     launchTimeout.stop()
     if (root.launchOsdOpen) {
-      if (root.shell) root.shell.hide("omarchy.osd")
+      if (root.shell) root.shell.hide("sushi.osd")
       root.launchOsdOpen = false
     }
   }
@@ -345,7 +345,7 @@ Item {
 
   Process {
     id: versionScan
-    command: [root.omarchyPath + "/bin/omarchy-launch-versions"]
+    command: [root.sushiPath + "/bin/sushi-launch-versions"]
     stdout: SplitParser {
       onRead: function(line) {
         var tab = line.indexOf("\t")
@@ -365,7 +365,7 @@ Item {
   }
 
   FileView {
-    path: root.home + "/.local/state/omarchy/current/icons.revision"
+    path: root.home + "/.local/state/sushi/current/icons.revision"
     watchChanges: true
     preload: true
     printErrors: false
@@ -391,7 +391,7 @@ Item {
   }
 
   FileView {
-    path: root.omarchyPath + "/default/omarchy/launcher.hides"
+    path: root.sushiPath + "/default/sushi/launcher.hides"
     watchChanges: true
     printErrors: false
     onLoaded: root.loadConfiguredHides(text())
@@ -426,7 +426,7 @@ Item {
       if (root.toplevelCount() > root.launchToplevelCount || ToplevelManager.activeToplevel !== root.launchActiveToplevel) return
       if (!root.shell) return
       root.launchOsdOpen = true
-      root.shell.summon("omarchy.osd", JSON.stringify({ icon: "󱓞", message: root.launchOsdMessage, duration: launchTimeout.interval - launchDelay.interval }))
+      root.shell.summon("sushi.osd", JSON.stringify({ icon: "󱓞", message: root.launchOsdMessage, duration: launchTimeout.interval - launchDelay.interval }))
     }
   }
 

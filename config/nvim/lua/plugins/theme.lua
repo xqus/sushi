@@ -1,1 +1,1 @@
-../../../../.local/state/omarchy/current/theme/neovim.lua
+../../../../.local/state/sushi/current/theme/neovim.lua

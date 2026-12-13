@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 
 <!--
-Omarchy configuration for Intel Energy Optimizer (LPMD) on Meteor Lake (F6_M170).
+Sushi configuration for Intel Energy Optimizer (LPMD) on Meteor Lake (F6_M170).
 Enables WLT Proxy dynamic EPP/EPB switching in Balanced and Power-saver modes
 without cgroup cpuset confinement (Mode=-1). Inert unless passed via -c.
 -->

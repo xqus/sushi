@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Set who the login screen signs in, and whether boot signs them in by itself
-# omarchy:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)
-# omarchy:examples=omarchy system login alice --autologin | omarchy system login --no-autologin
-# omarchy:requires-sudo=true
-# omarchy:hidden=true
+# sushi:summary=Set who the login screen signs in, and whether boot signs them in by itself
+# sushi:args=[--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)
+# sushi:examples=sushi system login alice --autologin | sushi system login --no-autologin
+# sushi:requires-sudo=true
+# sushi:hidden=true
 
 set -euo pipefail
 
@@ -23,10 +23,10 @@ set -euo pipefail
 
 root=""
 if [[ ${1:-} == "--root" ]]; then
-  root=${2:?omarchy-system-login: --root needs a directory}
+  root=${2:?sushi-system-login: --root needs a directory}
   shift 2
 elif (( EUID != 0 )); then
-  echo "omarchy-system-login: run this as root (with sudo)" >&2
+  echo "sushi-system-login: run this as root (with sudo)" >&2
   exit 1
 fi
 
@@ -35,7 +35,7 @@ splash=/usr/local/share/desktop/default/splash
 username_pattern='^[a-z_][a-z0-9_-]*[$]?$'
 
 usage() {
-  echo "Usage: omarchy-system-login [--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)" >&2
+  echo "Usage: sushi-system-login [--root <dir>] (<user> [--autologin] | --no-autologin | --from-sddm | --reset)" >&2
   exit 1
 }
 
@@ -77,7 +77,7 @@ case ${1:-} in
       # A deferred install's first boot can still have temporary SDDM
       # autologin. Its pending cleanup only removes SDDM's file; importing
       # that exception here would make greetd keep it on every later boot.
-      cleanup=$root/etc/systemd/system/graphical.target.wants/omarchy-provision-autologin-once.service
+      cleanup=$root/etc/systemd/system/graphical.target.wants/sushi-provision-autologin-once.service
       if [[ -e $cleanup || -L $cleanup ]]; then
         autologin=false
       else
@@ -110,29 +110,29 @@ if [[ -n $user ]] && { [[ ! $user =~ $username_pattern ]] || ! user_exists "$use
     # show the login screen for nobody in particular instead.
     user="" autologin=false
   else
-    echo "omarchy-system-login: no such user: $user" >&2
+    echo "sushi-system-login: no such user: $user" >&2
     exit 1
   fi
 fi
 
 mkdir -p "${config%/*}"
-# text_mode = false: Omarchy's greetd leaves the console in the graphics mode
+# text_mode = false: Sushi's greetd leaves the console in the graphics mode
 # the boot splash left it in, for the greeter and every session ("The handoff
 # to the desktop" in docs/boot-splash.md). A greetd without the key ignores it.
-# The sessions' PAM service ships in omarchy-settings, and greetd won't start
+# The sessions' PAM service ships in sushi-settings, and greetd won't start
 # if the service it names is missing, so this names it only once
-# omarchy-settings has installed it.
+# sushi-settings has installed it.
 {
-  echo "# The login screen and autologin, written by omarchy-system-login: run it"
+  echo "# The login screen and autologin, written by sushi-system-login: run it"
   echo "# again to change them rather than editing this file."
   echo
   echo "[terminal]"
   echo "vt = 1"
   echo "text_mode = false"
-  if [[ -f $root/etc/pam.d/omarchy-login ]]; then
+  if [[ -f $root/etc/pam.d/sushi-login ]]; then
     echo
     echo "[general]"
-    echo "service = \"omarchy-login\""
+    echo "service = \"sushi-login\""
   fi
   echo
   echo "[default_session]"

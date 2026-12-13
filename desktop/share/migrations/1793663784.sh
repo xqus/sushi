@@ -6,11 +6,11 @@ echo "Embed the machine's own device tree in a Snapdragon boot image"
 # already pins its own tree in microsoft/surface-pro-11.sh. A machine with no
 # single matching tree keeps the list alone, so its boot image is left as it is.
 uki_config=/etc/kernel/uki.conf
-rebuild_marker=/var/lib/omarchy/migrations/1793663784
+rebuild_marker=/var/lib/sushi/migrations/1793663784
 
-if omarchy-hw-aarch64-qualcomm && ! omarchy-hw-match-device-tree microsoft,denali-oled; then
-  sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail -c '
-    source "$OMARCHY_PATH/install/hardware/qualcomm/dtb-uki.sh"
+if sushi-hw-aarch64-qualcomm && ! sushi-hw-match-device-tree microsoft,denali-oled; then
+  sudo env PATH="$PATH" SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail -c '
+    source "$SUSHI_PATH/install/hardware/qualcomm/dtb-uki.sh"
   '
 
   # A marker records the machine-wide rebuild: another user's run must not repeat
@@ -24,7 +24,7 @@ if omarchy-hw-aarch64-qualcomm && ! omarchy-hw-match-device-tree microsoft,denal
 
     # limine-mkinitcpio reports a kernel it could not rebuild and still exits 0.
     if grep -q 'mkinitcpio failed for kernel' "$rebuild_log"; then
-      echo "A boot image was not rebuilt. Fix the error above, then run omarchy-migrate again." >&2
+      echo "A boot image was not rebuilt. Fix the error above, then run sushi-migrate again." >&2
       exit 1
     fi
 

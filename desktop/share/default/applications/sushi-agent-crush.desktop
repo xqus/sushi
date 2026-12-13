@@ -2,11 +2,11 @@
 Version=1.0
 Name=Crush
 Comment=Start Crush in a terminal
-Exec=omarchy-agent --agent crush --app-id=org.omarchy.crush
-Icon=omarchy-agent-crush
-X-Omarchy-Titlebar-Icon=omarchy-agent-crush-logo
-StartupWMClass=org.omarchy.crush
+Exec=sushi-agent --agent crush --app-id=org.sushi.crush
+Icon=sushi-agent-crush
+X-Sushi-Titlebar-Icon=sushi-agent-crush-logo
+StartupWMClass=org.sushi.crush
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

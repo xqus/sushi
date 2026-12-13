@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Show, list, or set the kernel that boots by default
-# omarchy:args=[get|list|set <kernel>]
-# omarchy:examples=omarchy kernel | omarchy kernel list | omarchy kernel set linux-omarchy
-# omarchy:requires-sudo=true
+# sushi:summary=Show, list, or set the kernel that boots by default
+# sushi:args=[get|list|set <kernel>]
+# sushi:examples=sushi kernel | sushi kernel list | sushi kernel set linux-sushi
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
@@ -11,25 +11,25 @@ set -euo pipefail
 # link may have put on sudo's secure_path. sudo and pkexec drop the caller's
 # environment, so the override only reaches root from root (the tests).
 if (( EUID == 0 )); then
-  export PATH=${OMARCHY_KERNEL_ROOT_PATH:-/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin}
+  export PATH=${SUSHI_KERNEL_ROOT_PATH:-/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin}
 fi
 
-LIMINE_CONF="${OMARCHY_KERNEL_LIMINE_CONF:-/etc/default/limine}"
-LIMINE_DROP_INS="${OMARCHY_KERNEL_LIMINE_DROP_INS:-/etc/limine-entry-tool.d}"
-MODULES_DIR="${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}"
-LOCK_FILE="${OMARCHY_KERNEL_LOCK:-/run/lock/omarchy-kernel.lock}"
+LIMINE_CONF="${SUSHI_KERNEL_LIMINE_CONF:-/etc/default/limine}"
+LIMINE_DROP_INS="${SUSHI_KERNEL_LIMINE_DROP_INS:-/etc/limine-entry-tool.d}"
+MODULES_DIR="${SUSHI_KERNEL_MODULES_DIR:-/usr/lib/modules}"
+LOCK_FILE="${SUSHI_KERNEL_LOCK:-/run/lock/sushi-kernel.lock}"
 
-usage() { echo "Usage: omarchy-kernel [get|list|set <kernel>]"; }
+usage() { echo "Usage: sushi-kernel [get|list|set <kernel>]"; }
 
-# systemd-boot starts the kernel omarchy-boot-sync prefers; Limine the first one
+# systemd-boot starts the kernel sushi-boot-sync prefers; Limine the first one
 # BOOT_ORDER names.
 systemd_boot() {
-  [[ $(omarchy-boot-backend) == systemd-boot ]]
+  [[ $(sushi-boot-backend) == systemd-boot ]]
 }
 
 # Every kernel package records its pkgbase in its module tree, and that is the
 # name Limine's boot entries and BOOT_ORDER patterns refer to, and the name
-# omarchy-boot-sync keeps each kernel's boot image under.
+# sushi-boot-sync keeps each kernel's boot image under.
 installed_kernels() {
   cat "$MODULES_DIR"/*/pkgbase 2>/dev/null | sort -u
 }
@@ -88,7 +88,7 @@ write_boot_order() {
 }
 
 # The first installed kernel in the boot menu, read from the tree lines that
-# sit directly under an OS entry ("├─ linux-omarchy").
+# sit directly under an OS entry ("├─ linux-sushi").
 first_menu_kernel() {
   local entry kernel
   local -a kernels entries
@@ -152,9 +152,9 @@ set_kernel() {
   # machine, so the choice goes to each.
   if (( EUID == 0 )); then
     local backend
-    for backend in $(omarchy-boot-backend --managed); do
+    for backend in $(sushi-boot-backend --managed); do
       if [[ $backend == systemd-boot ]]; then
-        omarchy-boot-sync prefer "$kernel"
+        sushi-boot-sync prefer "$kernel"
       else
         apply_kernel "$kernel"
       fi
@@ -164,21 +164,21 @@ set_kernel() {
 
   # The root half runs from the packaged copy when there is one, else from the
   # checkout. Root resolves nothing here: pkexec clears the environment.
-  local self=/usr/local/bin/omarchy-kernel
-  [[ -x $self ]] || self=$OMARCHY_PATH/bin/omarchy-kernel
+  local self=/usr/local/bin/sushi-kernel
+  [[ -x $self ]] || self=$SUSHI_PATH/bin/sushi-kernel
 
   if [[ -t 0 ]]; then
     echo "Switching default kernel to $kernel..."
     sudo "$self" set "$kernel"
-    omarchy-state set reboot-required
+    sushi-state set reboot-required
     echo "$kernel will boot after the next restart."
   else
     # From the menu there is no terminal, so polkit asks once, on screen.
     if pkexec "$self" set "$kernel"; then
-      omarchy-state set reboot-required
-      omarchy-notification-send -g  -t 30000 "$(omarchy-i18n kernel.nowUsing "$kernel")" "$(omarchy-i18n kernel.rebootToUse)" --exec omarchy-system reboot
+      sushi-state set reboot-required
+      sushi-notification-send -g  -t 30000 "$(sushi-i18n kernel.nowUsing "$kernel")" "$(sushi-i18n kernel.rebootToUse)" --exec sushi-system reboot
     else
-      omarchy-notification-send -g  -u critical -t 30000 "$(omarchy-i18n kernel.switchFailed "$kernel")" "$(omarchy-i18n kernel.retryInTerminal)" --exec omarchy-launch-floating-terminal-with-presentation "omarchy-kernel set $kernel"
+      sushi-notification-send -g  -u critical -t 30000 "$(sushi-i18n kernel.switchFailed "$kernel")" "$(sushi-i18n kernel.retryInTerminal)" --exec sushi-launch-floating-terminal-with-presentation "sushi-kernel set $kernel"
       exit 1
     fi
   fi
@@ -187,7 +187,7 @@ set_kernel() {
 case "${1:-get}" in
   get)
     if systemd_boot; then
-      omarchy-boot-sync preferred
+      sushi-boot-sync preferred
     else
       default_kernel
     fi

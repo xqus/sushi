@@ -4,15 +4,15 @@ echo "Show an unframed pulse icon in Activity Monitor's titlebar"
 # window, which reads as cramped on a titlebar. The shipped launcher now names
 # an unframed pulse icon for titlebars; an existing install's copy gets the
 # same line unless it already sets one.
-shipped="$OMARCHY_PATH/applications/Activity Monitor.desktop"
+shipped="$SUSHI_PATH/applications/Activity Monitor.desktop"
 installed="$HOME/.local/share/applications/Activity Monitor.desktop"
 
-if [[ -f $installed ]] && key=$(grep -m1 '^X-Omarchy-Titlebar-Icon=' "$shipped") && ! grep -q '^X-Omarchy-Titlebar-Icon=' "$installed"; then
-  KEY=$key awk '!done && /^Icon=/ { print; print ENVIRON["KEY"]; done = 1; next } { print }' "$installed" >"$installed.omarchy-migrate" &&
-    cat "$installed.omarchy-migrate" >"$installed"
-  rm -f "$installed.omarchy-migrate"
+if [[ -f $installed ]] && key=$(grep -m1 '^X-Sushi-Titlebar-Icon=' "$shipped") && ! grep -q '^X-Sushi-Titlebar-Icon=' "$installed"; then
+  KEY=$key awk '!done && /^Icon=/ { print; print ENVIRON["KEY"]; done = 1; next } { print }' "$installed" >"$installed.sushi-migrate" &&
+    cat "$installed.sushi-migrate" >"$installed"
+  rm -f "$installed.sushi-migrate"
 fi
 
 # Drawing the icon set puts the unframed pulse icon where titlebars look for it
 # right away, where it would otherwise wait for the next theme switch.
-omarchy-theme-set-icons || true
+sushi-theme-set-icons || true

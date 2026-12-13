@@ -6,6 +6,6 @@
 # the screen only updates on a full modeset (e.g. a VT switch). The older
 # xe.enable_psr=0 knob does not cover Panel Replay.
 
-if omarchy-hw-asus-expertbook-b9406; then
-  omarchy-boot-cmdline set asus-expertbook-b9406-display xe.enable_panel_replay=0
+if sushi-hw-asus-expertbook-b9406; then
+  sushi-boot-cmdline set asus-expertbook-b9406-display xe.enable_panel_replay=0
 fi

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Check the update log for known failure conditions
-# omarchy:args=[start byte]
+# sushi:summary=Check the update log for known failure conditions
+# sushi:args=[start byte]
 
-update_log="/tmp/omarchy-update.log"
+update_log="/tmp/sushi-update.log"
 
 # Read only what the update logged, from the offset it passes: a channel switch
 # logs its own package transactions ahead of the update's.
@@ -18,7 +18,7 @@ update_output() {
 # limine-mkinitcpio-hook's Apple Silicon hook announces itself on every ARM
 # machine, since pacman prints the description before the hook checks for a Mac,
 # but it only builds an initramfs on one.
-if omarchy-hw-aarch64-apple; then
+if sushi-hw-aarch64-apple; then
   initcpio_hook="Updating linux initcpios"
 else
   initcpio_hook="Updating linux initcpios\.\.\."

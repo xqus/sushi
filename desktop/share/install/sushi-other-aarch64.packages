@@ -1,5 +1,5 @@
 # Optional and hardware-specific packages that only exist for aarch64.
-# Read by omarchy-iso on aarch64 builds so x86_64 builds never see them.
+# Read by sushi-iso on aarch64 builds so x86_64 builds never see them.
 
 # Surface Pro 11 (Snapdragon) support packages
 iptsd

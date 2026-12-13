@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Native messaging host: copy a Chromium tab URL to the clipboard
-# omarchy:hidden=true
+# sushi:summary=Native messaging host: copy a Chromium tab URL to the clipboard
+# sushi:hidden=true
 
 set -euo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]}"
-export OMARCHY_PATH="${OMARCHY_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
-export PATH="$OMARCHY_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
+export SUSHI_PATH="${SUSHI_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)}"
+export PATH="$SUSHI_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
 
 parse_url() {
   jq -r '.url // empty' 2>/dev/null <<<"$1" || true
@@ -18,7 +18,7 @@ copy_url() {
 
   [[ -n $url ]] || return 1
   printf '%s' "$url" | wl-copy --type text/plain
-  omarchy-notification-send -g 󰅍 "$(omarchy-i18n clipboard.urlCopied)"
+  sushi-notification-send -g 󰅍 "$(sushi-i18n clipboard.urlCopied)"
 }
 
 reply_copied() {

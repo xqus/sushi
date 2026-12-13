@@ -1,9 +1,9 @@
 echo "Normalize Snapper snapshot services"
 
-OMARCHY_PATH="${OMARCHY_PATH:-/usr/local/share/desktop}"
+SUSHI_PATH="${SUSHI_PATH:-/usr/local/share/desktop}"
 snapper_config_script=/usr/local/share/desktop/install/config/snapper.sh
 if [[ ! -f $snapper_config_script ]]; then
-  snapper_config_script="$OMARCHY_PATH/install/config/snapper.sh"
+  snapper_config_script="$SUSHI_PATH/install/config/snapper.sh"
 fi
 
 as_root() {
@@ -23,7 +23,7 @@ unit_active() {
 }
 
 needs_repair=0
-snapper_root_config="${OMARCHY_SNAPPER_ROOT_CONFIG:-/etc/snapper/configs/root}"
+snapper_root_config="${SUSHI_SNAPPER_ROOT_CONFIG:-/etc/snapper/configs/root}"
 
 [[ -f $snapper_root_config ]] || needs_repair=1
 
@@ -33,7 +33,7 @@ fi
 
 # Mirror install/config/snapper.sh, which only enables limine-snapper-sync.service
 # when the active boot backend is limine.
-if [[ $(omarchy-boot-backend 2>/dev/null || true) == "limine" ]]; then
+if [[ $(sushi-boot-backend 2>/dev/null || true) == "limine" ]]; then
   if ! unit_enabled limine-snapper-sync.service || ! unit_active limine-snapper-sync.service; then
     needs_repair=1
   fi
@@ -41,4 +41,4 @@ fi
 
 (( needs_repair )) || exit 0
 
-as_root env OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail "$snapper_config_script"
+as_root env SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail "$snapper_config_script"

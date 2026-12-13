@@ -1,5 +1,5 @@
 {
-  // Extend the Quickshell Omarchy menu with JSONC.
+  // Extend the Quickshell Sushi menu with JSONC.
   //
   // IDs are object keys. The parent is inferred from the dotted id, so
   // "personal.notes" appears under "personal", and "personal" appears on the
@@ -11,7 +11,7 @@
   //   action      Shell command to run. If omitted, the row is a submenu.
   //   target      Existing submenu id to open. Use for links/aliases.
   //   provider    Name of a shell-defined runtime row source (e.g. "fonts").
-  //   aliases     alternate `omarchy menu summon <name>` routes; also searchable.
+  //   aliases     alternate `sushi menu summon <name>` routes; also searchable.
   //   description Optional subtitle and extra search text.
   //   when        Shell condition; hide row when it fails.
   //   checked     Shell condition; append ✓ when it succeeds.
@@ -19,7 +19,7 @@
   //
   // Examples:
   // "personal": {"icon":"","label":"Personal"},
-  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"omarchy-launch-editor ~/notes"},
+  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"sushi-launch-editor ~/notes"},
   // "personal.files": {"icon":"","label":"Files","action":"uwsm-app -- folio ~/Documents"},
   //
   // provider can only reference row sources the shell already defines (the
@@ -27,5 +27,5 @@
   //
   // Example: replace the default About action by reusing the same id. Existing
   // fields are kept unless overridden.
-  // "system.about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+  // "system.about": {"icon":"","label":"About","action":"sushi-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
 }

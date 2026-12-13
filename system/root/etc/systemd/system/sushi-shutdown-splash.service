@@ -19,4 +19,4 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStop=/usr/local/share/desktop/default/splash/shutdown-handoff wait
 TimeoutStopSec=5s
-SyslogIdentifier=omarchy-shutdown-splash
+SyslogIdentifier=sushi-shutdown-splash

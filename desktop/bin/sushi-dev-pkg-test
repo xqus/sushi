@@ -1,34 +1,34 @@
 #!/bin/bash
 
-# omarchy:summary=Build and install an Omarchy package from a local checkout
-# omarchy:group=dev
-# omarchy:args=[package-name] [path-to-checkout]
-# omarchy:examples=omarchy dev pkg-test | omarchy dev pkg-test omarchy-dev ~/Work/omarchy/omarchy-installer
+# sushi:summary=Build and install a Sushi package from a local checkout
+# sushi:group=dev
+# sushi:args=[package-name] [path-to-checkout]
+# sushi:examples=sushi dev pkg-test | sushi dev pkg-test sushi-dev ~/Work/sushi/sushi-installer
 
 set -euo pipefail
 
 if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
   cat <<USAGE
-Usage: omarchy dev pkg-test [package-name] [path-to-checkout]
+Usage: sushi dev pkg-test [package-name] [path-to-checkout]
 
-Builds and installs an Omarchy package from a local Omarchy source
+Builds and installs a Sushi package from a local Sushi source
 checkout. Use when changes need to land at fixed system paths (/etc/,
 /usr/lib/systemd/, udev rule bodies, the Plymouth theme, the boot splash
-and login screen) that omarchy-dev-link can't shadow.
+and login screen) that sushi-dev-link can't shadow.
 
 Defaults:
-  packages          omarchy-settings-dev omarchy-dev
-  path-to-checkout  ~/Work/omarchy/omarchy-installer
+  packages          sushi-settings-dev sushi-dev
+  path-to-checkout  ~/Work/sushi/sushi-installer
 
 Examples:
-  omarchy dev pkg-test
-  omarchy dev pkg-test omarchy-settings-dev
-  omarchy dev pkg-test omarchy-dev ~/Work/omarchy/omarchy-installer
+  sushi dev pkg-test
+  sushi dev pkg-test sushi-settings-dev
+  sushi dev pkg-test sushi-dev ~/Work/sushi/sushi-installer
 
 The pkgver of the built package is tagged 'dev.<short-sha>[.dirty]' so
 'pacman -Q' makes it obvious where the installed version came from.
 
-PKGBUILDs are read from \${OMARCHY_PKGBUILDS_DIR:-~/Work/omarchy/omarchy-pkgs/pkgbuilds}/<package-name>/.
+PKGBUILDs are read from \${SUSHI_PKGBUILDS_DIR:-~/Work/sushi/sushi-pkgs/pkgbuilds}/<package-name>/.
 USAGE
   exit 0
 fi
@@ -62,7 +62,7 @@ dev_package_name() {
   local pkg="$1"
 
   case "$pkg" in
-    omarchy | omarchy-settings)
+    sushi | sushi-settings)
       printf '%s-dev\n' "$pkg"
       ;;
     *)
@@ -72,15 +72,15 @@ dev_package_name() {
 }
 
 if (( $# == 0 )); then
-  PKGS=(omarchy-settings-dev omarchy-dev)
-  CHECKOUT="$HOME/Work/omarchy/omarchy-installer"
+  PKGS=(sushi-settings-dev sushi-dev)
+  CHECKOUT="$HOME/Work/sushi/sushi-installer"
   MAKEPKG_ARGS=()
 else
   PKGS=("$(dev_package_name "$1")")
-  CHECKOUT="${2:-$HOME/Work/omarchy/omarchy-installer}"
+  CHECKOUT="${2:-$HOME/Work/sushi/sushi-installer}"
   MAKEPKG_ARGS=("${@:3}")
 fi
-PKGBUILDS_ROOT="${OMARCHY_PKGBUILDS_DIR:-$HOME/Work/omarchy/omarchy-pkgs/pkgbuilds}"
+PKGBUILDS_ROOT="${SUSHI_PKGBUILDS_DIR:-$HOME/Work/sushi/sushi-pkgs/pkgbuilds}"
 
 if [[ ! -d "$CHECKOUT" ]]; then
   echo "Error: checkout not found at $CHECKOUT" >&2
@@ -90,12 +90,12 @@ for PKG in "${PKGS[@]}"; do
   PKGBUILD_DIR="$PKGBUILDS_ROOT/$PKG"
   if [[ ! -f "$PKGBUILD_DIR/PKGBUILD" ]]; then
     echo "Error: PKGBUILD not found at $PKGBUILD_DIR/PKGBUILD" >&2
-    echo "       Pass a different package name as arg 1, or set OMARCHY_PKGBUILDS_DIR." >&2
+    echo "       Pass a different package name as arg 1, or set SUSHI_PKGBUILDS_DIR." >&2
     exit 1
   fi
 done
 
-build_dir=$(mktemp -d -t omarchy-dev-pkg-test.XXXXXX)
+build_dir=$(mktemp -d -t sushi-dev-pkg-test.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
 
 # pkgver=dev.<sha>[.dirty] so pacman -Q makes the source obvious.
@@ -122,12 +122,12 @@ for PKG in "${PKGS[@]}"; do
 
   (
     cd "$package_build_dir"
-    OMARCHY_SRC="$CHECKOUT" makepkg -s --skipchecksums --noconfirm "${MAKEPKG_ARGS[@]}"
+    SUSHI_SRC="$CHECKOUT" makepkg -s --skipchecksums --noconfirm "${MAKEPKG_ARGS[@]}"
   )
 
   # Install separately so we can pass --overwrite='*' (makepkg -i can't).
   # Dev builds frequently conflict with files left behind by previous
-  # script-installed Omarchy versions; the build is the authoritative state.
+  # script-installed Sushi versions; the build is the authoritative state.
   built_pkg=$(ls -t "$package_build_dir"/*.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | head -1)
   if [[ -z $built_pkg ]]; then
     echo "Error: no built package found in $package_build_dir" >&2

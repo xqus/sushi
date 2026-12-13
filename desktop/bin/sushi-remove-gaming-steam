@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Steam and all of its game libraries, configs, and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove Steam and all of its game libraries, configs, and caches.
+# sushi:requires-sudo=true
 
 set -e
 
 echo "Removing Steam..."
-omarchy-lifecycle-dispatch pre-remove steam
+sushi-lifecycle-dispatch pre-remove steam
 
 # Closing its window leaves Steam running in the tray, where it would keep
 # running and write data back after the rm.
@@ -23,7 +23,7 @@ if pgrep -u "$uid" -x "$steam_procs" >/dev/null; then
   fi
 fi
 
-omarchy-pkg-drop steam
+sushi-pkg-drop steam
 
 # Keep the default locations in case XDG settings changed after Steam was installed.
 steam_dirs=("$HOME/.steam" "$HOME/.local/share/Steam" "$HOME/.config/steam" "$HOME/.cache/steam")

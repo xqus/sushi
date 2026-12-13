@@ -1,4 +1,4 @@
-# Omarchy on systemd-boot: overrides mkinitcpio's hook of the same name. A
+# Sushi on systemd-boot: overrides mkinitcpio's hook of the same name. A
 # removed kernel leaves the live boot entries; snapshots pinned to its boot
 # image keep booting it. After the transaction, not before: a kernel upgrade
 # removes the old version's vmlinuz too, and its image has to stay published
@@ -9,6 +9,6 @@ Operation = Remove
 Target = usr/lib/modules/*/vmlinuz
 
 [Action]
-Description = Removing Omarchy boot entries...
+Description = Removing Sushi boot entries...
 When = PostTransaction
-Exec = /usr/local/bin/omarchy-boot-rebuild --pacman-remove
+Exec = /usr/local/bin/sushi-boot-rebuild --pacman-remove

@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Enroll one finger and set up fingerprint authentication, reporting progress as events
-# omarchy:args=status | enroll <finger> | demo <finger> | demo-fail <finger>
-# omarchy:hidden=true
+# sushi:summary=Enroll one finger and set up fingerprint authentication, reporting progress as events
+# sushi:args=status | enroll <finger> | demo <finger> | demo-fail <finger>
+# sushi:hidden=true
 
 # What the fingerprint panel runs. It prints one event per line for the panel
 # to draw, and never asks anything on a terminal.
 #
 #   status             As the user: the reader and the enrolled fingers.
 #   enroll <finger>    As root, through pkexec: everything
-#                      omarchy-setup-security-fingerprint --terminal does, for
+#                      sushi-setup-security-fingerprint --terminal does, for
 #                      one finger: packages, enrollment, a verifying touch, then
 #                      PAM for sudo, polkit and the lock screen.
 #   demo <finger>      As the user: the same events on a timer, touching
@@ -138,7 +138,7 @@ status() {
   # fails (the daemon still starting) is not an empty one: ask again before
   # letting the panel pick a finger the reader may already hold.
   local listed attempt
-  if omarchy-cmd-present fprintd-list; then
+  if sushi-cmd-present fprintd-list; then
     for attempt in 1 2 3; do
       if listed=$(fprintd-list "$(id -un)" 2>/dev/null); then
         sed -n 's/^ - #[0-9]*: \([a-z-]*\)$/finger \1/p' <<<"$listed"
@@ -185,25 +185,25 @@ enroll() {
   local packages=(libfprint-git fprintd usbutils) libfprint_owner duplicate_check=0 attempt status
 
   (( EUID == 0 )) || fail not-root
-  # pkexec clears the environment, OMARCHY_PATH with it, and root runs only
-  # the packaged Omarchy: its commands on a PATH of system directories, and
-  # the files omarchy-apply-lock installs from the packaged tree.
+  # pkexec clears the environment, SUSHI_PATH with it, and root runs only
+  # the packaged Sushi: its commands on a PATH of system directories, and
+  # the files sushi-apply-lock installs from the packaged tree.
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
-  export OMARCHY_PATH=/usr/local/share/desktop
+  export SUSHI_PATH=/usr/local/share/desktop
   cd /
   [[ ${PKEXEC_UID:-} =~ ^[0-9]+$ ]] || fail not-root
   user=$(id -nu "$PKEXEC_UID") || fail not-root
 
   emit "step packages"
   # Only events go to stdout: anything a command prints there would be read as one.
-  omarchy-hw-fingerprint >&2 || fail no-reader
+  sushi-hw-fingerprint >&2 || fail no-reader
   # libfprint-git conflicts with stock libfprint, which --ask 4 replaces in one
   # transaction. A reader on a vendor's TOD fork keeps that fork instead.
   libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null || true)
   if [[ -n $libfprint_owner && $libfprint_owner != "libfprint" && $libfprint_owner != "libfprint-git" ]]; then
     packages=(fprintd usbutils)
   fi
-  if omarchy-pkg-missing "${packages[@]}" >&2; then
+  if sushi-pkg-missing "${packages[@]}" >&2; then
     pacman -S --needed --noconfirm --ask 4 -- "${packages[@]}" </dev/null >&2 || fail packages
   fi
 
@@ -218,7 +218,7 @@ enroll() {
     # A reader its platform keeps off until the owner agrees (Touch ID) is
     # turned on by the terminal setup, which explains and asks first; the
     # panel hands over to it.
-    hook=$(omarchy-lifecycle-dispatch --resolve enable-fingerprint 2>/dev/null || true)
+    hook=$(sushi-lifecycle-dispatch --resolve enable-fingerprint 2>/dev/null || true)
     [[ -n $hook ]] && fail platform
     fail no-reader
   fi
@@ -277,9 +277,9 @@ enroll() {
   # PAM comes last, once a print is enrolled and verified, so a reader libfprint
   # can't drive never leaves the stacks pointing at pam_fprintd.
   emit "step secure"
-  omarchy-apply-fingerprint-pam >&2 </dev/null || fail secure
-  omarchy-apply-lock >&2 </dev/null || fail secure
-  [[ -f /etc/pam.d/omarchy-lock-fingerprint ]] || fail secure
+  sushi-apply-fingerprint-pam >&2 </dev/null || fail secure
+  sushi-apply-lock >&2 </dev/null || fail secure
+  [[ -f /etc/pam.d/sushi-lock-fingerprint ]] || fail secure
   emit "done"
 }
 
@@ -292,7 +292,7 @@ if [[ $mode == "status" ]]; then
 fi
 
 if [[ $mode != "enroll" && $mode != "demo" && $mode != "demo-fail" ]] || ! valid_finger "$finger"; then
-  echo "Usage: omarchy-setup-security-fingerprint-enroll status | enroll <finger> | demo <finger> | demo-fail <finger>" >&2
+  echo "Usage: sushi-setup-security-fingerprint-enroll status | enroll <finger> | demo <finger> | demo-fail <finger>" >&2
   exit 2
 fi
 

@@ -1,18 +1,18 @@
 # Microsoft Surface Pro 11 board-specific setup: the OLED model (Snapdragon
 # X Elite) and the LCD model (Snapdragon X Plus X1P-64-100).
 
-mkinitcpio_dir=${OMARCHY_SURFACE_PRO11_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
-uki_config=${OMARCHY_SURFACE_PRO11_UKI_CONFIG:-/etc/kernel/uki.conf}
-dtb_root=${OMARCHY_QUALCOMM_DTB_ROOT:-/boot/dtbs}
+mkinitcpio_dir=${SUSHI_SURFACE_PRO11_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+uki_config=${SUSHI_SURFACE_PRO11_UKI_CONFIG:-/etc/kernel/uki.conf}
+dtb_root=${SUSHI_QUALCOMM_DTB_ROOT:-/boot/dtbs}
 
 # The models share the DMI product name and systemd's hardware IDs, so
 # systemd-stub boots the OLED tree on both and the SoC tells them apart: the
 # X1P-64-100 reports socinfo ID 615. An X Elite with the LCD panel has no tree
 # of its own yet and keeps the OLED one, as before.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,denali; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree microsoft,denali; then
   echo "Detected Microsoft Surface Pro 11, applying board-specific support..."
 
-  surface_pro11_soc_id=${OMARCHY_SURFACE_PRO11_SOC_ID:-/sys/devices/soc0/soc_id}
+  surface_pro11_soc_id=${SUSHI_SURFACE_PRO11_SOC_ID:-/sys/devices/soc0/soc_id}
   surface_pro11_tree=x1e80100-microsoft-denali-oled
   if [[ -r $surface_pro11_soc_id && $(<"$surface_pro11_soc_id") == "615" ]]; then
     surface_pro11_tree=x1p64100-microsoft-denali
@@ -25,11 +25,11 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,denali;
 
   # Embed the model's device tree instead of the list dtb-uki.sh writes.
   # systemd-stub picks from that list by SMBIOS identity, which the OLED, LCD
-  # and X Plus models share. Omarchy's kernel carries the tree, found the way
+  # and X Plus models share. Sushi's kernel carries the tree, found the way
   # dtb-uki.sh finds it; without it the list stays and an earlier pin goes.
   surface_pro11_dtb=""
-  for dtb in "$dtb_root"/linux-omarchy/qcom/$surface_pro11_tree.dtb \
-    "$dtb_root"/linux-omarchy*/qcom/$surface_pro11_tree.dtb; do
+  for dtb in "$dtb_root"/linux-sushi/qcom/$surface_pro11_tree.dtb \
+    "$dtb_root"/linux-sushi*/qcom/$surface_pro11_tree.dtb; do
     if [[ -f $dtb ]]; then
       surface_pro11_dtb=$dtb
       break
@@ -43,8 +43,8 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,denali;
     if [[ -f $uki_config ]]; then
       cp -p "$uki_config" "$uki_tmp"
       awk -v pinned="${surface_pro11_dtb:+1}" '
-        $0 == "# BEGIN OMARCHY SURFACE PRO 11 DEVICE TREE" || (pinned && $0 == "# BEGIN OMARCHY QUALCOMM DEVICE TREES") { managed = 1; next }
-        managed && ($0 == "# END OMARCHY SURFACE PRO 11 DEVICE TREE" || $0 == "# END OMARCHY QUALCOMM DEVICE TREES") { managed = 0; next }
+        $0 == "# BEGIN SUSHI SURFACE PRO 11 DEVICE TREE" || (pinned && $0 == "# BEGIN SUSHI QUALCOMM DEVICE TREES") { managed = 1; next }
+        managed && ($0 == "# END SUSHI SURFACE PRO 11 DEVICE TREE" || $0 == "# END SUSHI QUALCOMM DEVICE TREES") { managed = 0; next }
         !managed { print }
       ' "$uki_config" >"$uki_tmp"
     else
@@ -53,10 +53,10 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,denali;
 
     if [[ -n $surface_pro11_dtb ]]; then
       {
-        echo "# BEGIN OMARCHY SURFACE PRO 11 DEVICE TREE"
+        echo "# BEGIN SUSHI SURFACE PRO 11 DEVICE TREE"
         echo "[UKI]"
         echo "DeviceTree=$surface_pro11_dtb"
-        echo "# END OMARCHY SURFACE PRO 11 DEVICE TREE"
+        echo "# END SUSHI SURFACE PRO 11 DEVICE TREE"
       } >>"$uki_tmp"
     fi
 
@@ -66,8 +66,8 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,denali;
       mv -f "$uki_tmp" "$uki_config"
       # As in dtb-uki.sh: an image's first boot rebuilds after its last step,
       # but does not watch this file.
-      if [[ -n ${OMARCHY_IMAGE_BOOT_REBUILD:-} ]]; then
-        : >"$OMARCHY_IMAGE_BOOT_REBUILD"
+      if [[ -n ${SUSHI_IMAGE_BOOT_REBUILD:-} ]]; then
+        : >"$SUSHI_IMAGE_BOOT_REBUILD"
       fi
     fi
   fi
@@ -95,8 +95,8 @@ for firmware in \
   ath12k/WCN7850/hw2.0/board.bin \
   qcom/x1e80100/X1E80100-Microsoft-Surface-Pro-11-tplg.bin; do
   for suffix in '' .zst .xz; do
-    for directory in "${OMARCHY_SURFACE_PRO11_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
-      "${OMARCHY_SURFACE_PRO11_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
+    for directory in "${SUSHI_SURFACE_PRO11_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
+      "${SUSHI_SURFACE_PRO11_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
       if [[ -f $directory/$firmware$suffix ]]; then
         FILES+=("$directory/$firmware$suffix")
         break 2
@@ -110,7 +110,7 @@ CONF
   # microsoft-surface-pro-11-support carries Wi-Fi board data, audio and camera
   # routing, iptsd turns the digitizer's reports into pen and touch input, and
   # the sensor package serves the ADSP the light sensor's configuration.
-  omarchy-pkg-add microsoft-surface-pro-11-support iptsd microsoft-surface-pro-11-sensors
+  sushi-pkg-add microsoft-surface-pro-11-support iptsd microsoft-surface-pro-11-sensors
 
   # The light sensor configuration is copied from the Windows installation,
   # which a full-disk install has already erased; it can be rerun later.

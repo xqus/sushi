@@ -4,8 +4,8 @@ Type = Package
 Target = *
 
 [Action]
-Description = Checking Omarchy update entrypoint...
+Description = Checking Sushi update entrypoint...
 When = PreTransaction
-Depends = omarchy
-Exec = /usr/local/bin/omarchy-update-pacman-guard
+Depends = sushi
+Exec = /usr/local/bin/sushi-update-pacman-guard
 AbortOnFail

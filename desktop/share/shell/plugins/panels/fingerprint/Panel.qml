@@ -10,14 +10,14 @@ import qs.Commons as Commons
 // sudo, polkit and the lock screen) after one authorization prompt, which is
 // asked before the panel shows so the two never share the screen. Once a
 // finger is registered it signs off and closes by itself; dismissing it
-// earlier stops a run in flight. omarchy-setup-security-fingerprint summons it.
+// earlier stops a run in flight. sushi-setup-security-fingerprint summons it.
 //
 // A failure the status line can't explain closes the panel and opens what the
 // commands said in a floating terminal.
 //
 // For looking at it without touching root or the reader:
-//   omarchy-shell shell summon omarchy.fingerprint '{"demo": true}'
-//   omarchy-shell shell summon omarchy.fingerprint '{"demo": "fail"}'
+//   sushi-shell shell summon sushi.fingerprint '{"demo": true}'
+//   sushi-shell shell summon sushi.fingerprint '{"demo": "fail"}'
 Item {
   id: root
 
@@ -59,7 +59,7 @@ Item {
 
   function dismiss() {
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "omarchy.fingerprint")
+      root.shell.hide((root.manifest && root.manifest.id) || "sushi.fingerprint")
     else close()
   }
 
@@ -73,12 +73,12 @@ Item {
       if (failureKind === "terminal") {
         // A reader its platform keeps off: the terminal setup explains what
         // turning it on means, asks, and carries on from there.
-        Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation",
-          "omarchy-setup-security-fingerprint --terminal"])
+        Quickshell.execDetached(["sushi-launch-floating-terminal-with-presentation",
+          "sushi-setup-security-fingerprint --terminal"])
       } else {
         // What the commands said, at the end, where the error is.
-        Quickshell.execDetached(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.omarchy.terminal",
-          "--title=Omarchy", "-e", "less", "+G", logPath])
+        Quickshell.execDetached(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "--app-id=org.sushi.terminal",
+          "--title=Sushi", "-e", "less", "+G", logPath])
       }
       // Dismissing resets the failure this handler is answering, so let the
       // change settle first.
@@ -105,7 +105,7 @@ Item {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-fingerprint"
+    WlrLayershell.namespace: "sushi-fingerprint"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.camera",
+  "id": "sushi.camera",
   "name": "Camera",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Sushi",
   "license": "MIT",
   "description": "Live webcam gamma, contrast, and saturation controls that appear only while a tuned camera is active.",
   "kinds": [

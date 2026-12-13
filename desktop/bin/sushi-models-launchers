@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Give each local model that is set up a launcher of its own, and take away those of models removed
-# omarchy:hidden=true
+# sushi:summary=Give each local model that is set up a launcher of its own, and take away those of models removed
+# sushi:hidden=true
 
 # A model set up on this machine gets a launcher beside Agent, as signing in to
 # Claude, Codex or Grok adds one: its name, its vendor's logo, and an agent
@@ -11,16 +11,16 @@
 # lists them itself.
 #
 # This makes the launchers match the models set up right now, so it is safe to
-# run at any time: omarchy-models runs it after a setup or a removal, and
+# run at any time: sushi-models runs it after a setup or a removal, and
 # the shell when a setup the agents panel started in the background has finished.
 
 APPLICATIONS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
-LOGOS="$OMARCHY_PATH/shell/plugins/agents/assets"
-PREFIX="omarchy-models-"
-STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agent-local"
+LOGOS="$SUSHI_PATH/shell/plugins/agents/assets"
+PREFIX="sushi-models-"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/agent-local"
 FALLBACK_ICONS="$STATE/icons"
-CURRENT="$HOME/.local/state/omarchy/current"
+CURRENT="$HOME/.local/state/sushi/current"
 CURRENT_ICONS="$CURRENT/icons"
 
 shopt -s nullglob
@@ -60,7 +60,7 @@ SVG
 
 mkdir -p "$APPLICATIONS" "$ICONS" "$STATE" "$FALLBACK_ICONS" "$CURRENT"
 
-# omarchy-models and the shell can both run this after the same
+# sushi-models and the shell can both run this after the same
 # setup or removal. Each removes what isn't in its own reading of the models,
 # so one at a time, from that reading to the last file removed.
 exec 9>"$STATE/launchers.lock"
@@ -69,7 +69,7 @@ flock 9
 # A reading that fails says nothing about which models are gone, so the
 # launchers stay as they are rather than all being taken away. Models still
 # downloading, or on their way out, have nothing to open yet.
-if ! status=$(omarchy-models status --json 2>/dev/null) ||
+if ! status=$(sushi-models status --json 2>/dev/null) ||
   ! jq -e '.models | type == "object"' <<<"$status" >/dev/null 2>&1; then
   echo "Couldn't read which local models are set up" >&2
   exit 1
@@ -80,7 +80,7 @@ mapfile -t models < <(jq -r '
   | select((.value.kind // "text") == "text")
   | [.key, (.value.name // .key | gsub("[[:cntrl:]]"; " ")), (.value.vendor // "local")] | @tsv' <<<"$status")
 
-# Share .icons.lock with omarchy-theme-set-icons while checking, linking, and
+# Share .icons.lock with sushi-theme-set-icons while checking, linking, and
 # pruning hicolor icon links so a concurrent icon-set switch cannot race.
 exec 7>"$CURRENT/.icons.lock"
 flock 7
@@ -96,7 +96,7 @@ for model in "${models[@]}"; do
 
   entry="$PREFIX$recipe.desktop"
   icon="$PREFIX$vendor"
-  app_id="org.omarchy.local.$recipe"
+  app_id="org.sushi.local.$recipe"
   entries[$entry]=1
 
   if [[ -z ${icons[$icon.svg]:-} ]]; then
@@ -109,7 +109,7 @@ for model in "${models[@]}"; do
       fi
       icons[$icon.svg]=1
     elif ! is_theme_icon_link "$ICONS/$icon.svg"; then
-      icon="omarchy-agent"
+      icon="sushi-agent"
     fi
   fi
 
@@ -118,14 +118,14 @@ for model in "${models[@]}"; do
 Version=1.0
 Name=$name
 Comment=Start a coding agent on $name, running on this machine
-Exec=omarchy-agent --local-model $recipe --app-id=$app_id
+Exec=sushi-agent --local-model $recipe --app-id=$app_id
 Icon=$icon
-X-Omarchy-Titlebar-Icon=$icon-logo
+X-Sushi-Titlebar-Icon=$icon-logo
 StartupWMClass=$app_id
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new
 ENTRY
   chmod 644 "$APPLICATIONS/$entry.tmp"
   mv -f "$APPLICATIONS/$entry.tmp" "$APPLICATIONS/$entry"

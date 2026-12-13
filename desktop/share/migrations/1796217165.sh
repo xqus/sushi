@@ -1,13 +1,13 @@
 echo "Tune T2 Mac fan curve to stay quiet under bursty loads"
 
-if ! omarchy-hw-pci 106b:1801 106b:1802; then
+if ! sushi-hw-pci 106b:1801 106b:1802; then
   exit 0
 fi
 
 fan_conf=/etc/t2fand.conf
 [[ ! -L $fan_conf && -f $fan_conf && -r $fan_conf ]] || exit 0
 
-# Only replace Omarchy's unmodified 55/75 linear default so custom curves and
+# Only replace Sushi's unmodified 55/75 linear default so custom curves and
 # multi-fan configs such as Mac Pro stay untouched.
 old_default=$(cat <<'EOF'
 [Fan1]

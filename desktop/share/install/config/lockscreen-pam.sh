@@ -1,1 +1,1 @@
-omarchy-apply-lock
+sushi-apply-lock

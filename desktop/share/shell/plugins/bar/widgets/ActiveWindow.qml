@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "omarchy.active-window"
+  moduleName: "sushi.active-window"
 
 
   readonly property var toplevel: ToplevelManager.activeToplevel

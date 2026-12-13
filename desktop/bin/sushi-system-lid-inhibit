@@ -1,22 +1,22 @@
 #!/bin/bash
 
-# omarchy:summary=Keep logind from suspending on lid close while a display it misses is in use
-# omarchy:group=system
-# omarchy:hidden=true
+# sushi:summary=Keep logind from suspending on lid close while a display it misses is in use
+# sushi:group=system
+# sushi:hidden=true
 
 # systemd-logind treats a closed lid as docked only when an external display is
 # on a connector type it lists (HDMI, DisplayPort, DVI, VGA...). USB-C displays
 # arrive on "USB" connectors on Apple Silicon, and on "Unknown" ones from drivers
 # with no type for theirs (nvidia-drm before 615.78.08-3 on the N1x). Left alone,
 # logind suspends a laptop still in use on one. Holding its handle-lid-switch
-# inhibitor while such a display is in use leaves the lid to Omarchy's
+# inhibitor while such a display is in use leaves the lid to Sushi's
 # clamshell handling, as HandleLidSwitchDocked=ignore would. Once released, a
 # lid that is still shut suspends at once: logind rechecks a closed lid after
 # every event.
 
-UNIT="omarchy-lid-inhibit.service"
-drm_path="${OMARCHY_DRM_PATH:-/sys/class/drm}"
-cgroup_path="${OMARCHY_CGROUP_PATH:-/proc/self/cgroup}"
+UNIT="sushi-lid-inhibit.service"
+drm_path="${SUSHI_DRM_PATH:-/sys/class/drm}"
+cgroup_path="${SUSHI_CGROUP_PATH:-/proc/self/cgroup}"
 
 # Connected connectors of the external types logind does not count, by the name
 # Hyprland gives them (card2-USB-2 is USB-2). DVI-A and Composite are on its
@@ -67,7 +67,7 @@ fi
 # Only where logind would ignore a docked lid is there anything to stand in for.
 # An unanswered query changes nothing, for the same reason as above.
 wanted=0
-if (( in_use )) && omarchy-hw-laptop; then
+if (( in_use )) && sushi-hw-laptop; then
   docked_action=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
     org.freedesktop.login1.Manager HandleLidSwitchDocked 2>/dev/null) || exit 0
   [[ -n $docked_action ]] || exit 0
@@ -92,10 +92,10 @@ if (( wanted )); then
   if ! held; then
     mapfile -t bind < <(watcher_binding)
     systemd-run --user --quiet --collect --unit="$UNIT" \
-      --description="Omarchy clamshell lid inhibitor" \
+      --description="Sushi clamshell lid inhibitor" \
       --property=PartOf=graphical-session.target "${bind[@]}" \
       systemd-inhibit --no-ask-password --what=handle-lid-switch --mode=block \
-      --who=Omarchy --why="External display in use" sleep infinity
+      --who=Sushi --why="External display in use" sleep infinity
   fi
 elif held; then
   systemctl --user stop "$UNIT"

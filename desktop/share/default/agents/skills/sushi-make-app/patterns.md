@@ -1,4 +1,4 @@
-# Omarchy App Layout Patterns
+# Sushi App Layout Patterns
 
 Read this before laying out a window with more than one thing in it. The window below is a two-pane app (a list on the left, the selected item on the right), with a second mode, a dialog that asks for a name, an empty state, and keyboard control. It builds from the scaffold, passes qmllint, and renders as intended; copy the parts you need and rename them for the app. Its data is a `ListModel` so it stands alone; in an app, the list's `model` is a property on `backend`.
 
@@ -14,7 +14,7 @@ The traps it avoids, each of which has cost an agent an hour:
 - `padding` exists on controls (`Label`, `Popup`, `Control`), not on `Rectangle` or `Item`.
 - **A `highlighted` button's label can't be read on every accent** in Material's own color: give it a `contentItem` `Label` in `theme.accentForeground`, as the starter's Count button does.
 
-Check a layout by looking at it in each of its modes: `omarchy agent look app -- ./build/<name>` shows the window as it opens, and `--keys "Down Return"` presses keys through the window's `Shortcut`s first.
+Check a layout by looking at it in each of its modes: `sushi agent look app -- ./build/<name>` shows the window as it opens, and `--keys "Down Return"` presses keys through the window's `Shortcut`s first.
 
 ```qml
 import QtQuick
@@ -44,7 +44,7 @@ ApplicationWindow {
 
     ListModel {
         id: marks
-        ListElement { title: "Omarchy manual"; note: "Everything about the desktop, from hotkeys to themes, in one long page that is worth reading once from top to bottom." }
+        ListElement { title: "Sushi manual"; note: "Everything about the desktop, from hotkeys to themes, in one long page that is worth reading once from top to bottom." }
         ListElement { title: "Hyprland wiki"; note: "Window rules, variables and dispatchers." }
         ListElement { title: "Qt Quick Layouts"; note: "RowLayout, ColumnLayout and GridLayout size their children through Layout.* attached properties." }
     }

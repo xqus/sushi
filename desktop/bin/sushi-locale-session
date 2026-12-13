@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Shared helpers for generating locales and handing them to the session (source this, don't run it).
-# omarchy:hidden=true
+# sushi:summary=Shared helpers for generating locales and handing them to the session (source this, don't run it).
+# sushi:hidden=true
 
-# Sourced by omarchy-language (Setup > Region > Language) and omarchy-region-formats
+# Sourced by sushi-language (Setup > Region > Language) and sushi-region-formats
 # (Setup > Region > Formats).
 
 locale_generated() {
@@ -15,18 +15,18 @@ locale_generated() {
 }
 
 # Generating a locale is the one step that needs root. The helper does it from
-# a registry code alone, at the path etc/sudoers.d/omarchy-locale-generate
-# names, so the passwordless rule matches even where $OMARCHY_PATH points at a
+# a registry code alone, at the path etc/sudoers.d/sushi-locale-generate
+# names, so the passwordless rule matches even where $SUSHI_PATH points at a
 # checkout; without the package (a bare dev checkout) the checkout's own copy
 # runs, behind a password prompt.
-generator=/usr/local/bin/omarchy-locale-generate
-[[ -x $generator ]] || generator=$OMARCHY_PATH/bin/omarchy-locale-generate
+generator=/usr/local/bin/sushi-locale-generate
+[[ -x $generator ]] || generator=$SUSHI_PATH/bin/sushi-locale-generate
 
 # True when sudo would run the helper for this code without a password. `sudo
 # -l` alone only says a command is permitted, which the blanket %wheel rule
 # answers yes to; the long listing prints the matched entry's tags, so
 # !authenticate is the grant and nothing else. Under -n it prompts for
-# nothing, so a machine whose omarchy-settings predates the grant falls
+# nothing, so a machine whose sushi-settings predates the grant falls
 # through to a prompt instead of failing.
 generator_is_passwordless() {
   sudo -n -l -l "$generator" "$1" 2>/dev/null | grep -q '!authenticate'
@@ -67,5 +67,5 @@ apply_session_env() {
   for assignment in "$@"; do
     hyprctl eval "hl.env(\"${assignment%%=*}\", \"${assignment#*=}\", true)" >/dev/null 2>&1 || return 0
   done
-  omarchy-restart-shell >/dev/null 2>&1 || true
+  sushi-restart-shell >/dev/null 2>&1 || true
 }

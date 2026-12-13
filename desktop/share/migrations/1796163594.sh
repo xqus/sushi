@@ -1,15 +1,15 @@
-echo "Play the Omarchy welcome tune the first time cliamp opens"
+echo "Play the Sushi welcome tune the first time cliamp opens"
 
-omarchy-cmd-present cliamp || exit 0
+sushi-cmd-present cliamp || exit 0
 
 # cliamp makes its config directory on its first launch, so one that is
 # missing means cliamp was never opened. Anyone who has opened it is left alone.
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/cliamp"
 [[ ! -e $config_dir && ! -L $config_dir ]] || exit 0
 
-shipped="$OMARCHY_PATH/config/cliamp/config.toml"
+shipped="$SUSHI_PATH/config/cliamp/config.toml"
 if [[ ! -f $shipped ]]; then
-  echo "Waiting for omarchy-settings to ship $shipped"
+  echo "Waiting for sushi-settings to ship $shipped"
   exit 75
 fi
 

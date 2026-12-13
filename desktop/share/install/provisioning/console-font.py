@@ -1,5 +1,5 @@
 #!/usr/bin/python
-"""Terminus for the setup console, plus the half blocks the Omarchy logo needs,
+"""Terminus for the setup console, plus the half blocks the Sushi logo needs,
 drawn in the slots of ŉ and ₧, which nothing setup prints uses.
 
 Usage: console-font.py <terminus .psf[.gz]> <output .psf> [<art> [<text>...]]

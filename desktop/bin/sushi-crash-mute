@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Silence crash notifications for one program, or list what is silenced
-# omarchy:args=[--] [<program>] [on|off|toggle]
-# omarchy:examples=omarchy crash mute | omarchy crash mute hyprland | omarchy crash mute /usr/bin/hyprland | omarchy crash mute hyprland off
+# sushi:summary=Silence crash notifications for one program, or list what is silenced
+# sushi:args=[--] [<program>] [on|off|toggle]
+# sushi:examples=sushi crash mute | sushi crash mute hyprland | sushi crash mute /usr/bin/hyprland | sushi crash mute hyprland off
 
-# The flag omarchy-crash-watch reads before announcing a crash. Muting is per
+# The flag sushi-crash-watch reads before announcing a crash. Muting is per
 # program; Trigger > Toggle > Crash Capture is the switch for all of them.
 
 set -uo pipefail
 
-readonly MUTES="$HOME/.local/state/omarchy/toggles/crash-ignore"
+readonly MUTES="$HOME/.local/state/sushi/toggles/crash-ignore"
 
 usage() {
-  echo "Usage: omarchy crash mute [--] [<program>] [on|off|toggle]" >&2
+  echo "Usage: sushi crash mute [--] [<program>] [on|off|toggle]" >&2
 }
 
 # Only regular files, because that is all the watcher honours: anything else in
@@ -32,7 +32,7 @@ list() {
 }
 
 # A program may be named -h, and the router answers that with its own help
-# before this ever runs. `omarchy crash mute -- -h` is the way through.
+# before this ever runs. `sushi crash mute -- -h` is the way through.
 [[ ${1:-} == "--" ]] && shift
 
 if (($# == 0)); then
@@ -62,11 +62,11 @@ case "$action" in
     ;;
 esac
 
-omarchy-toggle "crash-ignore/$program" "$action" || exit 1
+sushi-toggle "crash-ignore/$program" "$action" || exit 1
 
 # Report what is now true rather than what was asked for: the flag is what the
 # watcher reads, and a toggle does not say which way it went.
-if omarchy-toggle-enabled "crash-ignore/$program"; then
+if sushi-toggle-enabled "crash-ignore/$program"; then
   echo "Muted crash notifications for $program."
 else
   echo "Crash notifications for $program are back on."

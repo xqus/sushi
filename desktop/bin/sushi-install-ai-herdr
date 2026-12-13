@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Herdr desktop app from its official installer
+# sushi:summary=Install the Herdr desktop app from its official installer
 
 set -euo pipefail
 
@@ -20,25 +20,25 @@ sh "$installer"
 
 # Herdr's installer copies its own SVG onto scalable/apps/herdr-app.svg, which
 # follows an active icon-set symlink and overwrites current/icons/herdr-app.svg.
-omarchy-theme-set-icons || true
+sushi-theme-set-icons || true
 
 # An updated user's current theme may have been staged before this template existed.
-if [[ ! -f $HOME/.local/state/omarchy/current/theme/herdr-app.json ]]; then
-  omarchy-theme-refresh
+if [[ ! -f $HOME/.local/state/sushi/current/theme/herdr-app.json ]]; then
+  sushi-theme-refresh
 fi
 
 # Give the app the same keys as the terminal herdr before it first opens.
-omarchy-refresh-herdr-app
+sushi-refresh-herdr-app
 
 echo "Opening Herdr..."
 setsid uwsm-app -- "$HOME/.local/bin/herdr-app" >/dev/null 2>&1 &
 
 # Herdr picks a theme only through its running window, which creates Herdr's
-# home on first launch. Wait for it to answer, then select Omarchy's palette.
+# home on first launch. Wait for it to answer, then select Sushi's palette.
 echo "Matching Herdr to the current theme..."
 themed=0
 for (( attempt = 0; attempt < 60; attempt++ )); do
-  if omarchy-theme-set-herdr-app --activate 2>/dev/null; then
+  if sushi-theme-set-herdr-app --activate 2>/dev/null; then
     themed=1
     break
   fi
@@ -46,7 +46,7 @@ for (( attempt = 0; attempt < 60; attempt++ )); do
 done
 
 if (( themed == 0 )); then
-  echo "Herdr didn't answer in time. Pick Omarchy in its theme picker to match your theme."
+  echo "Herdr didn't answer in time. Pick Sushi in its theme picker to match your theme."
 fi
 
 echo ""

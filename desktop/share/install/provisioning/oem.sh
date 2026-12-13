@@ -1,85 +1,85 @@
 # What an OEM put on this machine for its first owner: its name, a logo, a
 # tagline and a colour for the screen setup opens on, and an agreement to
-# accept, under that logo again, as setup's last question. The ISO lays them down in /etc/omarchy/oem from the
+# accept, under that logo again, as setup's last question. The ISO lays them down in /etc/sushi/oem from the
 # bundle its build was given, checked there: the logo fits setup's column and
 # is drawn with characters the console font has, and no text carries control
-# characters. Sourced by first-boot owner setup (omarchy-provision-owner),
+# characters. Sourced by first-boot owner setup (sushi-provision-owner),
 # after setup-form.sh.
 #
-#   omarchy_oem_load   sets OMARCHY_OEM_NAME, _TAGLINE, _COLOR, _LOGO, _EULA and
+#   sushi_oem_load   sets SUSHI_OEM_NAME, _TAGLINE, _COLOR, _LOGO, _EULA and
 #                      _EULA_TITLE, each empty where the bundle has none
-#   omarchy_oem_eula   shows the agreement: 0 accepted, OMARCHY_FORM_BACK on
-#                      Esc, OMARCHY_FORM_SIGNAL on Ctrl+C, OMARCHY_OEM_DECLINED
+#   sushi_oem_eula   shows the agreement: 0 accepted, SUSHI_FORM_BACK on
+#                      Esc, SUSHI_FORM_SIGNAL on Ctrl+C, SUSHI_OEM_DECLINED
 #                      when it is declined
 #
 # Callers supply measure_terminal and clear_logo, and the PADDING_LEFT,
 # LOGO_WIDTH (the column's width) and LOGO_HEIGHT they draw with.
 
-OMARCHY_OEM_DECLINED=3
-OMARCHY_OEM_INTERRUPTED=0
+SUSHI_OEM_DECLINED=3
+SUSHI_OEM_INTERRUPTED=0
 
 # The console the agreement is read and answered on.
-omarchy_oem_tty=${OMARCHY_OEM_TTY:-/dev/tty}
+sushi_oem_tty=${SUSHI_OEM_TTY:-/dev/tty}
 
-omarchy_oem_load() {
-  local dir=${OMARCHY_OEM_DIR:-/etc/omarchy/oem}
-  OMARCHY_OEM_NAME="" OMARCHY_OEM_TAGLINE="" OMARCHY_OEM_COLOR=""
-  OMARCHY_OEM_LOGO="" OMARCHY_OEM_EULA="" OMARCHY_OEM_EULA_TITLE=""
+sushi_oem_load() {
+  local dir=${SUSHI_OEM_DIR:-/etc/sushi/oem}
+  SUSHI_OEM_NAME="" SUSHI_OEM_TAGLINE="" SUSHI_OEM_COLOR=""
+  SUSHI_OEM_LOGO="" SUSHI_OEM_EULA="" SUSHI_OEM_EULA_TITLE=""
   [[ -r $dir/oem.json ]] || return 0
 
   {
-    IFS= read -r OMARCHY_OEM_NAME
-    IFS= read -r OMARCHY_OEM_TAGLINE
-    IFS= read -r OMARCHY_OEM_COLOR
-    IFS= read -r OMARCHY_OEM_EULA_TITLE
+    IFS= read -r SUSHI_OEM_NAME
+    IFS= read -r SUSHI_OEM_TAGLINE
+    IFS= read -r SUSHI_OEM_COLOR
+    IFS= read -r SUSHI_OEM_EULA_TITLE
   } < <(jq -r '[.name, .tagline, .color, .eula_title] | map(. // "" | tostring | gsub("[[:cntrl:]]"; " ")) | .[]' \
     "$dir/oem.json" 2>/dev/null) || true
 
-  [[ $OMARCHY_OEM_COLOR =~ ^#[0-9A-Fa-f]{6}$ ]] || OMARCHY_OEM_COLOR=""
-  [[ ! -s $dir/logo.txt ]] || OMARCHY_OEM_LOGO=$dir/logo.txt
-  [[ ! -s $dir/eula.txt ]] || OMARCHY_OEM_EULA=$dir/eula.txt
+  [[ $SUSHI_OEM_COLOR =~ ^#[0-9A-Fa-f]{6}$ ]] || SUSHI_OEM_COLOR=""
+  [[ ! -s $dir/logo.txt ]] || SUSHI_OEM_LOGO=$dir/logo.txt
+  [[ ! -s $dir/eula.txt ]] || SUSHI_OEM_EULA=$dir/eula.txt
 }
 
-# One key from the console, by name, in OMARCHY_OEM_KEY. Empty when none came
+# One key from the console, by name, in SUSHI_OEM_KEY. Empty when none came
 # within the wait, which is when the caller looks for a console that resized.
 # Ctrl+C is the one key that is not read: bash's read turns the console's
-# signals back on, so it arrives as the SIGINT omarchy_oem_eula traps.
-omarchy_oem_read_key() {
+# signals back on, so it arrives as the SIGINT sushi_oem_eula traps.
+sushi_oem_read_key() {
   local key="" sequence="" complete='^[[O][0-9;]*[A-Za-z~]$'
-  OMARCHY_OEM_KEY=""
-  IFS= read -rsN1 -t 0.25 key 2>/dev/null <"$omarchy_oem_tty" || true
-  if ((OMARCHY_OEM_INTERRUPTED)); then
-    OMARCHY_OEM_INTERRUPTED=0
-    OMARCHY_OEM_KEY=interrupt
+  SUSHI_OEM_KEY=""
+  IFS= read -rsN1 -t 0.25 key 2>/dev/null <"$sushi_oem_tty" || true
+  if ((SUSHI_OEM_INTERRUPTED)); then
+    SUSHI_OEM_INTERRUPTED=0
+    SUSHI_OEM_KEY=interrupt
     return 0
   fi
 
   case $key in
     "") ;;
-    $'\n' | $'\r') OMARCHY_OEM_KEY=enter ;;
-    $'\t') OMARCHY_OEM_KEY=tab ;;
-    ' ') OMARCHY_OEM_KEY=pagedown ;;
+    $'\n' | $'\r') SUSHI_OEM_KEY=enter ;;
+    $'\t') SUSHI_OEM_KEY=tab ;;
+    ' ') SUSHI_OEM_KEY=pagedown ;;
     $'\033')
       # Esc by itself, or the start of what an arrow or paging key sends.
       while [[ ! $sequence =~ $complete ]] && ((${#sequence} < 8)); do
-        IFS= read -rsN1 -t 0.05 key 2>/dev/null <"$omarchy_oem_tty" || break
+        IFS= read -rsN1 -t 0.05 key 2>/dev/null <"$sushi_oem_tty" || break
         sequence+=$key
       done
       case $sequence in
-        "") OMARCHY_OEM_KEY=escape ;;
-        "[A" | "OA") OMARCHY_OEM_KEY=up ;;
-        "[B" | "OB") OMARCHY_OEM_KEY=down ;;
-        "[C" | "OC") OMARCHY_OEM_KEY=right ;;
-        "[D" | "OD") OMARCHY_OEM_KEY=left ;;
-        "[5~") OMARCHY_OEM_KEY=pageup ;;
-        "[6~") OMARCHY_OEM_KEY=pagedown ;;
-        "[1~" | "[7~" | "[H" | "OH") OMARCHY_OEM_KEY=home ;;
-        "[4~" | "[8~" | "[F" | "OF") OMARCHY_OEM_KEY=end ;;
-        "[Z") OMARCHY_OEM_KEY=tab ;;
-        *) OMARCHY_OEM_KEY=other ;;
+        "") SUSHI_OEM_KEY=escape ;;
+        "[A" | "OA") SUSHI_OEM_KEY=up ;;
+        "[B" | "OB") SUSHI_OEM_KEY=down ;;
+        "[C" | "OC") SUSHI_OEM_KEY=right ;;
+        "[D" | "OD") SUSHI_OEM_KEY=left ;;
+        "[5~") SUSHI_OEM_KEY=pageup ;;
+        "[6~") SUSHI_OEM_KEY=pagedown ;;
+        "[1~" | "[7~" | "[H" | "OH") SUSHI_OEM_KEY=home ;;
+        "[4~" | "[8~" | "[F" | "OF") SUSHI_OEM_KEY=end ;;
+        "[Z") SUSHI_OEM_KEY=tab ;;
+        *) SUSHI_OEM_KEY=other ;;
       esac
       ;;
-    *) OMARCHY_OEM_KEY=other ;;
+    *) SUSHI_OEM_KEY=other ;;
   esac
 }
 
@@ -88,35 +88,35 @@ omarchy_oem_read_key() {
 # arrows move between the answers, Return gives the one in focus. gum has no
 # widget that scrolls text above a question, so this draws its own in gum
 # confirm's look.
-omarchy_oem_eula() {
-  local title=${OMARCHY_OEM_EULA_TITLE:-} prompt accept decline hint rule
+sushi_oem_eula() {
+  local title=${SUSHI_OEM_EULA_TITLE:-} prompt accept decline hint rule
   local -a lines=()
   local width=$((LOGO_WIDTH - 4)) total height=3 max=0 offset=0 focus=accept status=0
   local size drawn=unset rows base=2 left=1 right=1 i row thumb thumb_at bar interrupt_trap
 
-  [[ -n $title ]] || title=$(omarchy_form_text ownerSetup.eulaTitle "$OMARCHY_OEM_NAME")
-  prompt=$(omarchy_form_text ownerSetup.eulaPrompt)
-  accept=$(omarchy_form_text ownerSetup.eulaAccept)
-  decline=$(omarchy_form_text ownerSetup.eulaDecline)
-  hint=$(omarchy_form_text ownerSetup.eulaScroll)
+  [[ -n $title ]] || title=$(sushi_form_text ownerSetup.eulaTitle "$SUSHI_OEM_NAME")
+  prompt=$(sushi_form_text ownerSetup.eulaPrompt)
+  accept=$(sushi_form_text ownerSetup.eulaAccept)
+  decline=$(sushi_form_text ownerSetup.eulaDecline)
+  hint=$(sushi_form_text ownerSetup.eulaScroll)
 
-  mapfile -t lines < <(tr -d '\r' <"$OMARCHY_OEM_EULA" | expand -t 4 |
+  mapfile -t lines < <(tr -d '\r' <"$SUSHI_OEM_EULA" | expand -t 4 |
     LC_ALL=C.UTF-8 fold -s -w "$width" | sed 's/[[:space:]]*$//')
   total=${#lines[@]}
   printf -v rule '%*s' "$((LOGO_WIDTH - 2))" ''
   rule=${rule// /─}
 
   # Ctrl+C is an answer here, as it is to gum's own widgets, not the end of setup.
-  OMARCHY_OEM_INTERRUPTED=0
+  SUSHI_OEM_INTERRUPTED=0
   interrupt_trap=$(trap -p INT)
-  trap 'OMARCHY_OEM_INTERRUPTED=1' INT
+  trap 'SUSHI_OEM_INTERRUPTED=1' INT
   printf '\033[?25l'
   # Keys typed ahead answer nothing here: a second Return meant for the review
   # would accept an agreement nobody saw.
-  while IFS= read -rsN1 -t 0.01 _ 2>/dev/null <"$omarchy_oem_tty"; do :; done
+  while IFS= read -rsN1 -t 0.01 _ 2>/dev/null <"$sushi_oem_tty"; do :; done
 
   while true; do
-    size=$(stty size 2>/dev/null <"$omarchy_oem_tty") || size=""
+    size=$(stty size 2>/dev/null <"$sushi_oem_tty") || size=""
     if [[ $size != "$drawn" ]]; then
       drawn=$size
       rows=${size%% *}
@@ -167,8 +167,8 @@ omarchy_oem_eula() {
       printf '   %s     \033[30;42m   %s   \033[0m' "$accept" "$decline"
     fi
 
-    omarchy_oem_read_key
-    case $OMARCHY_OEM_KEY in
+    sushi_oem_read_key
+    case $SUSHI_OEM_KEY in
       up) offset=$((offset - 1)) ;;
       down) offset=$((offset + 1)) ;;
       pageup) offset=$((offset - height + 1)) ;;
@@ -179,11 +179,11 @@ omarchy_oem_eula() {
         if [[ $focus == "accept" ]]; then focus=decline; else focus=accept; fi
         ;;
       enter)
-        [[ $focus == "accept" ]] || status=$OMARCHY_OEM_DECLINED
+        [[ $focus == "accept" ]] || status=$SUSHI_OEM_DECLINED
         break
         ;;
-      escape) status=$OMARCHY_FORM_BACK; break ;;
-      interrupt) status=$OMARCHY_FORM_SIGNAL; break ;;
+      escape) status=$SUSHI_FORM_BACK; break ;;
+      interrupt) status=$SUSHI_FORM_SIGNAL; break ;;
     esac
     ((offset >= 0)) || offset=0
     ((offset <= max)) || offset=$max

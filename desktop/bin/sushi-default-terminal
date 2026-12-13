@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default terminal used by xdg-terminal-exec
-# omarchy:args=[alacritty|foot|ghostty|kitty]
-# omarchy:examples=omarchy default terminal ghostty | omarchy default terminal kitty
+# sushi:summary=Set the default terminal used by xdg-terminal-exec
+# sushi:args=[alacritty|foot|ghostty|kitty]
+# sushi:examples=sushi default terminal ghostty | sushi default terminal kitty
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -20,7 +20,7 @@ terminal_binary_for_desktop_id() {
   esac
 }
 
-# Fast-path reading Omarchy's xdg-terminals.list directly in bash when called
+# Fast-path reading Sushi's xdg-terminals.list directly in bash when called
 # without args (the menu guard hot path), avoiding xdg-terminal-exec's ~15ms
 # shell scan for the standard config.
 fast_default_terminal() {
@@ -73,16 +73,16 @@ foot) terminal="foot"; desktop_id="foot.desktop"; name="Foot"; glyph= ;;
 ghostty) terminal="ghostty"; desktop_id="com.mitchellh.ghostty.desktop"; name="Ghostty"; glyph= ;;
 kitty) terminal="kitty"; desktop_id="kitty.desktop"; name="Kitty"; glyph= ;;
 *)
-  echo "Usage: omarchy-default-terminal <alacritty|foot|ghostty|kitty>"
+  echo "Usage: sushi-default-terminal <alacritty|foot|ghostty|kitty>"
   exit 1
   ;;
 esac
 
-if omarchy-cmd-missing "$terminal"; then
+if sushi-cmd-missing "$terminal"; then
   if [[ $installing == "false" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-terminal --install "$terminal"
+    exec sushi-launch-floating-terminal-with-presentation sushi-default-terminal --install "$terminal"
   else
-    omarchy-install-terminal "$terminal" || exit 1
+    sushi-install-terminal "$terminal" || exit 1
   fi
 fi
 
@@ -92,4 +92,4 @@ cat >~/.config/xdg-terminals.list <<EOF
 $desktop_id
 EOF
 
-omarchy-notification-send -g $glyph "$(omarchy-i18n default.terminalSet "$name")"
+sushi-notification-send -g $glyph "$(sushi-i18n default.terminalSet "$name")"

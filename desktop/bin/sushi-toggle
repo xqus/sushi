@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle Omarchy features between enabled and disabled
-# omarchy:args=<flag-name> [toggle|on|off]
+# sushi:summary=Toggle Sushi features between enabled and disabled
+# sushi:args=<flag-name> [toggle|on|off]
 
 if (($# < 1)); then
-  echo "Usage: omarchy-toggle <flag-name> [toggle|on|off]" >&2
+  echo "Usage: sushi-toggle <flag-name> [toggle|on|off]" >&2
   exit 1
 fi
 
 FLAG_NAME="$1"
 ACTION="${2:-toggle}"
-FLAG="$HOME/.local/state/omarchy/toggles/$FLAG_NAME"
+FLAG="$HOME/.local/state/sushi/toggles/$FLAG_NAME"
 
 enable() {
   mkdir -p "$(dirname "$FLAG")"
@@ -36,7 +36,7 @@ case "$ACTION" in
     disable
     ;;
   *)
-    echo "Usage: omarchy-toggle <flag-name> [toggle|on|off]" >&2
+    echo "Usage: sushi-toggle <flag-name> [toggle|on|off]" >&2
     exit 1
     ;;
 esac

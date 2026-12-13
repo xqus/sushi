@@ -70,7 +70,7 @@ BarIndicator {
 
   function refresh() {
     if (!root.bar || statusProc.running) return
-    statusProc.command = ["omarchy-capture-screenrecording", "--status"]
+    statusProc.command = ["sushi-capture-screenrecording", "--status"]
     statusProc.running = true
   }
 
@@ -115,7 +115,7 @@ BarIndicator {
 
   onPressed: function() {
     if (root.bar) {
-      root.bar.run(root.recording ? "omarchy-capture-screenrecording --stop-recording" : "omarchy-menu toggle trigger.capture.screenrecord")
+      root.bar.run(root.recording ? "sushi-capture-screenrecording --stop-recording" : "sushi-menu toggle trigger.capture.screenrecord")
     }
   }
 }

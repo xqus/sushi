@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle nightlight screen temperature
-# omarchy:args=[--status]
-# omarchy:examples=omarchy toggle nightlight
+# sushi:summary=Toggle nightlight screen temperature
+# sushi:args=[--status]
+# sushi:examples=sushi toggle nightlight
 
 ON_TEMP=4000
 OFF_TEMP=6500
@@ -39,7 +39,7 @@ fi
 # Ensure hyprsunset is running. One a few seconds old may still be booting,
 # such as one started at login, so it counts as just started too.
 STARTING=false
-if ! omarchy-runs-hyprsunset; then
+if ! sushi-runs-hyprsunset; then
   setsid uwsm-app -- hyprsunset &
   STARTING=true
 elif (( $(ps -o etimes= -p "$(pgrep -nx hyprsunset)" 2>/dev/null || echo 0) < 3 )); then
@@ -73,4 +73,4 @@ if (( TARGET_TEMP == OFF_TEMP )); then
   hyprctl hyprsunset identity >/dev/null 2>&1
 fi
 
-omarchy-shell -q nightlight refresh
+sushi-shell -q nightlight refresh

@@ -1,21 +1,21 @@
 #!/bin/bash
 
-# omarchy:summary=Apply the current theme to GNOME color mode and icon settings
-# omarchy:hidden=true
+# sushi:summary=Apply the current theme to GNOME color mode and icon settings
+# sushi:hidden=true
 
 # gsettings needs a user DBus session. During ISO installs this command can be
-# reached from arch-chroot while applying the initial Omarchy theme; defer until
+# reached from arch-chroot while applying the initial Sushi theme; defer until
 # the user has a real session instead of emitting dconf warnings.
 if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
   exit 0
 fi
 
-THEME_DIR=$HOME/.local/state/omarchy/current/theme
+THEME_DIR=$HOME/.local/state/sushi/current/theme
 COLORS_FILE="$THEME_DIR/colors.toml"
 
-# omarchy-theme-color resolves mode from colors.toml (`mode = "light"`), a
+# sushi-theme-color resolves mode from colors.toml (`mode = "light"`), a
 # legacy light.mode marker beside it, or background luminance for user themes.
-mode=$(omarchy-theme-color --file "$COLORS_FILE" mode)
+mode=$(sushi-theme-color --file "$COLORS_FILE" mode)
 
 current_dconf=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
 set_if_changed() {

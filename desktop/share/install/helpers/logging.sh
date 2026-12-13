@@ -1,51 +1,51 @@
-omarchy_log_to_stdout() {
-  [[ ${OMARCHY_LOG_TO_STDOUT:-} == "1" || -z ${OMARCHY_INSTALL_LOG_FILE:-} ]]
+sushi_log_to_stdout() {
+  [[ ${SUSHI_LOG_TO_STDOUT:-} == "1" || -z ${SUSHI_INSTALL_LOG_FILE:-} ]]
 }
 
-omarchy_log_line() {
-  if omarchy_log_to_stdout; then
+sushi_log_line() {
+  if sushi_log_to_stdout; then
     echo "$1"
   else
-    echo "$1" >>"$OMARCHY_INSTALL_LOG_FILE"
+    echo "$1" >>"$SUSHI_INSTALL_LOG_FILE"
   fi
 }
 
-omarchy_log_timestamp() {
+sushi_log_timestamp() {
   printf -v "$1" '%(%Y-%m-%d %H:%M:%S)T' -1
 }
 
 start_install_log() {
   local start_time
 
-  if ! omarchy_log_to_stdout; then
-    mkdir -p "$(dirname "$OMARCHY_INSTALL_LOG_FILE")"
-    touch "$OMARCHY_INSTALL_LOG_FILE"
-    chmod 666 "$OMARCHY_INSTALL_LOG_FILE" 2>/dev/null || true
+  if ! sushi_log_to_stdout; then
+    mkdir -p "$(dirname "$SUSHI_INSTALL_LOG_FILE")"
+    touch "$SUSHI_INSTALL_LOG_FILE"
+    chmod 666 "$SUSHI_INSTALL_LOG_FILE" 2>/dev/null || true
   fi
 
-  omarchy_log_timestamp start_time
-  export OMARCHY_START_TIME="${OMARCHY_START_TIME:-$start_time}"
-  export OMARCHY_START_EPOCH="${OMARCHY_START_EPOCH:-$EPOCHSECONDS}"
+  sushi_log_timestamp start_time
+  export SUSHI_START_TIME="${SUSHI_START_TIME:-$start_time}"
+  export SUSHI_START_EPOCH="${SUSHI_START_EPOCH:-$EPOCHSECONDS}"
 
-  omarchy_log_line "=== Omarchy Setup Started: $OMARCHY_START_TIME ==="
+  sushi_log_line "=== Sushi Setup Started: $SUSHI_START_TIME ==="
 }
 
 stop_install_log() {
   local end_time end_epoch duration mins secs
-  omarchy_log_timestamp end_time
+  sushi_log_timestamp end_time
   end_epoch=$EPOCHSECONDS
 
-  omarchy_log_line "=== Omarchy Setup Completed: $end_time ==="
+  sushi_log_line "=== Sushi Setup Completed: $end_time ==="
 
-  if [[ -n ${OMARCHY_START_EPOCH:-} ]]; then
-    duration=$((end_epoch - OMARCHY_START_EPOCH))
+  if [[ -n ${SUSHI_START_EPOCH:-} ]]; then
+    duration=$((end_epoch - SUSHI_START_EPOCH))
     mins=$((duration / 60))
     secs=$((duration % 60))
-    omarchy_log_line "Omarchy setup: ${mins}m ${secs}s"
+    sushi_log_line "Sushi setup: ${mins}m ${secs}s"
   fi
 }
 
-omarchy_leaf_platform() {
+sushi_leaf_platform() {
   local -n _platform_out="$2"
 
   case "$1" in
@@ -124,35 +124,35 @@ omarchy_leaf_platform() {
   esac
 }
 
-omarchy_skip_leaf() {
-  local install_root="${OMARCHY_INSTALL:-}"
+sushi_skip_leaf() {
+  local install_root="${SUSHI_INSTALL:-}"
   [[ -n $install_root ]] || return 1
   local rel="${1#"${install_root%/}/"}"
   local required=""
 
-  omarchy_leaf_platform "$rel" required || return 1
+  sushi_leaf_platform "$rel" required || return 1
 
-  if [[ -z ${_omarchy_hw_platform:-} ]]; then
-    if ! omarchy-hw-aarch64; then
-      _omarchy_hw_platform=x86
+  if [[ -z ${_sushi_hw_platform:-} ]]; then
+    if ! sushi-hw-aarch64; then
+      _sushi_hw_platform=x86
     else
-      _omarchy_hw_platform=$(omarchy-hw-platform 2>/dev/null || echo aarch64)
+      _sushi_hw_platform=$(sushi-hw-platform 2>/dev/null || echo aarch64)
     fi
   fi
 
-  [[ $_omarchy_hw_platform != "$required" ]]
+  [[ $_sushi_hw_platform != "$required" ]]
 }
 
 run_logged() {
   local script="$1"
   local exit_code errexit_was_set=0 ts
 
-  if omarchy_skip_leaf "$script"; then
+  if sushi_skip_leaf "$script"; then
     return 0
   fi
 
-  omarchy_log_timestamp ts
-  omarchy_log_line "[$ts] Starting: $script"
+  sushi_log_timestamp ts
+  sushi_log_line "[$ts] Starting: $script"
 
   case $- in
     *e*)
@@ -162,26 +162,26 @@ run_logged() {
   esac
 
   local runner=(bash -eE)
-  if [[ ${OMARCHY_INSTALL_DEBUG:-} == "1" ]]; then
+  if [[ ${SUSHI_INSTALL_DEBUG:-} == "1" ]]; then
     runner=(bash -x -eE)
   fi
 
-  if omarchy_log_to_stdout; then
+  if sushi_log_to_stdout; then
     PS4='+ ${BASH_SOURCE[0]##*/}:${LINENO}:${FUNCNAME[0]:-main}: ' \
       "${runner[@]}" -c 'source "$1"' bash "$script" </dev/null 2>&1
   else
     PS4='+ ${BASH_SOURCE[0]##*/}:${LINENO}:${FUNCNAME[0]:-main}: ' \
-      "${runner[@]}" -c 'source "$1"' bash "$script" </dev/null >>"$OMARCHY_INSTALL_LOG_FILE" 2>&1
+      "${runner[@]}" -c 'source "$1"' bash "$script" </dev/null >>"$SUSHI_INSTALL_LOG_FILE" 2>&1
   fi
 
   exit_code=$?
   (( errexit_was_set )) && set -e
 
-  omarchy_log_timestamp ts
+  sushi_log_timestamp ts
   if (( exit_code == 0 )); then
-    omarchy_log_line "[$ts] Completed: $script"
+    sushi_log_line "[$ts] Completed: $script"
   else
-    omarchy_log_line "[$ts] Failed: $script (exit code: $exit_code)"
+    sushi_log_line "[$ts] Failed: $script (exit code: $exit_code)"
   fi
 
   return $exit_code

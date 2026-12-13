@@ -9,8 +9,8 @@ echo "Keep the legacy Super + Ctrl + X dictation toggle ahead of the new agents 
 # is changed; bindings written by hand are left as written, like any personal
 # binding that shares a key with a new default.
 bindings="$HOME/.config/hypr/bindings.lua"
-legacy='  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")'
+legacy='  o.bind("SUPER + CTRL + X", "Toggle dictation", "sushi-dictation toggle")'
 
 if [[ -f $bindings ]] && grep -qxF "$legacy" "$bindings"; then
-  sed -i --follow-symlinks 's/^  o\.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")$/  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")/' "$bindings"
+  sed -i --follow-symlinks 's/^  o\.bind("SUPER + CTRL + X", "Toggle dictation", "sushi-dictation toggle")$/  o.rebind("SUPER + CTRL + X", "Toggle dictation", "sushi-dictation toggle")/' "$bindings"
 fi

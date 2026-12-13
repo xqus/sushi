@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Set the default browser for Omarchy and XDG handlers
-# omarchy:args=[chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird]
-# omarchy:examples=omarchy default browser firefox | omarchy default browser brave
+# sushi:summary=Set the default browser for Sushi and XDG handlers
+# sushi:args=[chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird]
+# sushi:examples=sushi default browser firefox | sushi default browser brave
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -11,7 +11,7 @@ if [[ ${1:-} == "--install" ]]; then
 fi
 
 if (($# == 0)); then
-  current_browser=$(omarchy-cmd-default-browser)
+  current_browser=$(sushi-cmd-default-browser)
   case "$current_browser" in
   chromium.desktop) echo "chromium" ;;
   google-chrome.desktop) echo "chrome" ;;
@@ -36,32 +36,32 @@ firefox) browser="firefox"; command="firefox"; desktop_id="firefox.desktop"; nam
 zen) browser="zen"; command="zen-browser"; desktop_id="zen.desktop"; name="Zen"; glyph=󰖟 ;;
 ladybird) browser="ladybird"; command="ladybird"; desktop_id="org.ladybird.Ladybird.desktop"; name="Ladybird"; glyph= ;;
 *)
-  echo "Usage: omarchy-default-browser <chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
+  echo "Usage: sushi-default-browser <chromium|chrome|brave|brave-origin|edge|firefox|zen|ladybird>"
   exit 1
   ;;
 esac
 
-if omarchy-cmd-missing "$command"; then
+if sushi-cmd-missing "$command"; then
   if [[ $installing == "false" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-browser --install "$browser"
+    exec sushi-launch-floating-terminal-with-presentation sushi-default-browser --install "$browser"
   else
-    omarchy-install-browser "$browser" || exit 1
+    sushi-install-browser "$browser" || exit 1
   fi
-elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! omarchy-install-browser-extensions --check "$browser"; then
+elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! sushi-install-browser-extensions --check "$browser"; then
   # The bundled extensions reach each browser through copies taken at setup,
   # which go stale when an extension or its id changes. Chrome's copy is a
   # root-owned policy, so repair it where a sudo prompt can be answered.
   if [[ $installing == "false" && $browser == "chrome" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-browser --install "$browser"
+    exec sushi-launch-floating-terminal-with-presentation sushi-default-browser --install "$browser"
   else
     [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
-    omarchy-install-browser-extensions "$browser" || exit 1
+    sushi-install-browser-extensions "$browser" || exit 1
   fi
 fi
 
 # xdg-settings checks what it set by reading the handler back, which the
-# desktop-specific list would answer with omarchy-browser.desktop, so it must
+# desktop-specific list would answer with sushi-browser.desktop, so it must
 # only see mimeapps.list, where the browser itself is kept.
 env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
 
-omarchy-notification-send -g $glyph "$(omarchy-i18n default.browserSet "$name")"
+sushi-notification-send -g $glyph "$(sushi-i18n default.browserSet "$name")"

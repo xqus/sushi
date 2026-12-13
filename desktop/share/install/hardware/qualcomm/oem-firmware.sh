@@ -1,5 +1,5 @@
 # Snapdragon firmware an OEM signs for one board (audio and compute DSP, GPU,
-# video), from the omarchy-pkgs package made for that machine.
+# video), from the sushi-pkgs package made for that machine.
 #
 # Each package provides qcom-firmware-<folder> for the firmware folders it
 # fills. The folders come from the firmware the device tree still lacks and
@@ -11,14 +11,14 @@
 # brought in. This runs before qualcomm/firmware.sh, which copies from Windows
 # only what is still missing.
 
-if omarchy-hw-aarch64-qualcomm; then
-  manifest=${OMARCHY_QCOM_FIRMWARE_MANIFEST:-/var/lib/omarchy/qcom-firmware/manifest}
+if sushi-hw-aarch64-qualcomm; then
+  manifest=${SUSHI_QCOM_FIRMWARE_MANIFEST:-/var/lib/sushi/qcom-firmware/manifest}
   while IFS= read -r folder; do
     name="qcom-firmware-${folder#qcom/}"
     name=${name//\//-}
     name=${name,,}
     if ! pacman -T "$name" >/dev/null && package=$(pacman -Sp --print-format %n "$name" 2>/dev/null); then
-      omarchy-pkg-add "$package"
+      sushi-pkg-add "$package"
     fi
   done < <(
     {

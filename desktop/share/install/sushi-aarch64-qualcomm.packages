@@ -1,5 +1,5 @@
-# Qualcomm (Snapdragon) additions, composed after omarchy-base.packages and
-# omarchy-aarch64.packages (omarchy-pkg-defaults aarch64-qualcomm): what every
+# Qualcomm (Snapdragon) additions, composed after sushi-base.packages and
+# sushi-aarch64.packages (sushi-pkg-defaults aarch64-qualcomm): what every
 # Snapdragon laptop runs, which install/hardware/qualcomm/ and vulkan.sh also
 # install.
 linux-firmware-qcom
@@ -9,7 +9,7 @@ qcom-firmware-extract
 systemd-ukify
 # systemd's stub with header room for every device tree's section; Arch Linux
 # ARM's holds about 119 trees.
-systemd-stub-omarchy
+systemd-stub-sushi
 # Adreno GPUs.
 vulkan-freedreno
 # The cameras run through libcamera, and apps reach them through this PipeWire

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a formatted battery status string with percentage and power draw/charge.
-# omarchy:args=[--shell]
+# sushi:summary=Returns a formatted battery status string with percentage and power draw/charge.
+# sushi:args=[--shell]
 
 shell_output=false
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
-sleep_run_dir="${OMARCHY_SLEEP_RUN_DIR:-/run/omarchy}"
-battery_state_dir="${OMARCHY_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/battery}"
+power_supply_path="${SUSHI_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+sleep_run_dir="${SUSHI_SLEEP_RUN_DIR:-/run/sushi}"
+battery_state_dir="${SUSHI_BATTERY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sushi/battery}"
 
 case "${1:-}" in
   "")
@@ -15,12 +15,12 @@ case "${1:-}" in
     shell_output=true
     ;;
   *)
-    echo "Usage: omarchy-battery-status [--shell]" >&2
+    echo "Usage: sushi-battery-status [--shell]" >&2
     exit 2
     ;;
 esac
 
-# Durations and the status line read in the Omarchy language; the --shell
+# Durations and the status line read in the Sushi language; the --shell
 # time feeds the power panel, which shows it as-is.
 # The power reading is joined with no-break spaces so a longer language wraps
 # the line between its parts rather than inside "13.1W / 53Wh".
@@ -29,11 +29,11 @@ format_duration() {
   if [[ -z $minutes ]] || (( minutes <= 0 )); then
     return
   elif (( minutes < 60 )); then
-    omarchy-i18n battery.durationMinutes "$minutes"
+    sushi-i18n battery.durationMinutes "$minutes"
   elif (( minutes % 60 == 0 )); then
-    omarchy-i18n battery.durationHours "$(( minutes / 60 ))"
+    sushi-i18n battery.durationHours "$(( minutes / 60 ))"
   else
-    omarchy-i18n battery.durationHoursMinutes "$(( minutes / 60 ))" "$(( minutes % 60 ))"
+    sushi-i18n battery.durationHoursMinutes "$(( minutes / 60 ))" "$(( minutes % 60 ))"
   fi
 }
 
@@ -267,7 +267,7 @@ if [[ $shell_output == "true" ]]; then
     [[ -n $upower_threshold_start ]] && printf 'limit_start\t%s\n' "$upower_threshold_start"
   fi
 
-  # Last sleep drain telemetry written by /usr/lib/systemd/system-sleep/omarchy-sleep-stats.
+  # Last sleep drain telemetry written by /usr/lib/systemd/system-sleep/sushi-sleep-stats.
   last_sleep_file="$sleep_run_dir/last-sleep"
   if [[ -r $last_sleep_file ]]; then
     s_mode="" s_dur="" s_ac="0" s_dpct="" s_pct_hr="" s_w="" s_s0ix=""
@@ -312,33 +312,33 @@ elif [[ $ac_online == "true" ]] && (( percentage >= 100 )); then
   fi
 fi
 
-parts=("$(omarchy-i18n battery.statusLabel "$percentage")")
+parts=("$(sushi-i18n battery.statusLabel "$percentage")")
 
 if [[ $charge_holding == "true" ]]; then
   if [[ -n $threshold_start && $threshold_start != $threshold_end ]]; then
-    threshold_label="$(omarchy-i18n --number "$threshold_start")-$(omarchy-i18n --number "$threshold_end")%"
+    threshold_label="$(sushi-i18n --number "$threshold_start")-$(sushi-i18n --number "$threshold_end")%"
   else
-    threshold_label="$(omarchy-i18n --number "$threshold_end")%"
+    threshold_label="$(sushi-i18n --number "$threshold_end")%"
   fi
 
-  parts+=("$(omarchy-i18n battery.holdingAt "$threshold_label")")
+  parts+=("$(sushi-i18n battery.holdingAt "$threshold_label")")
 elif [[ $battery_full == "true" ]]; then
-  parts+=("$(omarchy-i18n battery.fullyCharged)")
+  parts+=("$(sushi-i18n battery.fullyCharged)")
 elif [[ -n $time_remaining && $state == "charging" ]]; then
-  parts+=("$(omarchy-i18n battery.toFull "$time_remaining")")
+  parts+=("$(sushi-i18n battery.toFull "$time_remaining")")
 elif [[ -n $time_remaining ]]; then
-  parts+=("$(omarchy-i18n battery.timeLeft "$time_remaining")")
+  parts+=("$(sushi-i18n battery.timeLeft "$time_remaining")")
 fi
 
 # The power reading shows its numbers in the language's own way, with an arrow
 # for the direction of a live draw.
 capacity_reading=""
-(( ${capacity:-0} > 0 )) && capacity_reading="$(omarchy-i18n --number "$capacity")Wh"
+(( ${capacity:-0} > 0 )) && capacity_reading="$(sushi-i18n --number "$capacity")Wh"
 if [[ $charge_holding == "false" && $battery_full == "false" && $charge_idle == "false" ]]; then
   if [[ $state == "charging" ]]; then
-    draw=" $(omarchy-i18n --number "$power_rate")W"
+    draw=" $(sushi-i18n --number "$power_rate")W"
   else
-    draw=" $(omarchy-i18n --number "$power_rate")W"
+    draw=" $(sushi-i18n --number "$power_rate")W"
   fi
 
   if [[ -n $capacity_reading ]]; then

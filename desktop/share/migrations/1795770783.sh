@@ -1,12 +1,12 @@
 echo "Keep balanced power profile on balance_performance when on battery"
 
-dropin=/etc/tmpfiles.d/omarchy-power-profiles.conf
+dropin=/etc/tmpfiles.d/sushi-power-profiles.conf
 state_file=/var/lib/power-profiles-daemon/state.ini
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of sushi-settings: stay pending until the
 # drop-in lands so fresh state resets keep battery_aware=false too.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for sushi-settings to ship $dropin"
   exit 75
 fi
 

@@ -1,3 +1,3 @@
-if omarchy-hw-asus-rog; then
-  OMARCHY_PKG_DEFER=1 omarchy-pkg-add asusctl
+if sushi-hw-asus-rog; then
+  SUSHI_PKG_DEFER=1 sushi-pkg-add asusctl
 fi

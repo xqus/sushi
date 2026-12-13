@@ -5,7 +5,7 @@ import qs.Commons
 
 BarWidget {
   id: root
-  moduleName: "omarchy.microphone"
+  moduleName: "sushi.microphone"
 
 
   readonly property var source: Pipewire.defaultAudioSource
@@ -60,8 +60,8 @@ BarWidget {
     onPressed: function(b) {
       if (b === Qt.MiddleButton) {
         if (!root.bar) return
-        if (!root.bar.shell || typeof root.bar.shell.toggle !== "function" || !root.bar.shell.toggle("omarchy.audio", "{}"))
-          root.bar.run("omarchy-shell shell toggle omarchy.audio")
+        if (!root.bar.shell || typeof root.bar.shell.toggle !== "function" || !root.bar.shell.toggle("sushi.audio", "{}"))
+          root.bar.run("sushi-shell shell toggle sushi.audio")
       } else {
         root.toggleMute()
       }

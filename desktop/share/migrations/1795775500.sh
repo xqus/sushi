@@ -1,6 +1,6 @@
 echo "Enable Wi-Fi power save on Intel Meteor Lake CNVi Wi-Fi 6E (AX211)"
 
-if ! omarchy-hw-pci 8086:7e40; then
+if ! sushi-hw-pci 8086:7e40; then
   exit 0
 fi
 
@@ -8,8 +8,8 @@ if [[ -f /etc/NetworkManager/conf.d/zz-intel-ax211-wifi-powersave.conf ]]; then
   exit 0
 fi
 
-sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail -c '
-  source "$OMARCHY_PATH/install/hardware/intel/fix-ax211-wifi-powersave.sh"
+sudo env PATH="$PATH" SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail -c '
+  source "$SUSHI_PATH/install/hardware/intel/fix-ax211-wifi-powersave.sh"
   nmcli general reload conf >/dev/null 2>&1 || true
 
   # NetworkManager only applies wifi.powersave when a connection activates, so

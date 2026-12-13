@@ -1,10 +1,10 @@
-echo "Move Anduril BlueChip camera relay and tunings to userland (omarchy-camera-tuning)"
+echo "Move Anduril BlueChip camera relay and tunings to userland (sushi-camera-tuning)"
 
-if ! omarchy-camera-tuning match >/dev/null 2>&1 || ! omarchy-pkg-present anduril-bluechip-support; then
+if ! sushi-camera-tuning match >/dev/null 2>&1 || ! sushi-pkg-present anduril-bluechip-support; then
   exit 0
 fi
 
-# Stop the legacy system relay/guard units before disabling them: omarchy-update
+# Stop the legacy system relay/guard units before disabling them: sushi-update
 # upgrades packages before running migrations, so anduril-bluechip-support 1-7
 # may have already deleted the unit files (making `disable --now` fail before
 # stopping a still-running daemon).
@@ -21,8 +21,8 @@ fi
 sudo systemctl daemon-reload 2>/dev/null || true
 
 # Carry over any user-customized gamma/contrast/saturation values from the old
-# /etc/v4l2-relayd.d/bluechip.conf (or its .pacsave) into ~/.config/omarchy/camera.conf.
-override_file="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/camera.conf"
+# /etc/v4l2-relayd.d/bluechip.conf (or its .pacsave) into ~/.config/sushi/camera.conf.
+override_file="${XDG_CONFIG_HOME:-$HOME/.config}/sushi/camera.conf"
 if [[ ! -e $override_file ]]; then
   for legacy in /etc/v4l2-relayd.d/bluechip.conf.pacsave /etc/v4l2-relayd.d/bluechip.conf; do
     [[ -r $legacy ]] || continue
@@ -42,7 +42,7 @@ if [[ ! -e $override_file ]]; then
   done
 fi
 
-if ! omarchy-camera-tuning on; then
-  echo "Camera tuning not applied yet. After logging in, run: omarchy camera tuning on" >&2
+if ! sushi-camera-tuning on; then
+  echo "Camera tuning not applied yet. After logging in, run: sushi camera tuning on" >&2
   exit 1
 fi

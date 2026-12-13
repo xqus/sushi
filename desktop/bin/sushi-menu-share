@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Share clipboard, files, or folders with LocalSend
-# omarchy:group=share
-# omarchy:name=
-# omarchy:args=<clipboard|file|folder> [path...]
-# omarchy:examples=omarchy share clipboard | omarchy share file ~/Downloads/example.txt
+# sushi:summary=Share clipboard, files, or folders with LocalSend
+# sushi:group=share
+# sushi:name=
+# sushi:args=<clipboard|file|folder> [path...]
+# sushi:examples=sushi share clipboard | sushi share file ~/Downloads/example.txt
 
 if (($# == 0)); then
-  echo "Usage: omarchy-menu-share [clipboard|file|folder]"
+  echo "Usage: sushi-menu-share [clipboard|file|folder]"
   exit 1
 fi
 
@@ -22,18 +22,18 @@ elif (($# > 0)); then
   FILE_ARRAY=("$@")
 else
   if [[ $MODE == "folder" ]]; then
-    select_args=(--title "$(omarchy-i18n share.folderTitle)" --directory)
+    select_args=(--title "$(sushi-i18n share.folderTitle)" --directory)
   else
-    select_args=(--title "$(omarchy-i18n share.filesTitle)" --multiple)
+    select_args=(--title "$(sushi-i18n share.filesTitle)" --multiple)
   fi
 
   # Command substitution so the chooser's exit status survives: reading it
   # through a process substitution reports success for a chooser that never
   # opened, which is indistinguishable here from someone deciding not to share.
-  picked=$(omarchy-file-select "${select_args[@]}") || status=$?
+  picked=$(sushi-file-select "${select_args[@]}") || status=$?
 
   if ((${status:-0} > 1)); then
-    omarchy-notification-send -g "" -u critical "$(omarchy-i18n share.couldNot)" "$(omarchy-i18n share.chooserClosed)"
+    sushi-notification-send -g "" -u critical "$(sushi-i18n share.couldNot)" "$(sushi-i18n share.chooserClosed)"
     exit 1
   fi
 

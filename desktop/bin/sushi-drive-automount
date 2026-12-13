@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Automount removable drives and prompt to unlock encrypted ones
-# omarchy:hidden=true
+# sushi:summary=Automount removable drives and prompt to unlock encrypted ones
+# sushi:hidden=true
 
 # Lightweight UDisks2 event watcher replacing udiskie (~23 MiB Python) with
 # gdbus monitor + bash (~1.8 MiB). Mounts removable filesystems with
 # HintAuto=true and HintIgnore=false (following CryptoBackingDevice for
 # unlocked LUKS cleartext devices), and delegates locked LUKS partitions to
-# omarchy-drive-unlock.
+# sushi-drive-unlock.
 
 set -uo pipefail
 
@@ -77,7 +77,7 @@ handle_block_device() {
       org.freedesktop.UDisks2.Encrypted CleartextDevice 2>/dev/null
   ); then
     if [[ $cleartext == 'o "/"' ]]; then
-      omarchy-drive-unlock "$dev" >/dev/null 2>&1 &
+      sushi-drive-unlock "$dev" >/dev/null 2>&1 &
     fi
   fi
 }

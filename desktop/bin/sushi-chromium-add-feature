@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Add a feature to --enable-features in the user's Chrome and Chromium flags files
-# omarchy:args=<feature>
-# omarchy:hidden=true
+# sushi:summary=Add a feature to --enable-features in the user's Chrome and Chromium flags files
+# sushi:args=<feature>
+# sushi:hidden=true
 
 set -euo pipefail
 
 feature=${1:-}
 if [[ ! $feature =~ ^[A-Za-z0-9]+$ ]]; then
-  echo "Usage: omarchy-chromium-add-feature <feature>" >&2
+  echo "Usage: sushi-chromium-add-feature <feature>" >&2
   exit 1
 fi
 

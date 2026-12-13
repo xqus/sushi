@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Print the OEM Windows product key stored in firmware
-# omarchy:requires-sudo=true
+# sushi:summary=Print the OEM Windows product key stored in firmware
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
-MSDM=${OMARCHY_MSDM_PATH:-/sys/firmware/acpi/tables/MSDM}
+MSDM=${SUSHI_MSDM_PATH:-/sys/firmware/acpi/tables/MSDM}
 
 if [[ ! -e $MSDM ]]; then
   echo "No Windows license key found in firmware." >&2
@@ -25,7 +25,7 @@ extract_key() {
 }
 
 key=""
-if omarchy-cmd-present strings; then
+if sushi-cmd-present strings; then
   key=$(read_msdm strings | extract_key) || true
 fi
 

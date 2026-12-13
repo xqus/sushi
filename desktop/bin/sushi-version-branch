@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Print the active Omarchy dev-link git branch
-# omarchy:hidden=true
+# sushi:summary=Print the active Sushi dev-link git branch
+# sushi:hidden=true
 
-omarchy_path=${OMARCHY_PATH:-/usr/local/share/desktop}
-omarchy_path=${omarchy_path%/}
+sushi_path=${SUSHI_PATH:-/usr/local/share/desktop}
+sushi_path=${sushi_path%/}
 
-[[ $omarchy_path != "/usr/local/share/desktop" ]] || exit 1
+[[ $sushi_path != "/usr/local/share/desktop" ]] || exit 1
 
-branch=$(git -C "$omarchy_path" branch --show-current 2>/dev/null || true)
+branch=$(git -C "$sushi_path" branch --show-current 2>/dev/null || true)
 if [[ -z $branch ]]; then
-  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+  hash=$(git -C "$sushi_path" rev-parse --short HEAD 2>/dev/null || true)
   [[ -n $hash ]] || exit 1
   branch="detached@$hash"
 fi

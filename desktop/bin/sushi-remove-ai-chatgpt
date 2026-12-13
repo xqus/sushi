@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Remove the ChatGPT desktop app along with its configuration and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove the ChatGPT desktop app along with its configuration and caches.
+# sushi:requires-sudo=true
 
 set -e
 
@@ -10,7 +10,7 @@ set -e
 pkill -x ChatGPT || true
 
 echo "Removing ChatGPT Desktop..."
-omarchy-pkg-drop openai-codex-desktop
+sushi-pkg-drop openai-codex-desktop
 
 # Not ~/.cache/codex-runtimes: the Codex CLI resolves its own runtime under
 # there, and it ships in a different package that survives this one.

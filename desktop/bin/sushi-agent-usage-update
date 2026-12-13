@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Regenerate the AI agent usage data files
-# omarchy:args=[--force] [--limits-only] [--except <agent>] [agent...]
-# omarchy:examples=omarchy agent usage-update | omarchy agent usage-update claude | omarchy agent usage-update --except codex
+# sushi:summary=Regenerate the AI agent usage data files
+# sushi:args=[--force] [--limits-only] [--except <agent>] [agent...]
+# sushi:examples=sushi agent usage-update | sushi agent usage-update claude | sushi agent usage-update --except codex
 
-# Each omarchy-agent-usage-<agent> collector prints one display-ready JSON
-# record; this writes them to ~/.local/state/omarchy/agents/usage/ where the
+# Each sushi-agent-usage-<agent> collector prints one display-ready JSON
+# record; this writes them to ~/.local/state/sushi/agents/usage/ where the
 # agents panel watches them. Adding an agent is adding a collector — the
 # panel picks up any record that appears here.
 
-USAGE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage"
+USAGE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/agents/usage"
 mkdir -p "$USAGE_DIR"
 
 flags=()
@@ -52,7 +52,7 @@ collect() {
   chrt --idle -p 0 $BASHPID 2>/dev/null
   ionice -c 3 -p $BASHPID 2>/dev/null
   if ! record=$("$collector" "${flags[@]}") || [[ -z $record ]] || ! jq -e . >/dev/null 2>&1 <<<"$record"; then
-    echo "omarchy-agent-usage-update: $agent collector failed" >&2
+    echo "sushi-agent-usage-update: $agent collector failed" >&2
     return 1
   fi
   tmp=$(mktemp "$USAGE_DIR/.$agent.XXXXXX")
@@ -62,24 +62,24 @@ collect() {
 
 # Accounts can be signed in to someone else since they were added; the
 # records name them from the registry, so bring it up to date first.
-accounts_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/accounts"
+accounts_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/agents/accounts"
 if [[ -d $accounts_dir ]]; then
-  "$OMARCHY_PATH/bin/omarchy-agent-account-state" refresh
+  "$SUSHI_PATH/bin/sushi-agent-account-state" refresh
 fi
 
 # Collectors forced together read the Codex rollouts they share once between
 # them, whenever each gets to them, by knowing when this refresh began.
 # EPOCHREALTIME uses the locale's decimal separator, a comma in many.
-export OMARCHY_AGENT_USAGE_REFRESH_AT=${EPOCHREALTIME/,/.}
+export SUSHI_AGENT_USAGE_REFRESH_AT=${EPOCHREALTIME/,/.}
 
 # Every collector re-scans local session stores, and all of them at once pin
 # every core for the whole scan, so they take turns, two at a time.
 max_jobs=2
 
 pids=()
-for collector in "$OMARCHY_PATH"/bin/omarchy-agent-usage-*; do
+for collector in "$SUSHI_PATH"/bin/sushi-agent-usage-*; do
   [[ -x $collector ]] || continue
-  agent="${collector##*/omarchy-agent-usage-}"
+  agent="${collector##*/sushi-agent-usage-}"
   [[ $agent == "update" ]] && continue
   wanted "$agent" || continue
   # wait -n only frees a slot; each status is read from its own pid below.
@@ -98,7 +98,7 @@ done
 # Fresh limits are when an account near a limit gets announced.
 for agent in claude codex grok; do
   if wanted "$agent" && [[ -f $accounts_dir/$agent.json ]]; then
-    "$OMARCHY_PATH/bin/omarchy-agent-account-state" alert "$agent"
+    "$SUSHI_PATH/bin/sushi-agent-account-state" alert "$agent"
   fi
 done
 

@@ -2,9 +2,9 @@
 Version=1.0
 Name=Terminal
 Comment=Open the default terminal
-Exec=omarchy-launch-terminal
-Icon=omarchy-terminal
+Exec=sushi-launch-terminal
+Icon=sushi-terminal
 Terminal=false
 Type=Application
 Categories=System;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

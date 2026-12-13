@@ -1,4 +1,4 @@
-# The installer and first-boot owner setup (omarchy-provision-owner) are drawn
+# The installer and first-boot owner setup (sushi-provision-owner) are drawn
 # in kmscon: real fonts in place of the console's one bitmap font, so both read
 # the same on every machine and in Chinese, Japanese and Korean too. The ISO
 # vendors this very file beside its copy of setup-form.sh, so an install and
@@ -6,23 +6,23 @@
 #
 # kmscon takes its keyboard layout and its font once, at its start. Both
 # callers ask for a layout and a language, so they have kmscon started again
-# once either changes what kmscon was started with: OMARCHY_KMSCON_XKB and
-# OMARCHY_KMSCON_FACE, which the command it runs finds in its environment
-# beside OMARCHY_KMSCON=1.
+# once either changes what kmscon was started with: SUSHI_KMSCON_XKB and
+# SUSHI_KMSCON_FACE, which the command it runs finds in its environment
+# beside SUSHI_KMSCON=1.
 #
-#   omarchy_keymap_xkb <keymap>      XKB "layout model variant options" for a
+#   sushi_keymap_xkb <keymap>      XKB "layout model variant options" for a
 #                                    console keymap, us for one nobody knows,
 #                                    and US first for one with no Latin letters
-#   omarchy_kmscon_face <lang>       the font family Han characters are drawn in
-#   omarchy_kmscon <log> <keymap> <lang> <#rrggbb or ""> <command...>
+#   sushi_kmscon_face <lang>       the font family Han characters are drawn in
+#   sushi_kmscon <log> <keymap> <lang> <#rrggbb or ""> <command...>
 #       run command in kmscon on this VT; returns when kmscon ends
-#   omarchy_kmscon_cell_size <log>   "<width> <height>" of the cell kmscon
+#   sushi_kmscon_cell_size <log>   "<width> <height>" of the cell kmscon
 #                                    last started with, in pixels, or nothing
 #
-# omarchy_keymap_xkb reads the XKB layouts of the form's keymaps that systemd's
-# kbd-model-map lacks from omarchy_keymap_xkb_extra in setup-form.sh, sourcing
+# sushi_keymap_xkb reads the XKB layouts of the form's keymaps that systemd's
+# kbd-model-map lacks from sushi_keymap_xkb_extra in setup-form.sh, sourcing
 # the sibling file when the caller has not already.
-if ! declare -F omarchy_keymap_xkb_extra >/dev/null; then
+if ! declare -F sushi_keymap_xkb_extra >/dev/null; then
   # shellcheck source=setup-form.sh
   source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/setup-form.sh"
 fi
@@ -37,17 +37,17 @@ fi
 # screen start in US for it too, with the layout a click away
 # (default/splash/layouts), and so does the desktop, so a password typed as
 # kmscon starts types at each of them.
-omarchy_keymap_xkb() {
+sushi_keymap_xkb() {
   local keymap=${1:-us} layout="" model=- variant=- options=-
   local i moved=0 us_variant="" others="" other_variants=""
   local -a layouts variants
 
-  if ! read -r layout variant options < <(omarchy_keymap_xkb_extra "$keymap"); then
+  if ! read -r layout variant options < <(sushi_keymap_xkb_extra "$keymap"); then
     read -r layout model variant options < <(awk -v k="$keymap" '$1 == k { print $2, $3, $4, $5; exit }' /usr/share/systemd/kbd-model-map 2>/dev/null) || true
   fi
   layout=${layout:-us}
 
-  # omarchy_hooks.conf's list. Serbian Latin (rs with a latin variant) types
+  # sushi_hooks.conf's list. Serbian Latin (rs with a latin variant) types
   # Latin letters, so kmscon keeps it native.
   local first_variant=${variant%%,*}
   [[ ${layout%%,*} == "rs" && $first_variant == latin* && $first_variant != latinunicode* ]] ||
@@ -76,7 +76,7 @@ omarchy_keymap_xkb() {
 
 # Han characters take a different form in each CJK language, and Noto's
 # collection carries every one of them: draw them as the language writes them.
-omarchy_kmscon_face() {
+sushi_kmscon_face() {
   case $1 in
     ja) printf 'Noto Sans Mono CJK JP' ;;
     ko) printf 'Noto Sans Mono CJK KR' ;;
@@ -90,7 +90,7 @@ omarchy_kmscon_face() {
 # spans under half the screen, as it did there. At least 44 rows (a row is 1.33
 # of the height), so an ultrawide panel is sized by its height, and never under
 # 14 px, which a small screen stays readable at.
-omarchy_kmscon_font_size() {
+sushi_kmscon_font_size() {
   local w h size
   { IFS=, read -r w h </sys/class/graphics/fb0/virtual_size; } 2>/dev/null || { w=1280 h=800; }
   size=$((w / 108))
@@ -101,11 +101,11 @@ omarchy_kmscon_font_size() {
 
 # kmscon logs the cell its font makes each time it starts ("font_pango: Using
 # [...] size 14 -> cell size 8x19"); the terminal it runs can't ask.
-omarchy_kmscon_cell_size() {
+sushi_kmscon_cell_size() {
   sed -n 's/.* cell size \([1-9][0-9]*\)x\([1-9][0-9]*\)$/\1 \2/p' "$1" 2>/dev/null | tail -n 1
 }
 
-omarchy_kmscon() {
+sushi_kmscon() {
   local log=$1 keymap=$2 language=$3 color=${4#\#}
   local layout model variant options bright_red="247, 118, 142"
   shift 4
@@ -114,10 +114,10 @@ omarchy_kmscon() {
   [[ $color =~ ^[0-9a-fA-F]{6}$ ]] && bright_red="$((16#${color:0:2})), $((16#${color:2:2})), $((16#${color:4:2}))"
 
   (
-    export OMARCHY_KMSCON=1 OMARCHY_KMSCON_XKB OMARCHY_KMSCON_FACE
-    OMARCHY_KMSCON_XKB=$(omarchy_keymap_xkb "$keymap")
-    OMARCHY_KMSCON_FACE=$(omarchy_kmscon_face "$language")
-    read -r layout model variant options <<<"$OMARCHY_KMSCON_XKB"
+    export SUSHI_KMSCON=1 SUSHI_KMSCON_XKB SUSHI_KMSCON_FACE
+    SUSHI_KMSCON_XKB=$(sushi_keymap_xkb "$keymap")
+    SUSHI_KMSCON_FACE=$(sushi_kmscon_face "$language")
+    read -r layout model variant options <<<"$SUSHI_KMSCON_XKB"
     [[ $model == "-" ]] && model=""
     [[ $variant == "-" ]] && variant=""
     [[ $options == "-" ]] && options=""
@@ -136,7 +136,7 @@ omarchy_kmscon() {
     # Keep i915drmfb on DRM: kmscon's fbdev backend issues no flush ioctls on
     # i915's direct GEM mmap, so eDP PSR panels stop repainting. kmscon
     # 10.1.3 fixes the DRM EBUSY redraw bug instead.
-    local fb_name=${OMARCHY_KMSCON_FB_NAME-}
+    local fb_name=${SUSHI_KMSCON_FB_NAME-}
     if [[ -z $fb_name && -r /sys/class/graphics/fb0/name ]]; then
       read -r fb_name </sys/class/graphics/fb0/name 2>/dev/null || true
     fi
@@ -154,8 +154,8 @@ omarchy_kmscon() {
       --no-mouse \
       --dpms-timeout=0 \
       --font-engine=pango \
-      --font-name="JetBrainsMono Nerd Font,$OMARCHY_KMSCON_FACE,monospace" \
-      --font-size="$(omarchy_kmscon_font_size)" \
+      --font-name="JetBrainsMono Nerd Font,$SUSHI_KMSCON_FACE,monospace" \
+      --font-size="$(sushi_kmscon_font_size)" \
       --xkb-layout="$layout" \
       ${model:+--xkb-model="$model"} \
       ${variant:+--xkb-variant="$variant"} \

@@ -2,11 +2,11 @@
 Version=1.0
 Name=Qwen Code
 Comment=Start Qwen Code in a terminal
-Exec=omarchy-agent --agent qwen --app-id=org.omarchy.qwen
-Icon=omarchy-agent-qwen
-X-Omarchy-Titlebar-Icon=omarchy-agent-qwen-logo
-StartupWMClass=org.omarchy.qwen
+Exec=sushi-agent --agent qwen --app-id=org.sushi.qwen
+Icon=sushi-agent-qwen
+X-Sushi-Titlebar-Icon=sushi-agent-qwen-logo
+StartupWMClass=org.sushi.qwen
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

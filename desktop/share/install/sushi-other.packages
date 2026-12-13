@@ -1,7 +1,7 @@
 # Hardware-specific and optional packages installed by install/hardware/*.
-# Read by omarchy-iso when building the offline mirror; not baked into the
-# root image (unlike omarchy-base.packages). Packages built for aarch64 only
-# live in omarchy-other-aarch64.packages.
+# Read by sushi-iso when building the offline mirror; not baked into the
+# root image (unlike sushi-base.packages). Packages built for aarch64 only
+# live in sushi-other-aarch64.packages.
 
 # GPU drivers and hardware video acceleration
 intel-media-driver
@@ -14,9 +14,9 @@ vulkan-radeon
 amdsmi
 rocminfo
 rocm-smi-lib
-linux-omarchy-nvidia-open
+linux-sushi-nvidia-open
 nvidia-utils
-linux-omarchy-nvidia-580xx
+linux-sushi-nvidia-580xx
 nvidia-580xx-dkms
 nvidia-580xx-utils
 nvidia-container-toolkit
@@ -27,12 +27,12 @@ thermald
 sof-firmware
 intel-ipu7-camera
 intel-ipu7-drivers-dkms
-linux-omarchy-ipu7
+linux-sushi-ipu7
 
 # Audio and camera plumbing (installed when hardware needs them)
 lsp-plugins-lv2
 pipewire-libcamera
-linux-omarchy-v4l2loopback
+linux-sushi-v4l2loopback
 v4l2loopback-dkms
 v4l2loopback-utils
 v4l2-relayd
@@ -61,11 +61,11 @@ dell-xps-touchpad-haptics
 qmk-hid
 
 # Razer
-linux-omarchy-openrazer
+linux-sushi-openrazer
 openrazer-driver
 
 # Xbox controllers over Bluetooth
-linux-omarchy-xpadneo
+linux-sushi-xpadneo
 xpadneo
 
 # Microsoft Surface

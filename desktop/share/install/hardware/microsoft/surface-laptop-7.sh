@@ -2,9 +2,9 @@
 # model gets all of it. The 13.8" model runs another device tree and gets its
 # keyboard at disk unlock, its Wi-Fi and Bluetooth addresses and iptsd.
 
-mkinitcpio_dir=${OMARCHY_SURFACE_LAPTOP7_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_SURFACE_LAPTOP7_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,romulus15; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree microsoft,romulus15; then
   echo "Detected Microsoft Surface Laptop 7 15\", applying board-specific support..."
 
   # Bring up the panel and the keyboard before disk unlock. Without this the
@@ -28,8 +28,8 @@ MODULES+=(msm? dispcc_x1e80100? gpucc_x1e80100? phy_qcom_edp? panel_edp?
 # Search like the kernel does: each suffix in every directory, then the next.
 for firmware in qcom/gen70500_sqe.fw qcom/gen70500_gmu.bin; do
   for suffix in '' .zst .xz; do
-    for directory in "${OMARCHY_SURFACE_LAPTOP7_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
-      "${OMARCHY_SURFACE_LAPTOP7_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
+    for directory in "${SUSHI_SURFACE_LAPTOP7_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
+      "${SUSHI_SURFACE_LAPTOP7_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
       if [[ -f $directory/$firmware$suffix ]]; then
         FILES+=("$directory/$firmware$suffix")
         break 2
@@ -48,13 +48,13 @@ CONF
   # a click. microsoft-surface-laptop-7-support reads the battery pack's cycle
   # count from the Surface controller and keeps the infrared camera out of
   # camera pickers.
-  omarchy-pkg-add microsoft-surface-snapdragon-addresses iptsd microsoft-surface-laptop-7-support
+  sushi-pkg-add microsoft-surface-snapdragon-addresses iptsd microsoft-surface-laptop-7-support
 fi
 
 # The 13.8" model's keyboard is a HID device behind the Surface Aggregator
 # Module too, and its unlock prompt takes no keys from it until that loads
 # early. Its screen comes up through qualcomm/hamoa-display.sh.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,romulus13; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree microsoft,romulus13; then
   echo "Detected Microsoft Surface Laptop 7 13.8\", applying board-specific support..."
 
   mkdir -p "$mkinitcpio_dir"
@@ -70,5 +70,5 @@ CONF
   # the touchscreen. microsoft-surface-laptop-7-support relays the front camera,
   # which only libcamera can run, to a regular webcam device for apps that read
   # V4L2 cameras only.
-  omarchy-pkg-add microsoft-surface-snapdragon-addresses iptsd microsoft-surface-laptop-7-support
+  sushi-pkg-add microsoft-surface-snapdragon-addresses iptsd microsoft-surface-laptop-7-support
 fi

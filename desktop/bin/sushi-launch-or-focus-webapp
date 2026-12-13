@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Launch or focus on a given web app identified by the window-pattern.
-# omarchy:args=<window-pattern> <url-and-flags...>
+# sushi:summary=Launch or focus on a given web app identified by the window-pattern.
+# sushi:args=<window-pattern> <url-and-flags...>
 
 if (($# == 0)); then
-  echo "Usage: omarchy-launch-or-focus-webapp [window-pattern] [url-and-flags...]"
+  echo "Usage: sushi-launch-or-focus-webapp [window-pattern] [url-and-flags...]"
   exit 1
 fi
 
 WINDOW_PATTERN="$1"
 shift
 
-exec omarchy-launch-or-focus "$WINDOW_PATTERN" -- omarchy-launch-webapp "$@"
+exec sushi-launch-or-focus "$WINDOW_PATTERN" -- sushi-launch-webapp "$@"

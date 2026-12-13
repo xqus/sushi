@@ -2,11 +2,11 @@
 Operation = Install
 Operation = Upgrade
 Type = Package
-Target = omarchy-settings
-Target = omarchy-settings-dev
+Target = sushi-settings
+Target = sushi-settings-dev
 
 [Action]
-Description = Pausing Hyprland config auto-reload for Omarchy settings update...
+Description = Pausing Hyprland config auto-reload for Sushi settings update...
 When = PreTransaction
-Depends = omarchy
-Exec = /usr/local/bin/omarchy-hyprland-reload-guard pause
+Depends = sushi
+Exec = /usr/local/bin/sushi-hyprland-reload-guard pause

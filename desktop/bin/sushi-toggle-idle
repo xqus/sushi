@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle idle behavior so the system either idles normally or stays awake
-# omarchy:group=toggle
-# omarchy:args=[toggle|stay-awake|allow-idle|status]
-# omarchy:examples=omarchy toggle idle | omarchy toggle idle stay-awake | omarchy-toggle-idle --status
+# sushi:summary=Toggle idle behavior so the system either idles normally or stays awake
+# sushi:group=toggle
+# sushi:args=[toggle|stay-awake|allow-idle|status]
+# sushi:examples=sushi toggle idle | sushi toggle idle stay-awake | sushi-toggle-idle --status
 
-STATE_DIR="$HOME/.local/state/omarchy/indicators"
+STATE_DIR="$HOME/.local/state/sushi/indicators"
 STATE_FILE="$STATE_DIR/stay-awake"
 
 stay_awake_enabled() {
@@ -61,7 +61,7 @@ case "${1:-toggle}" in
     print_status
     ;;
   *)
-    echo "Usage: omarchy-toggle-idle [toggle|stay-awake|allow-idle|status]" >&2
+    echo "Usage: sushi-toggle-idle [toggle|stay-awake|allow-idle|status]" >&2
     exit 1
     ;;
 esac

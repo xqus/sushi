@@ -1,25 +1,25 @@
 #!/bin/bash
 
-# omarchy:summary=Factory-reset this machine back to its freshly-installed state
-# omarchy:group=setup
-# omarchy:requires-sudo=true
-# omarchy:examples=sudo omarchy-system-factory-reset
+# sushi:summary=Factory-reset this machine back to its freshly-installed state
+# sushi:group=setup
+# sushi:requires-sudo=true
+# sushi:examples=sudo sushi-system-factory-reset
 
 # Returns the machine to provisioning state — fully installed, no user, first-boot
 # setup pending — the state you want before selling or handing the machine on.
 #
 # The running root (@) is swapped for a fresh writable clone of the @factory
 # snapshot, so user-installed packages and /etc drift are gone too. That
-# snapshot is taken by the Omarchy Quattro installer, so only machines
+# snapshot is taken by the Sushi Quattro installer, so only machines
 # installed from that ISO can be reset; a machine upgraded to Quattro from an
 # earlier version has no baseline to return to and is turned away.
 #
-# The heavy lifting happens on the next boot via omarchy-system-factory-reset-finish, staged
+# The heavy lifting happens on the next boot via sushi-system-factory-reset-finish, staged
 # here. On encrypted installs the LUKS volume is re-keyed to a throwaway
 # passphrase with an auto-unlock keyfile for the provisioning window; first-boot setup
 # re-keys it to the new owner's password and removes the keyfile. A platform
 # whose boot chain the Limine UKI path can't drive rebuilds, verifies and
-# unlocks it through omarchy-lifecycle-dispatch.
+# unlocks it through sushi-lifecycle-dispatch.
 #
 # A machine that switched to systemd-boot goes back to Limine, which its factory
 # root was installed with, and can switch again afterwards. One installed with
@@ -34,20 +34,20 @@
 
 set -euo pipefail
 
-PROVISIONING_DIR=/var/lib/omarchy/provisioning
-PACKAGED_PATH=/usr/local/bin/omarchy-system-factory-reset
-# sudo drops OMARCHY_PATH from the environment, and omarchy-i18n, which
+PROVISIONING_DIR=/var/lib/sushi/provisioning
+PACKAGED_PATH=/usr/local/bin/sushi-system-factory-reset
+# sudo drops SUSHI_PATH from the environment, and sushi-i18n, which
 # supplies every line of the prompts below, needs it there.
-export OMARCHY_PATH="${OMARCHY_PATH:-/usr/local/share/desktop}"
-TOP_MNT=/run/omarchy-system-factory-reset/top
-ESP_MNT=/run/omarchy-system-factory-reset/esp
-XBOOTLDR_MNT=/run/omarchy-system-factory-reset/xbootldr
-NEXT_NAME=@omarchy-reset-next
-LOG_FILE=/var/log/omarchy-system-factory-reset.log
+export SUSHI_PATH="${SUSHI_PATH:-/usr/local/share/desktop}"
+TOP_MNT=/run/sushi-system-factory-reset/top
+ESP_MNT=/run/sushi-system-factory-reset/esp
+XBOOTLDR_MNT=/run/sushi-system-factory-reset/xbootldr
+NEXT_NAME=@sushi-reset-next
+LOG_FILE=/var/log/sushi-system-factory-reset.log
 
 # Never replace a newer checkout reset with a different installed implementation.
 if ! /usr/bin/cmp -s -- "${BASH_SOURCE[0]}" "$PACKAGED_PATH"; then
-  echo "Factory reset differs from the installed command. Install the matching Omarchy package before resetting." >&2
+  echo "Factory reset differs from the installed command. Install the matching Sushi package before resetting." >&2
   exit 1
 fi
 
@@ -62,14 +62,14 @@ if (( EUID != 0 )); then
   exec sudo env -- "${gum_env[@]}" "$PACKAGED_PATH" "$@"
 fi
 
-export PATH="$OMARCHY_PATH/bin:$PATH"
+export PATH="$SUSHI_PATH/bin:$PATH"
 
 # The questions read in the language of the person who asked for the reset.
 # Elevation left their HOME behind, so their language file is found from the
 # account sudo names, never from a path the caller passed in.
-if [[ -n ${SUDO_USER:-} && -z ${OMARCHY_LANGUAGE_FILE:-} ]]; then
+if [[ -n ${SUDO_USER:-} && -z ${SUSHI_LANGUAGE_FILE:-} ]]; then
   caller_home=$(getent passwd "$SUDO_USER" | cut -d: -f6 || true)
-  [[ -n $caller_home ]] && export OMARCHY_LANGUAGE_FILE="$caller_home/.config/omarchy/language"
+  [[ -n $caller_home ]] && export SUSHI_LANGUAGE_FILE="$caller_home/.config/sushi/language"
 fi
 
 log() {
@@ -90,7 +90,7 @@ root_is_btrfs_at() {
   [[ $(findmnt -no FSTYPE /) == btrfs ]] && findmnt -no OPTIONS / | grep -q "subvol=/@\(,\|$\)"
 }
 
-DISPATCH="$OMARCHY_PATH/bin/omarchy-lifecycle-dispatch"
+DISPATCH="$SUSHI_PATH/bin/sushi-lifecycle-dispatch"
 
 # A platform whose boot package implements the reset operations rebuilds,
 # verifies and unlocks the factory root's boot chain itself; everywhere else
@@ -135,23 +135,23 @@ reset_boot_op() {
   return 1
 }
 
-# A machine that switched to systemd-boot (omarchy-boot-switch) returns to the
+# A machine that switched to systemd-boot (sushi-boot-switch) returns to the
 # boot loader its factory root was installed with: Limine. Its boot entry and
 # binary went when the switch finished, so the reset puts them back next to
 # systemd-boot, and only once the factory root is in place does Limine go first
 # and systemd-boot's entry, files and boot store go. A reset that fails before
 # that leaves the machine booting systemd-boot as before.
 boot_store() {
-  printf '%s\n' "${OMARCHY_BOOT_STORE:-/var/lib/omarchy/boot}"
+  printf '%s\n' "${SUSHI_BOOT_STORE:-/var/lib/sushi/boot}"
 }
 
-# A root installed with systemd-boot carries omarchy-boot-systemd's snapper plugin.
+# A root installed with systemd-boot carries sushi-boot-systemd's snapper plugin.
 boots_systemd_boot() {
-  [[ -f $1/usr/lib/snapper/plugins/20-omarchy-boot ]]
+  [[ -f $1/usr/lib/snapper/plugins/20-sushi-boot ]]
 }
 
 systemd_boot_host() {
-  [[ $(omarchy-boot-backend 2>/dev/null) == systemd-boot ]]
+  [[ $(sushi-boot-backend 2>/dev/null) == systemd-boot ]]
 }
 
 boot_state() {
@@ -165,9 +165,9 @@ efi_entry_for() {
   local path=$1 partuuid
   partuuid=$(lsblk -no PARTUUID "$esp_device" 2>/dev/null)
   [[ -n $partuuid ]] || return 0
-  efibootmgr -v | OMARCHY_UUID=${partuuid,,} OMARCHY_LOADER=${path,,} awk '
+  efibootmgr -v | SUSHI_UUID=${partuuid,,} SUSHI_LOADER=${path,,} awk '
     !found && $1 ~ /^Boot[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]\*?$/ &&
-      index(tolower($0), ENVIRON["OMARCHY_UUID"]) && index(tolower($0), ENVIRON["OMARCHY_LOADER"]) {
+      index(tolower($0), ENVIRON["SUSHI_UUID"]) && index(tolower($0), ENVIRON["SUSHI_LOADER"]) {
       sub(/^Boot/, "", $1); sub(/\*$/, "", $1); print $1; found = 1
     }'
 }
@@ -241,7 +241,7 @@ commit_systemd_boot_return() {
     fi
   fi
   drop_stale_limine_entries "$ESP_MNT/limine.conf" "$fallback_taken" || log "Could not tidy Limine's menu"
-  [[ -z ${esp_old_id:-} ]] || rm -f "$ESP_MNT"/EFI/Linux/omarchy-"${esp_old_id:0:8}"-*.efi
+  [[ -z ${esp_old_id:-} ]] || rm -f "$ESP_MNT"/EFI/Linux/sushi-"${esp_old_id:0:8}"-*.efi
 }
 
 # limine-update found systemd-boot, and the fallback loader it still was, on
@@ -274,29 +274,29 @@ retire_boot_store() {
   # one's name, so the factory root's fstab always finds a store; two renames
   # where the exchange isn't available.
   local retired=""
-  if [[ -d $TOP_MNT/@omarchy-boot && -d $TOP_MNT/@omarchy-boot-next ]]; then
-    retired=@omarchy-boot-retired-$(date +%s)
-    if mv -T --exchange "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/@omarchy-boot" 2>/dev/null; then
-      mv "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/$retired" || true
+  if [[ -d $TOP_MNT/@sushi-boot && -d $TOP_MNT/@sushi-boot-next ]]; then
+    retired=@sushi-boot-retired-$(date +%s)
+    if mv -T --exchange "$TOP_MNT/@sushi-boot-next" "$TOP_MNT/@sushi-boot" 2>/dev/null; then
+      mv "$TOP_MNT/@sushi-boot-next" "$TOP_MNT/$retired" || true
     else
-      mv "$TOP_MNT/@omarchy-boot" "$TOP_MNT/$retired" || retired=""
+      mv "$TOP_MNT/@sushi-boot" "$TOP_MNT/$retired" || retired=""
     fi
   fi
-  if [[ -d $TOP_MNT/@omarchy-boot-next ]]; then
-    if [[ -e $TOP_MNT/@omarchy-boot ]] || ! mv "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/@omarchy-boot"; then
-      log "Could not put the factory system's boot store in place; from a live USB, rename @omarchy-boot-next to @omarchy-boot"
+  if [[ -d $TOP_MNT/@sushi-boot-next ]]; then
+    if [[ -e $TOP_MNT/@sushi-boot ]] || ! mv "$TOP_MNT/@sushi-boot-next" "$TOP_MNT/@sushi-boot"; then
+      log "Could not put the factory system's boot store in place; from a live USB, rename @sushi-boot-next to @sushi-boot"
     fi
   fi
   sync
-  for subvolume in "$TOP_MNT"/@omarchy-boot-retired-* "$TOP_MNT"/@backup-* "$TOP_MNT"/@restore-*; do
+  for subvolume in "$TOP_MNT"/@sushi-boot-retired-* "$TOP_MNT"/@backup-* "$TOP_MNT"/@restore-*; do
     [[ -d $subvolume ]] || continue
     btrfs subvolume delete --recursive "$subvolume" >>"$LOG_FILE" 2>&1 ||
       log "Could not delete $(basename "$subvolume"); remove it to finish the reset"
   done
   # Without a store of its own (a Limine factory root) the old one goes.
-  if [[ ! -d $TOP_MNT/@omarchy-boot-next && -z $retired && -d $TOP_MNT/@omarchy-boot ]] && ! boots_systemd_boot "$TOP_MNT/@"; then
-    btrfs subvolume delete --recursive "$TOP_MNT/@omarchy-boot" >>"$LOG_FILE" 2>&1 ||
-      log "Could not delete @omarchy-boot; remove it to finish the reset"
+  if [[ ! -d $TOP_MNT/@sushi-boot-next && -z $retired && -d $TOP_MNT/@sushi-boot ]] && ! boots_systemd_boot "$TOP_MNT/@"; then
+    btrfs subvolume delete --recursive "$TOP_MNT/@sushi-boot" >>"$LOG_FILE" 2>&1 ||
+      log "Could not delete @sushi-boot; remove it to finish the reset"
   fi
 }
 
@@ -377,12 +377,12 @@ cleanup() {
   done
 
   if [[ ${next_store_mounted:-0} == 1 ]]; then
-    umount "$TOP_MNT/$NEXT_NAME/var/lib/omarchy/boot" 2>/dev/null || true
+    umount "$TOP_MNT/$NEXT_NAME/var/lib/sushi/boot" 2>/dev/null || true
   fi
 
   if mountpoint -q "$TOP_MNT" 2>/dev/null; then
-    if [[ ${reset_committed:-0} == 0 && -d $TOP_MNT/@omarchy-boot-next ]]; then
-      btrfs subvolume delete "$TOP_MNT/@omarchy-boot-next" >/dev/null 2>&1 || true
+    if [[ ${reset_committed:-0} == 0 && -d $TOP_MNT/@sushi-boot-next ]]; then
+      btrfs subvolume delete "$TOP_MNT/@sushi-boot-next" >/dev/null 2>&1 || true
     fi
     # Never delete the staged root while there is no @: after a root switch
     # that could not be undone, it is one of the two systems left to recover.
@@ -400,19 +400,19 @@ trap cleanup EXIT
 
 confirm_reset() {
   echo
-  gum style --bold --foreground 1 "$(omarchy-i18n reset.question)"
+  gum style --bold --foreground 1 "$(sushi-i18n reset.question)"
   echo
-  gum style "$(omarchy-i18n reset.willErase)"
-  gum style "  • $(omarchy-i18n reset.eraseAccounts)"
-  gum style "  • $(omarchy-i18n reset.erasePackages)"
-  gum style "  • $(omarchy-i18n reset.eraseIdentity)"
+  gum style "$(sushi-i18n reset.willErase)"
+  gum style "  • $(sushi-i18n reset.eraseAccounts)"
+  gum style "  • $(sushi-i18n reset.erasePackages)"
+  gum style "  • $(sushi-i18n reset.eraseIdentity)"
   echo
-  gum style "$(omarchy-i18n reset.nextBoot)"
-  gum style --foreground 8 "$(omarchy-i18n reset.notSecureErase)"
+  gum style "$(sushi-i18n reset.nextBoot)"
+  gum style --foreground 8 "$(sushi-i18n reset.notSecureErase)"
   echo
 
   local typed
-  typed=$(gum input --placeholder "$(omarchy-i18n reset.typeToContinue reset)" --prompt "> ") || exit 1
+  typed=$(gum input --placeholder "$(sushi-i18n reset.typeToContinue reset)" --prompt "> ") || exit 1
   [[ $typed == "reset" ]] || fail "Reset not confirmed."
 }
 
@@ -485,14 +485,14 @@ stage_luks_rekey() {
   [[ -e $device ]] || fail "LUKS device $device not found"
 
   echo
-  gum style "$(omarchy-i18n reset.confirmPassphrase)"
+  gum style "$(sushi-i18n reset.confirmPassphrase)"
   local current
   while true; do
-    current=$(gum input --password --placeholder "$(omarchy-i18n reset.passphrasePlaceholder)" --prompt "$(omarchy-i18n reset.passphrasePrompt)") || exit 1
+    current=$(gum input --password --placeholder "$(sushi-i18n reset.passphrasePlaceholder)" --prompt "$(sushi-i18n reset.passphrasePrompt)") || exit 1
     if cryptsetup open --test-passphrase --token-type passphrase-only --key-file <(printf '%s' "$current") "$device" 2>/dev/null; then
       break
     fi
-    gum style --foreground 1 "$(omarchy-i18n reset.passphraseWrong "$device")"
+    gum style --foreground 1 "$(sushi-i18n reset.passphraseWrong "$device")"
   done
 
   passphrase=$(generate_passphrase)
@@ -514,37 +514,37 @@ stage_luks_rekey() {
 
   [[ $RESET_BOOT == "generic" ]] || return 0
 
-  install -d -m 755 "$next/etc/omarchy"
-  printf '%s' "$passphrase" >"$next/etc/omarchy/provisioning.key"
-  chmod 600 "$next/etc/omarchy/provisioning.key"
+  install -d -m 755 "$next/etc/sushi"
+  printf '%s' "$passphrase" >"$next/etc/sushi/provisioning.key"
+  chmod 600 "$next/etc/sushi/provisioning.key"
 
   install -d "$next/etc/mkinitcpio.conf.d"
   if boots_systemd_boot "$next"; then
     install -d "$next/etc/cmdline.d"
-    echo 'cryptkey=rootfs:/etc/omarchy/provisioning.key' >"$next/etc/cmdline.d/99-omarchy-provisioning-unlock.conf"
+    echo 'cryptkey=rootfs:/etc/sushi/provisioning.key' >"$next/etc/cmdline.d/99-sushi-provisioning-unlock.conf"
   else
     install -d "$next/etc/limine-entry-tool.d"
-    echo 'KERNEL_CMDLINE[default]+=" cryptkey=rootfs:/etc/omarchy/provisioning.key"' \
-      >"$next/etc/limine-entry-tool.d/99-omarchy-provisioning-unlock.conf"
+    echo 'KERNEL_CMDLINE[default]+=" cryptkey=rootfs:/etc/sushi/provisioning.key"' \
+      >"$next/etc/limine-entry-tool.d/99-sushi-provisioning-unlock.conf"
   fi
-  echo 'FILES+=(/etc/omarchy/provisioning.key)' \
-    >"$next/etc/mkinitcpio.conf.d/99-omarchy-provisioning-key.conf"
+  echo 'FILES+=(/etc/sushi/provisioning.key)' \
+    >"$next/etc/mkinitcpio.conf.d/99-sushi-provisioning-key.conf"
 }
 
 install_provisioning_units() {
   local next="$1" unit_src="$2"
 
-  install -Dm644 "$unit_src/omarchy-provision-owner.service" \
-    "$next/etc/systemd/system/omarchy-provision-owner.service"
-  install -Dm644 "$unit_src/omarchy-system-factory-reset-finish.service" \
-    "$next/etc/systemd/system/omarchy-system-factory-reset-finish.service"
+  install -Dm644 "$unit_src/sushi-provision-owner.service" \
+    "$next/etc/systemd/system/sushi-provision-owner.service"
+  install -Dm644 "$unit_src/sushi-system-factory-reset-finish.service" \
+    "$next/etc/systemd/system/sushi-system-factory-reset-finish.service"
 
   install -d "$next/etc/systemd/system/multi-user.target.wants" \
     "$next/etc/systemd/system/sysinit.target.wants"
-  ln -sf /etc/systemd/system/omarchy-provision-owner.service \
-    "$next/etc/systemd/system/multi-user.target.wants/omarchy-provision-owner.service"
-  ln -sf /etc/systemd/system/omarchy-system-factory-reset-finish.service \
-    "$next/etc/systemd/system/sysinit.target.wants/omarchy-system-factory-reset-finish.service"
+  ln -sf /etc/systemd/system/sushi-provision-owner.service \
+    "$next/etc/systemd/system/multi-user.target.wants/sushi-provision-owner.service"
+  ln -sf /etc/systemd/system/sushi-system-factory-reset-finish.service \
+    "$next/etc/systemd/system/sysinit.target.wants/sushi-system-factory-reset-finish.service"
 }
 
 # Start the ESP's limine.conf settings over from the shipped template and
@@ -614,7 +614,7 @@ reset_limine_config() {
 # overwrites the running system's own. Copy them all, so that a staging that
 # fails before its entry verifies leaves this system booting as it did, and a
 # retry starts again from this system's own entry. Of Windows' ESP, beside an
-# XBOOTLDR partition, only systemd-boot's own files are Omarchy's to touch.
+# XBOOTLDR partition, only systemd-boot's own files are Sushi's to touch.
 esp_boot_paths() {
   if [[ ${1:-} == "loader" ]]; then
     printf '%s\n' EFI/systemd loader
@@ -707,8 +707,8 @@ rebuild_next_boot() {
   # The factory root's partitions, decided as on a running system: an XBOOTLDR
   # partition counts only on the ESP's disk, and what can't be told stops here.
   local esp_mount="" boot_mount="" boot_device="" partitions
-  partitions=$(omarchy-boot-partitions --fstab "$next/etc/fstab" --devices 2>&1) ||
-    fail "could not tell the factory system's boot partitions from its fstab: ${partitions#omarchy-boot-partitions: }"
+  partitions=$(sushi-boot-partitions --fstab "$next/etc/fstab" --devices 2>&1) ||
+    fail "could not tell the factory system's boot partitions from its fstab: ${partitions#sushi-boot-partitions: }"
   IFS=$'\t' read -r esp_mount boot_mount esp_device boot_device <<<"$partitions"
   [[ -e $esp_device ]] || fail "ESP device $esp_device not found"
 
@@ -738,7 +738,7 @@ rebuild_next_boot() {
   # lived. Recreate it and refresh the resume offset before the UKI build
   # bakes the cmdline; the empty placeholder directory has to go first so the
   # subvolume can be recreated.
-  if [[ -x $next/usr/local/bin/omarchy-hibernation-setup ]] && grep -q "/swap/swapfile" "$next/etc/fstab"; then
+  if [[ -x $next/usr/local/bin/sushi-hibernation-setup ]] && grep -q "/swap/swapfile" "$next/etc/fstab"; then
     log "Recreating the hibernation swapfile in the factory system"
     if [[ -d $next/swap ]] && ! btrfs subvolume show "$next/swap" >/dev/null 2>&1; then
       rmdir "$next/swap" 2>/dev/null || true
@@ -748,11 +748,11 @@ rebuild_next_boot() {
     # Remove them so setup reconfigures from scratch and a failed lookup
     # cannot leave the old swapfile's offset behind in the rebuilt UKI.
     if [[ ! -f $next/swap/swapfile ]]; then
-      rm -f "$next/etc/mkinitcpio.conf.d/omarchy_resume.conf" \
+      rm -f "$next/etc/mkinitcpio.conf.d/sushi_resume.conf" \
         "$next/etc/limine-entry-tool.d/resume.conf" "$next/etc/cmdline.d/resume.conf"
     fi
-    if ! chroot "$next" env OMARCHY_PATH=/usr/local/share/desktop \
-      /usr/local/bin/omarchy-hibernation-setup --force --no-rebuild >>"$LOG_FILE" 2>&1; then
+    if ! chroot "$next" env SUSHI_PATH=/usr/local/share/desktop \
+      /usr/local/bin/sushi-hibernation-setup --force --no-rebuild >>"$LOG_FILE" 2>&1; then
       fail "hibernation setup failed in the factory root (see $LOG_FILE)"
     fi
     [[ -f $next/swap/swapfile ]] ||
@@ -768,10 +768,10 @@ rebuild_next_boot() {
 
   # From here until the factory root takes over, the cleanup trap restores
   # this copy of the ESP's boot files on any failure.
-  esp_backup=$(mktemp -d /var/tmp/omarchy-system-factory-reset-esp.XXXXXX)
+  esp_backup=$(mktemp -d /var/tmp/sushi-system-factory-reset-esp.XXXXXX)
   backup_esp "$ESP_MNT" "$esp_backup" "${esp_paths:-}"
   if [[ -n ${xbootldr_mnt:-} ]]; then
-    xbootldr_backup=$(mktemp -d /var/tmp/omarchy-system-factory-reset-xbootldr.XXXXXX)
+    xbootldr_backup=$(mktemp -d /var/tmp/sushi-system-factory-reset-xbootldr.XXXXXX)
     backup_esp "$xbootldr_mnt" "$xbootldr_backup"
   fi
   esp_restore=$ESP_MNT
@@ -805,12 +805,12 @@ rebuild_next_boot() {
 # default or a nearly full ESP fails the reset here, while this system still
 # boots, never after the switch.
 next_default() {
-  echo "$ESP_MNT/loader/loader.conf.omarchy-reset"
+  echo "$ESP_MNT/loader/loader.conf.sushi-reset"
 }
 
 stage_next_default() {
   local default images=${xbootldr_mnt:-$ESP_MNT}
-  default=$(cat "$TOP_MNT/@omarchy-boot-next/pending-default" 2>/dev/null || true)
+  default=$(cat "$TOP_MNT/@sushi-boot-next/pending-default" 2>/dev/null || true)
   [[ -n $default && -f $images/EFI/Linux/$default ]] ||
     fail "the factory system's install left no boot default to stage (see $LOG_FILE)"
   { grep -v '^default ' "$ESP_MNT/loader/loader.conf" 2>/dev/null || true; echo "default $default"; } >"$(next_default)" &&
@@ -833,25 +833,25 @@ activate_next_default() {
 # tooling to find the btrfs device it lives on.
 
 rebuild_next_boot_systemd() {
-  local next="$1" store="$TOP_MNT/@omarchy-boot-next"
+  local next="$1" store="$TOP_MNT/@sushi-boot-next"
   if [[ -d $store ]]; then
     btrfs subvolume delete "$store" >>"$LOG_FILE" 2>&1 || fail "could not clear a previous attempt's boot store"
   fi
   btrfs subvolume create "$store" >>"$LOG_FILE" || fail "could not create the factory system's boot store"
-  mkdir -p "$next/var/lib/omarchy/boot"
-  mount --bind "$store" "$next/var/lib/omarchy/boot"
+  mkdir -p "$next/var/lib/sushi/boot"
+  mount --bind "$store" "$next/var/lib/sushi/boot"
   next_store_mounted=1
 
   # Named rather than detected in the chroot, so the build agrees with the backup.
   local -a partitions=()
-  [[ -z ${xbootldr_mnt:-} ]] || partitions=(OMARCHY_BOOT_ESP=/efi OMARCHY_BOOT_XBOOTLDR=/boot)
+  [[ -z ${xbootldr_mnt:-} ]] || partitions=(SUSHI_BOOT_ESP=/efi SUSHI_BOOT_XBOOTLDR=/boot)
 
   log "Rebuilding boot files from the factory system (this can take a minute)"
-  if ! chroot "$next" env OMARCHY_PATH=/usr/local/share/desktop OMARCHY_BOOT_DEFER_DEFAULT=1 "${partitions[@]}" \
-    /usr/local/bin/omarchy-boot-switch install --no-efi-register >>"$LOG_FILE" 2>&1; then
+  if ! chroot "$next" env SUSHI_PATH=/usr/local/share/desktop SUSHI_BOOT_DEFER_DEFAULT=1 "${partitions[@]}" \
+    /usr/local/bin/sushi-boot-switch install --no-efi-register >>"$LOG_FILE" 2>&1; then
     fail "building the factory system's boot images failed (see $LOG_FILE)"
   fi
-  umount "$next/var/lib/omarchy/boot"
+  umount "$next/var/lib/sushi/boot"
   next_store_mounted=0
 }
 
@@ -879,14 +879,14 @@ rebuild_next_boot_platform() {
 commit_next_boot() {
   if [[ -n ${limine_entry:-} ]]; then
     commit_systemd_boot_return || true
-  elif [[ -d $TOP_MNT/@omarchy-boot-next ]]; then
+  elif [[ -d $TOP_MNT/@sushi-boot-next ]]; then
     # The factory root and its default are in place (activate_next_default):
     # the pending default and the old owner's images (on the ESP, or the
     # XBOOTLDR partition beside it) go.
     local images=${xbootldr_mnt:-$ESP_MNT}
-    rm -f "$TOP_MNT/@omarchy-boot-next/pending-default"
+    rm -f "$TOP_MNT/@sushi-boot-next/pending-default"
     if [[ ${esp_old_id:-} =~ ^[0-9a-f]{32}$ && $esp_old_id != "${esp_new_id:-}" ]]; then
-      rm -f "$images"/EFI/Linux/omarchy-"${esp_old_id:0:8}"-*.efi
+      rm -f "$images"/EFI/Linux/sushi-"${esp_old_id:0:8}"-*.efi
     fi
   fi
   commit_esp_staging "$ESP_MNT" "${esp_old_id:-}" "${esp_new_id:-}" || true
@@ -916,7 +916,7 @@ forget_login() {
   local root="$1"
   rm -f "$root/var/lib/sddm/state.conf" "$root/etc/sddm.conf.d/autologin.conf"
   if [[ -f $root/etc/greetd/config.toml ]]; then
-    omarchy-system-login --root "$root" --reset
+    sushi-system-login --root "$root" --reset
   fi
 }
 
@@ -949,7 +949,7 @@ stage_full_reset() {
   btrfs subvolume snapshot "$top/@factory" "$next" >>"$LOG_FILE"
 
   local unit_src="$next/usr/local/share/desktop/install/provisioning"
-  [[ -f $unit_src/omarchy-provision-owner.service && -x $next/usr/local/bin/omarchy-provision-owner ]] ||
+  [[ -f $unit_src/sushi-provision-owner.service && -x $next/usr/local/bin/sushi-provision-owner ]] ||
     fail "the factory snapshot predates provisioning support; cannot reset from it"
 
   log "Scrubbing machine identity from the factory system"
@@ -985,7 +985,7 @@ stage_full_reset() {
   rebuild_next_boot "$next"
 
   log "Activating the factory system"
-  local old="@omarchy-old-$(date +%s)"
+  local old="@sushi-old-$(date +%s)"
   mv "$top/@" "$top/$old"
   # Until the factory root is at @ the reset is not committed: cleanup restores
   # the old root's boot files, or has the platform's boot package roll them
@@ -1029,11 +1029,11 @@ require_factory_snapshot() {
   [[ -d $TOP_MNT/@factory ]] && return 0
 
   echo
-  gum style --bold --foreground 3 "$(omarchy-i18n reset.noSnapshot)"
+  gum style --bold --foreground 3 "$(sushi-i18n reset.noSnapshot)"
   echo
-  gum style --width 80 "$(omarchy-i18n reset.noSnapshotWhy)"
+  gum style --width 80 "$(sushi-i18n reset.noSnapshotWhy)"
   echo
-  gum style --foreground 8 "$(omarchy-i18n reset.reinstallHint)"
+  gum style --foreground 8 "$(sushi-i18n reset.reinstallHint)"
   exit 1
 }
 
@@ -1041,25 +1041,25 @@ main() {
   # Half a switch to systemd-boot, or a snapshot restore waiting for its reboot,
   # would leave the reset rebuilding a boot chain that is about to change.
   case $(boot_state phase) in
-  staged | trial | trial-failed) fail "$(omarchy-i18n reset.switchPending)" ;;
+  staged | trial | trial-failed) fail "$(sushi-i18n reset.switchPending)" ;;
   promoted)
     if [[ -n $(boot_state final_step) ]]; then
-      fail "$(omarchy-i18n reset.switchFinishing)"
+      fail "$(sushi-i18n reset.switchFinishing)"
     else
-      fail "$(omarchy-i18n reset.switchPending)"
+      fail "$(sushi-i18n reset.switchPending)"
     fi
     ;;
   esac
   if [[ $(sed -n 's/^STATE=//p' "$(boot_store)/restore/journal" 2>/dev/null) =~ ^(pending|swapping|swapped)$ ]]; then
-    fail "$(omarchy-i18n reset.restorePending)"
+    fail "$(sushi-i18n reset.restorePending)"
   fi
   if [[ $(boot_state secure_boot) == "enabled" ]]; then
-    fail "Omarchy Secure Boot is enabled. Disable Secure Boot in firmware and run omarchy-boot-secure disable before factory resetting."
+    fail "Sushi Secure Boot is enabled. Disable Secure Boot in firmware and run sushi-boot-secure disable before factory resetting."
   fi
 
-  omarchy-cmd-present btrfs || { echo "Error: btrfs-progs is required" >&2; exit 1; }
+  sushi-cmd-present btrfs || { echo "Error: btrfs-progs is required" >&2; exit 1; }
 
-  root_is_btrfs_at || fail "reset requires the standard Omarchy Btrfs layout (subvol=@)"
+  root_is_btrfs_at || fail "reset requires the standard Sushi Btrfs layout (subvol=@)"
 
   touch "$LOG_FILE"
   chmod 600 "$LOG_FILE"
@@ -1087,18 +1087,18 @@ main() {
   systemctl mask --runtime --now limine-snapper-sync.path >/dev/null 2>&1 || true
   # Nor may systemd-boot's sync write boot images to the ESP the reset hands to
   # Limine.
-  systemctl mask --runtime --now omarchy-boot-sync.service >/dev/null 2>&1 || true
+  systemctl mask --runtime --now sushi-boot-sync.service >/dev/null 2>&1 || true
 
   stage_full_reset
 
   umount -R "$TOP_MNT" 2>/dev/null || true
 
   echo
-  gum style --bold "$(omarchy-i18n reset.staged)"
-  if gum confirm --affirmative "$(omarchy-i18n reset.rebootNow)" --negative "$(omarchy-i18n reset.rebootLater)" "$(omarchy-i18n reset.rebootQuestion)"; then
+  gum style --bold "$(sushi-i18n reset.staged)"
+  if gum confirm --affirmative "$(sushi-i18n reset.rebootNow)" --negative "$(sushi-i18n reset.rebootLater)" "$(sushi-i18n reset.rebootQuestion)"; then
     systemctl reboot
   else
-    gum style --foreground 3 "$(omarchy-i18n reset.stopUsing)"
+    gum style --foreground 3 "$(sushi-i18n reset.stopUsing)"
   fi
 }
 

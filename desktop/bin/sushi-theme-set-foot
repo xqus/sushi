@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Apply current Omarchy theme colors and background alpha to running Foot terminals
-# omarchy:hidden=true
+# sushi:summary=Apply current Sushi theme colors and background alpha to running Foot terminals
+# sushi:hidden=true
 
-colors_toml=$HOME/.local/state/omarchy/current/theme/colors.toml
-foot_ini=$HOME/.local/state/omarchy/current/theme/foot.ini
+colors_toml=$HOME/.local/state/sushi/current/theme/colors.toml
+foot_ini=$HOME/.local/state/sushi/current/theme/foot.ini
 
 [[ -f $colors_toml ]] || exit 0
 
@@ -14,14 +14,14 @@ foot_ini=$HOME/.local/state/omarchy/current/theme/foot.ini
 # foot --server with multiple windows), falling back to child fds if needed.
 foot_pids=$(pgrep -x foot) || exit 0
 
-foot_osc=$(omarchy-theme-osc "$colors_toml")
+foot_osc=$(sushi-theme-osc "$colors_toml")
 [[ -n $foot_osc ]] || exit 0
 
 # foot takes a background alpha as an urxvt-style [percent] prefix, so a theme
 # going see-through or back, as with Glassy windows, reaches running terminals.
 # The last alpha in the theme's foot.ini wins, as it does when foot reads it.
 alpha=$(sed -n 's/^[[:space:]]*alpha[[:space:]]*=[[:space:]]*\([0-9.]*\).*/\1/p' "$foot_ini" 2>/dev/null | tail -n 1)
-background=$(omarchy-theme-color --file "$colors_toml" background 2>/dev/null)
+background=$(sushi-theme-color --file "$colors_toml" background 2>/dev/null)
 if [[ -n $background ]]; then
   percent=$(awk -v alpha="${alpha:-1}" 'BEGIN { printf "%d", alpha * 100 + 0.5 }')
   foot_osc+=$(printf '\033]11;[%d]%s\007' "$percent" "$background")

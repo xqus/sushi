@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Choose a legible transparent bar text color
-# omarchy:hidden=true
+# sushi:summary=Choose a legible transparent bar text color
+# sushi:hidden=true
 
 set -e
 
@@ -47,15 +47,15 @@ valid_hex "$text_color" || fallback
 valid_hex "$background_color" || fallback
 [[ $position =~ ^(top|bottom|left|right)$ ]] || fallback
 [[ $bar_size =~ ^[0-9]+$ ]] || fallback
-omarchy-cmd-present magick || fallback
+sushi-cmd-present magick || fallback
 
 if [[ -z $background_path ]]; then
-  background_path=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)
+  background_path=$(readlink -f "$HOME/.local/state/sushi/current/background" 2>/dev/null || true)
 fi
 [[ -f $background_path ]] || fallback
 
 if [[ -z $screen_size ]]; then
-  if omarchy-cmd-present hyprctl && omarchy-cmd-present jq; then
+  if sushi-cmd-present hyprctl && sushi-cmd-present jq; then
     screen_size=$(hyprctl monitors -j 2>/dev/null | jq -r '
       .[0]
       | (if ((.transform // 0) % 2) == 1 then [.height, .width] else [.width, .height] end) as $dims
@@ -133,7 +133,7 @@ esac
 # below then fails into the fallback colour. Let JPEG decode at about canvas size
 # and box-scale to the canvas, so a 6K or 8K photo fits the limit without a
 # second full-size resize buffer. Do not let an oversized image spill its pixel
-# cache into a memory map or /tmp (a tmpfs on Omarchy); fall back to the
+# cache into a memory map or /tmp (a tmpfs on Sushi); fall back to the
 # configured text color when the bounded sample cannot finish cheaply.
 #
 # Point-sample a prime grid coprime to the strip dimensions rather than averaging

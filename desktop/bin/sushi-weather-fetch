@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Print the MET Norway (yr.no) forecast JSON for the current weather location.
+# sushi:summary=Print the MET Norway (yr.no) forecast JSON for the current weather location.
 #
-# The place comes from omarchy-weather-location's state file. With coordinates
+# The place comes from sushi-weather-location's state file. With coordinates
 # it is used as is; with only a name, Kartverket's place-name register supplies
 # them; with nothing stored it is Oslo. Output is api.met.no's Locationforecast
 # compact JSON, or nothing and a non-zero exit when unreachable.
 
-LOC_FILE="$HOME/.local/state/omarchy/settings/weather.json"
+LOC_FILE="$HOME/.local/state/sushi/settings/weather.json"
 UA="sushi-weather/1.0"
 lat=59.9139
 lon=10.7522

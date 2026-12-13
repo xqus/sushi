@@ -13,10 +13,10 @@
 # initramfs, where udev and the module list race. Apply them together or not
 # at all. They decide which GPU drives the panel, not which one Hyprland
 # renders on, so the Radeon stays powered.
-if omarchy-hw-match "MacBookPro16,1"; then
+if sushi-hw-match "MacBookPro16,1"; then
   echo "Detected MacBookPro16,1; putting its panel on the Intel GPU at boot"
 
-  omarchy-boot-cmdline set mbp16-1-gpu-order apple_gmux.force_igd=1
+  sushi-boot-cmdline set mbp16-1-gpu-order apple_gmux.force_igd=1
 
   # Sorts after apple-t2.conf, so the T2 keyboard modules still load first, as
   # they did in the tested image.

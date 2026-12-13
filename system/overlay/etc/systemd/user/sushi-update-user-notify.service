@@ -1,8 +1,8 @@
 [Unit]
-Description=Notify about pending Omarchy migrations
-# Login-only. There used to be an omarchy-update-user-notify.path watching
+Description=Notify about pending Sushi migrations
+# Login-only. There used to be an sushi-update-user-notify.path watching
 # /usr/local/share/desktop/migrations, but pacman writes that directory during every
-# update -- including the blessed `omarchy update`, which runs omarchy-migrate
+# update -- including the blessed `sushi update`, which runs sushi-migrate
 # itself a step later -- so the watcher notified about migrations that were
 # already being applied in the visible update terminal. Checking once per login
 # is the only trigger that cannot collide with a running update.
@@ -14,7 +14,7 @@ After=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/omarchy-migrate-notify
+ExecStart=/usr/local/bin/sushi-migrate-notify
 
 [Install]
 WantedBy=graphical-session.target

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install rtkit and repair realtime budgets left at zero without it
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sushi:summary=Install rtkit and repair realtime budgets left at zero without it
+# sushi:hidden=true
+# sushi:requires-sudo=true
 
 # Without rtkit, xdg-desktop-portal reports a realtime budget of 0, and
 # PipeWire's client module-rt applies it as a hard RLIMIT_RTTIME of 0. The
@@ -29,12 +29,12 @@
 # not realtime yet, since PipeWire only asks rtkit for priority at startup.
 #
 # This never prompts: without cached sudo the machine-wide repair stops, and
-# the caller stays pending until a run that has it, such as omarchy update.
+# the caller stays pending until a run that has it, such as sushi update.
 # Anything it cannot inspect is a failure, never "nothing to do".
 
-proc_root=${OMARCHY_PROC_ROOT:-/proc}
-pending=${OMARCHY_REALTIME_REPAIR_PENDING:-/var/lib/omarchy/realtime-repair-pending}
-lock=${OMARCHY_REALTIME_REPAIR_LOCK:-/run/omarchy-realtime-repair.lock}
+proc_root=${SUSHI_PROC_ROOT:-/proc}
+pending=${SUSHI_REALTIME_REPAIR_PENDING:-/var/lib/sushi/realtime-repair-pending}
+lock=${SUSHI_REALTIME_REPAIR_LOCK:-/run/sushi-realtime-repair.lock}
 
 fail() {
   echo "$1" >&2
@@ -43,7 +43,7 @@ fail() {
 
 need_sudo() {
   sudo -n true 2>/dev/null ||
-    fail "Repairing realtime budgets needs sudo without a prompt; the next omarchy update finishes it."
+    fail "Repairing realtime budgets needs sudo without a prompt; the next sushi update finishes it."
 }
 
 hard_rttime() {
@@ -187,7 +187,7 @@ repair_machine() {
   users=$(awk '$1 >= 1000' <<<"$users")
   uids=" $(awk '{ printf "%s ", $1 }' <<<"$users")"
 
-  if omarchy-pkg-missing rtkit; then
+  if sushi-pkg-missing rtkit; then
     sudo -n install -Dm644 /dev/null "$pending" || fail "Could not record the realtime repair"
     raise_zero_budgets 200000
 
@@ -199,7 +199,7 @@ repair_machine() {
     # Left masked, as when sudo expires mid-install, nothing is made realtime
     # and nothing is killed; the next run with sudo, or a reboot, releases it.
     trap 'sudo -n systemctl unmask --runtime rtkit-daemon.service >/dev/null 2>&1 ||
-      echo "rtkit stays masked until the next omarchy update or a reboot" >&2' EXIT
+      echo "rtkit stays masked until the next sushi update or a reboot" >&2' EXIT
     sudo -n systemctl mask --runtime rtkit-daemon.service >/dev/null || fail "Could not hold rtkit back during its install"
     sudo -n pacman -S --needed --noconfirm -- rtkit || fail "Could not install rtkit"
     raise_zero_budgets 200000
@@ -242,7 +242,7 @@ raise_own_zero_budgets() {
 
 # The caller's own session: its zeros, its portal, and its audio units. A
 # caller with no session bus is not logged in and has none of the last two;
-# omarchy-upgrade-to-quattro runs its migrations without the user's session
+# sushi-upgrade-to-quattro runs its migrations without the user's session
 # environment, so the bus is looked for where the session puts it.
 repair_own_session() {
   local pipewire portal_failed=0
@@ -271,11 +271,11 @@ repair_own_session() {
 
 # Root needs no prompt, so it always does the machine-wide part, and the
 # users' own runs then find nothing that needs sudo.
-if omarchy-pkg-missing rtkit || [[ -e $pending ]] || [[ $(id -u) == "0" ]]; then
+if sushi-pkg-missing rtkit || [[ -e $pending ]] || [[ $(id -u) == "0" ]]; then
   repair_machine
 fi
 
-# Root has no desktop session of its own; omarchy-upgrade-to-quattro runs
+# Root has no desktop session of its own; sushi-upgrade-to-quattro runs
 # this as root for the machine-wide repair alone.
 if [[ $(id -u) != "0" ]]; then
   repair_own_session

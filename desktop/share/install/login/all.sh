@@ -1,1 +1,1 @@
-run_logged "$OMARCHY_INSTALL/login/greetd.sh"
+run_logged "$SUSHI_INSTALL/login/greetd.sh"

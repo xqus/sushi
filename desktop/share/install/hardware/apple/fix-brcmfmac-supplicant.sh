@@ -22,15 +22,15 @@
 # Apple Silicon is excluded even though its BCM4387 is in that list: there the
 # firmware supplicant is what works, and disabling it makes firmware commands
 # time out and breaks scanning entirely.
-if omarchy-hw-aarch64-apple; then
+if sushi-hw-aarch64-apple; then
   return 0
 fi
 
 sys_vendor="$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)"
 
-if omarchy-hw-pci 106b:1801 106b:1802 ||
+if sushi-hw-pci 106b:1801 106b:1802 ||
   { [[ $sys_vendor == Apple* ]] &&
-    omarchy-hw-pci 14e4:43ba 14e4:43bb 14e4:43bc 14e4:43a3 14e4:43dc 14e4:4464 14e4:4488 14e4:4425 14e4:4433; }; then
+    sushi-hw-pci 14e4:43ba 14e4:43bb 14e4:43bc 14e4:43a3 14e4:43dc 14e4:4464 14e4:4488 14e4:4425 14e4:4433; }; then
   echo "Detected a Mac with Broadcom Wi-Fi; running the WPA handshake in software"
 
   mkdir -p /etc/modprobe.d

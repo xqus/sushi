@@ -1,10 +1,10 @@
 # Disk unlock on the ASUS Vivobook S 15 S5507QA (Snapdragon X Elite).
 
-mkinitcpio_dir=${OMARCHY_VIVOBOOK_S15_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_VIVOBOOK_S15_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # The X Plus model reports S5507QA_S5507QA, runs another device tree and has
 # not been tested.
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "S5507QAD"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "S5507QAD"; then
   # The display driver waits for the USB-C DisplayPort chain, so the panel
   # stays black at the unlock prompt until that chain and the display clocks
   # and PHYs load, which is otherwise only after unlock. Load them early, with

@@ -1,26 +1,26 @@
 #!/bin/bash
 
-# omarchy:summary=Disable a shell plugin
-# omarchy:group=plugin
-# omarchy:args=<id>
+# sushi:summary=Disable a shell plugin
+# sushi:group=plugin
+# sushi:args=<id>
 
 set -euo pipefail
 
 fail() {
-  echo "omarchy-plugin-disable: $*" >&2
+  echo "sushi-plugin-disable: $*" >&2
   exit 1
 }
 
 if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
-  echo "Usage: omarchy plugin disable <id>"
+  echo "Usage: sushi plugin disable <id>"
   exit 0
 fi
 
 id="${1:-}"
 [[ -n $id ]] || fail "plugin id is required"
 
-result=$(omarchy-shell shell setPluginEnabled "$id" false)
+result=$(sushi-shell shell setPluginEnabled "$id" false)
 [[ $result == "ok" ]] ||
-  fail "plugin '$id' is not known; run: omarchy-shell shell rescanPlugins"
+  fail "plugin '$id' is not known; run: sushi-shell shell rescanPlugins"
 
 echo "Disabled $id"

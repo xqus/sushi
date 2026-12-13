@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Omarchy icon set switcher
+# sushi:summary=Open the Sushi icon set switcher
 
 # The picker the theme switcher uses, over one large preview per icon set, and
 # it prints the set that was picked. A set brings its own preview.png; the
@@ -8,10 +8,10 @@
 # sheet of its icons drawn in the current theme, kept until an icon of the set
 # or a color of the theme changes.
 
-USER_SETS_PATH="$HOME/.config/omarchy/icons"
-OMARCHY_SETS_PATH="$OMARCHY_PATH/icons"
-CURRENT="$HOME/.local/state/omarchy/current"
-CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/icons-selector"
+USER_SETS_PATH="$HOME/.config/sushi/icons"
+SUSHI_SETS_PATH="$SUSHI_PATH/icons"
+CURRENT="$HOME/.local/state/sushi/current"
+CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/sushi/icons-selector"
 preview_dir="$CACHE_PATH/previews"
 drawn_dir="$CACHE_PATH/drawn"
 
@@ -49,7 +49,7 @@ drawn_stamp() {
 
 while read -r set_name; do
   preview=$(find_preview "$USER_SETS_PATH/$set_name")
-  [[ -n $preview ]] || preview=$(find_preview "$OMARCHY_SETS_PATH/$set_name")
+  [[ -n $preview ]] || preview=$(find_preview "$SUSHI_SETS_PATH/$set_name")
 
   if [[ -z $preview && -d $USER_SETS_PATH/$set_name ]]; then
     drawn="$drawn_dir/$set_name.png"
@@ -57,7 +57,7 @@ while read -r set_name; do
 
     if [[ ! -f $drawn || $(cat "$drawn.stamp" 2>/dev/null) != "$stamp" ]]; then
       rm -f "$drawn" "$drawn.stamp"
-      if omarchy-icons-preview "$USER_SETS_PATH/$set_name" "$drawn"; then
+      if sushi-icons-preview "$USER_SETS_PATH/$set_name" "$drawn"; then
         printf '%s\n' "$stamp" >"$drawn.stamp"
       fi
     fi
@@ -67,12 +67,12 @@ while read -r set_name; do
 
   [[ -n $preview ]] || continue
   ln -s "$preview" "$preview_dir/$set_name.${preview##*.}"
-done < <(omarchy-icons-list | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+done < <(sushi-icons-list | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 
-current=$(omarchy-icons-current --id)
+current=$(sushi-icons-current --id)
 selected=""
 for preview in "$preview_dir/$current".*; do
   selected="$preview"
 done
 
-exec omarchy-menu-images --print-name --show-labels --filterable --selected "$selected" "$preview_dir"
+exec sushi-menu-images --print-name --show-labels --filterable --selected "$selected" "$preview_dir"

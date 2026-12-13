@@ -1,22 +1,22 @@
 #!/bin/bash
 
-# omarchy:summary=Returns a formatted weather status string with temperature and wind speed.
+# sushi:summary=Returns a formatted weather status string with temperature and wind speed.
 
-place=$(omarchy-weather-location 2>/dev/null)
+place=$(sushi-weather-location 2>/dev/null)
 
 if [[ -z $place ]]; then
-  omarchy-i18n weather.unavailable
+  sushi-i18n weather.unavailable
   exit 1
 fi
 
-weather=$(omarchy-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data.instant.details | "\(.air_temperature | round)°C|\((.wind_speed * 3.6) | round) km/h"' 2>/dev/null)
+weather=$(sushi-weather-fetch 2>/dev/null | jq -er '.properties.timeseries[0].data.instant.details | "\(.air_temperature | round)°C|\((.wind_speed * 3.6) | round) km/h"' 2>/dev/null)
 
 if [[ -z $weather ]]; then
-  omarchy-i18n weather.unavailable
+  sushi-i18n weather.unavailable
   exit 1
 fi
 
 IFS='|' read -r temperature wind <<< "$weather"
 place=${place^}
 
-omarchy-i18n weather.status "$place" "$temperature" "$wind"
+sushi-i18n weather.status "$place" "$temperature" "$wind"

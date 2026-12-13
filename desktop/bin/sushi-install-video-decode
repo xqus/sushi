@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Let Chromium decode video on the video chip of Snapdragon laptops
+# sushi:summary=Let Chromium decode video on the video chip of Snapdragon laptops
 
 set -euo pipefail
 
-# The Snapdragon video chip is a V4L2 decoder. Omarchy's aarch64 Chromium
+# The Snapdragon video chip is a V4L2 decoder. Sushi's aarch64 Chromium
 # compiles both VA-API and V4L2 (defaulting to VA-API) and needs ANGLE on GLES,
 # AcceleratedVideoDecoder, and PreferV4L2VideoAcceleration to use V4L2. Arch
 # Linux ARM's V4L2-only build ignores the extra feature flag. Other machines
@@ -36,11 +36,11 @@ setup_chromium() {
     fi
   done
 
-  omarchy-chromium-add-feature AcceleratedVideoDecoder || status=$?
-  omarchy-chromium-add-feature PreferV4L2VideoAcceleration || status=$?
+  sushi-chromium-add-feature AcceleratedVideoDecoder || status=$?
+  sushi-chromium-add-feature PreferV4L2VideoAcceleration || status=$?
   return "$status"
 }
 
-if omarchy-hw-aarch64-qualcomm; then
+if sushi-hw-aarch64-qualcomm; then
   setup_chromium
 fi

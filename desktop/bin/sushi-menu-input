@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Prompt for text input from a menu
-# omarchy:group=menu
-# omarchy:name=input
-# omarchy:args=prompt [menu args...]
-# omarchy:examples=omarchy menu input Reminder|omarchy-menu-input "Reminder in minutes" --width 400
+# sushi:summary=Prompt for text input from a menu
+# sushi:group=menu
+# sushi:name=input
+# sushi:args=prompt [menu args...]
+# sushi:examples=sushi menu input Reminder|sushi-menu-input "Reminder in minutes" --width 400
 
 set -euo pipefail
 
@@ -20,7 +20,7 @@ while (( $# > 0 )); do
     --width)
       shift
       if (( $# == 0 )); then
-        echo "omarchy-menu-input: --width requires a value" >&2
+        echo "sushi-menu-input: --width requires a value" >&2
         exit 1
       fi
       menu_width="$1"
@@ -50,7 +50,7 @@ payload=$(jq -nc \
     + (if ($width | length) > 0 then { width: ($width | tonumber? // 0 | trunc) } else {} end)
   ')
 
-omarchy-shell shell summon omarchy.menu "$payload" >/dev/null
+sushi-shell shell summon sushi.menu "$payload" >/dev/null
 
 while [[ ! -e $done_file ]]; do
   sleep 0.05

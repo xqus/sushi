@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Install the NordVPN service with optional GUI.
-# omarchy:requires-sudo=true
+# sushi:summary=Install the NordVPN service with optional GUI.
+# sushi:requires-sudo=true
 
 echo "Installing NordVPN..."
-omarchy-pkg-add nordvpn-bin
+sushi-pkg-add nordvpn-bin
 
 echo "Enabling NordVPN daemon..."
 sudo systemctl enable --now nordvpnd
@@ -15,4 +15,4 @@ sudo usermod -aG nordvpn "$USER"
 echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
 
 echo
-gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n nordvpn.rebootNow)" && omarchy-system reboot
+gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$(sushi-i18n nordvpn.rebootNow)" && sushi-system reboot

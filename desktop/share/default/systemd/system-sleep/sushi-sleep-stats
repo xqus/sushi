@@ -1,22 +1,22 @@
 #!/bin/bash
 
 # Record battery energy and S0ix hardware sleep residency across suspend and
-# hibernate so the power panel and omarchy-debug can show actual sleep drain.
+# hibernate so the power panel and sushi-debug can show actual sleep drain.
 
 set -u
 
 action="${1:-}"
 sleep_type="${2:-suspend}"
 
-power_supply_path="${OMARCHY_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
-run_dir="${OMARCHY_SLEEP_RUN_DIR:-/run/omarchy}"
-state_dir="${OMARCHY_SLEEP_STATE_DIR:-/var/lib/omarchy}"
-suspend_stats_path="${OMARCHY_SUSPEND_STATS_PATH:-/sys/power/suspend_stats}"
-cpuidle_path="${OMARCHY_CPUIDLE_PATH:-/sys/devices/system/cpu/cpuidle}"
-mem_sleep_path="${OMARCHY_MEM_SLEEP_PATH:-/sys/power/mem_sleep}"
-uptime_path="${OMARCHY_UPTIME_PATH:-/proc/uptime}"
-pmc_debug_path="${OMARCHY_PMC_DEBUG_PATH:-/sys/kernel/debug/pmc_core}"
-amd_pmc_debug_path="${OMARCHY_AMD_PMC_DEBUG_PATH:-/sys/kernel/debug/amd_pmc}"
+power_supply_path="${SUSHI_POWER_SUPPLY_PATH:-/sys/class/power_supply}"
+run_dir="${SUSHI_SLEEP_RUN_DIR:-/run/sushi}"
+state_dir="${SUSHI_SLEEP_STATE_DIR:-/var/lib/sushi}"
+suspend_stats_path="${SUSHI_SUSPEND_STATS_PATH:-/sys/power/suspend_stats}"
+cpuidle_path="${SUSHI_CPUIDLE_PATH:-/sys/devices/system/cpu/cpuidle}"
+mem_sleep_path="${SUSHI_MEM_SLEEP_PATH:-/sys/power/mem_sleep}"
+uptime_path="${SUSHI_UPTIME_PATH:-/proc/uptime}"
+pmc_debug_path="${SUSHI_PMC_DEBUG_PATH:-/sys/kernel/debug/pmc_core}"
+amd_pmc_debug_path="${SUSHI_AMD_PMC_DEBUG_PATH:-/sys/kernel/debug/amd_pmc}"
 
 pre_file="$run_dir/sleep-pre"
 last_file="$run_dir/last-sleep"

@@ -2,42 +2,42 @@
 -- unbind defaults before replacing them.
 
 -- See current bindings and descriptions:
---   omarchy menu keybindings --print
+--   sushi menu keybindings --print
 
--- To disable every Omarchy default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
+-- To disable every Sushi default binding, set this in
+-- ~/.config/hypr/hyprland.lua before require("default.hypr.sushi"), then add
 -- only the bindings you want below:
---   omarchy_default_bindings = false
+--   sushi_default_bindings = false
 
 -- To disable all preinstalled app/webapp bindings, set:
---   omarchy_preinstalled_bindings = false
+--   sushi_preinstalled_bindings = false
 
 -- Add a new binding.
 -- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
 
 -- Change an existing binding by unbinding it first, then binding the key again.
--- This example changes SUPER+SPACE from the launcher to the Omarchy root menu.
+-- This example changes SUPER+SPACE from the launcher to the Sushi root menu.
 -- hl.unbind("SUPER + SPACE")
--- o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu toggle root")
+-- o.bind("SUPER + SPACE", "Sushi menu", "sushi-menu toggle root")
 
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
 -- Change Agent launcher from SUPER+SHIFT+CTRL+A to SUPER+A
 hl.unbind("SUPER + SHIFT + CTRL + A")
-o.bind("SUPER + A", "Agent", "omarchy-agent --pick")
+o.bind("SUPER + A", "Agent", "sushi-agent --pick")
 
 -- Alias SUPER+Q to the default SUPER+W close window binding
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 
 -- Logitech MX Keys examples:
--- o.bind("SUPER + SHIFT + S", nil, "omarchy-capture-screenshot")
+-- o.bind("SUPER + SHIFT + S", nil, "sushi-capture-screenshot")
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
+-- o.bind("SUPER + PERIOD", nil, "sushi-shell shell toggle sushi.emojis")
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
-  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "sushi-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "sushi-dictation start", "Stop dictation (push-to-talk)", "sushi-dictation stop")
 end

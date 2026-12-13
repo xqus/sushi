@@ -9,8 +9,8 @@
 # not.
 
 [General]
-ColorScheme=Omarchy
-Name=Omarchy
+ColorScheme=Sushi
+Name=Sushi
 
 [KDE]
 contrast=0

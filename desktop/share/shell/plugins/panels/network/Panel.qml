@@ -11,8 +11,8 @@ import "Model.js" as Model
 
 Panel {
   id: root
-  moduleName: "omarchy.network"
-  ipcTarget: "omarchy.network"
+  moduleName: "sushi.network"
+  ipcTarget: "sushi.network"
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the toggleNetwork method below.
   manageIpc: false
@@ -33,7 +33,7 @@ Panel {
   property var info: ({})  // { iface, type, ip, prefix, gateway, speed, duplex, ssid, signal, freq, bitrate, rx_bytes, tx_bytes, router_ping_ms, internet_ping_ms }
 
   // Throughput tracking. Rates are computed as deltas between successive
-  // `omarchy-network-status --verbose` samples (~1.5s apart via detailsPoll).
+  // `sushi-network-status --verbose` samples (~1.5s apart via detailsPoll).
   // We hold "prev" alongside a timestamp so the first sample after open or
   // after an interface switch doesn't manufacture a spike.
   property real prevRxBytes: 0
@@ -79,7 +79,7 @@ Panel {
   property bool wifiStationAvailable: false
   property string dnsProvider: ""
   property string pendingDnsProvider: ""
-  // Wi-Fi band state from `omarchy-network-band`. `bandCurrent` is the band
+  // Wi-Fi band state from `sushi-network-band`. `bandCurrent` is the band
   // the radio is actually on; `bandSelected` is the pinned choice ("auto" when
   // nothing is pinned), and the two differ whenever Auto is in effect.
   property string bandCurrent: ""
@@ -229,11 +229,11 @@ Panel {
 
   function toggleNetwork() {
     if (!networkManagerAvailable) return
-    Quickshell.execDetached(["omarchy-network-wifi", Networking.wifiEnabled ? "off" : "on"])
+    Quickshell.execDetached(["sushi-network-wifi", Networking.wifiEnabled ? "off" : "on"])
   }
 
   ShellIpc {
-    target: "omarchy.network"
+    target: "sushi.network"
 
     function open() { root.open() }
     function close() { root.close() }
@@ -597,7 +597,7 @@ Panel {
     // URL: let the browser handle the redirect without trusting portal input.
     // The command pauses a Tailscale exit node and re-checks quickly until the
     // sign-in completes.
-    Quickshell.execDetached(["omarchy-network-captive-portal", Model.captivePortalUrl])
+    Quickshell.execDetached(["sushi-network-captive-portal", Model.captivePortalUrl])
     close()
   }
 
@@ -611,7 +611,7 @@ Panel {
     onTriggered: root.checkConnectivity()
   }
 
-  // The share card is its own panel plugin (omarchy.wifiqr) so a replacement
+  // The share card is its own panel plugin (sushi.wifiqr) so a replacement
   // design can take it over; summon() routes to whichever implementation is
   // enabled. The panel's own button pins the interface it is showing. The
   // IPC route forces self-detection instead: details polling stops while the
@@ -624,7 +624,7 @@ Panel {
       payload.iface = info.iface
       if (info.ssid) payload.ssid = info.ssid
     }
-    bar.shell.summon("omarchy.wifiqr", JSON.stringify(payload))
+    bar.shell.summon("sushi.wifiqr", JSON.stringify(payload))
   }
 
   function refresh(scanWifi) {
@@ -632,11 +632,11 @@ Panel {
     if (scanWifi === undefined) scanWifi = false
     if (!detailsProc.running) detailsProc.running = true
     if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; omarchy-region"]
+      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; sushi-region"]
       dnsProc.running = true
     }
     if (!bandProc.running) {
-      bandProc.command = ["omarchy-network-band"]
+      bandProc.command = ["sushi-network-band"]
       bandProc.running = true
     }
     // A closed panel has no nearby-network list to fill, and bare refresh()
@@ -813,11 +813,11 @@ Panel {
     if (!band || actionProc.running) return
 
     root.pendingBand = band
-    actionProc.command = ["omarchy-network-wifi", "band", band]
+    actionProc.command = ["sushi-network-wifi", "band", band]
     actionProc.running = true
   }
 
-  // The speed test is its own panel plugin (omarchy.speedtest) so a
+  // The speed test is its own panel plugin (sushi.speedtest) so a
   // replacement design can take it over; summon() routes to whichever
   // implementation is enabled. The payload names the connection when this
   // panel knows it; the plugin looks it up itself otherwise.
@@ -827,11 +827,11 @@ Panel {
     var connection = ""
     if (info.type === "wifi") connection = info.ssid || "Wi-Fi"
     else if (info.type === "ethernet") connection = Commons.I18n.t("network.ethernet")
-    bar.shell.summon("omarchy.speedtest", connection ? JSON.stringify({ connection: connection }) : "{}")
+    bar.shell.summon("sushi.speedtest", connection ? JSON.stringify({ connection: connection }) : "{}")
   }
 
   function dnsCommand(provider) {
-    var command = "omarchy-dns"
+    var command = "sushi-dns"
     if (provider) command += " " + Util.shellQuote(provider)
     return command
   }
@@ -840,7 +840,7 @@ Panel {
     if (!root.bar || !provider || actionProc.running) return
 
     if (provider === "Custom") {
-      var launcher = "omarchy-launch-floating-terminal-with-presentation"
+      var launcher = "sushi-launch-floating-terminal-with-presentation"
       root.bar.run(launcher + " " + Util.shellQuote(root.dnsCommand(provider)))
       root.close()
       return
@@ -962,7 +962,7 @@ Panel {
   }
 
   function wifiConnectCommand(ssid, extraArgs) {
-    var cmd = ["omarchy-network-wifi", "connect"]
+    var cmd = ["sushi-network-wifi", "connect"]
     if (extraArgs) {
       for (var i = 0; i < extraArgs.length; i++) cmd.push(extraArgs[i])
     }
@@ -997,7 +997,7 @@ Panel {
     })
   }
 
-  // Runs Wi-Fi connect/disconnect/forget actions through `omarchy-network-wifi`.
+  // Runs Wi-Fi connect/disconnect/forget actions through `sushi-network-wifi`.
   // Passphrases travel over stdin, never argv.
   Process {
     id: wifiAction
@@ -1067,8 +1067,8 @@ Panel {
   function disconnect(network) {
     runNetworkAction("disconnect", network || connectedWifiNetwork, function(net) {
       var cmd = wifiDevice && wifiDevice.name
-        ? ["omarchy-network-wifi", "disconnect", "--", wifiDevice.name]
-        : ["omarchy-network-wifi", "disconnect"]
+        ? ["sushi-network-wifi", "disconnect", "--", wifiDevice.name]
+        : ["sushi-network-wifi", "disconnect"]
       runWifiCli(net.name || "", cmd)
     })
   }
@@ -1084,7 +1084,7 @@ Panel {
 
   function forget(net) {
     runNetworkAction("forget", net ? networkForSsid(net.ssid) : null, function(network) {
-      runWifiCli(network.name || "", ["omarchy-network-wifi", "forget", "--ssid", "--", network.name])
+      runWifiCli(network.name || "", ["sushi-network-wifi", "forget", "--ssid", "--", network.name])
     })
   }
 
@@ -1096,7 +1096,7 @@ Panel {
   // Pulls everything we want about the active route's interface in one shot.
   Process {
     id: detailsProc
-    command: ["omarchy-network-status", "--verbose"]
+    command: ["sushi-network-status", "--verbose"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.updateDetails(text)
@@ -1167,7 +1167,7 @@ Panel {
     running: root.opened
     onTriggered: {
       if (bandProc.running) return
-      bandProc.command = ["omarchy-network-band"]
+      bandProc.command = ["sushi-network-band"]
       bandProc.running = true
     }
   }
@@ -1254,7 +1254,7 @@ Panel {
   Timer {
     id: actionTimeout
     // Must outlast both NetworkManager's 25s supplicant timeout and
-    // omarchy-network-wifi's 28s nmcli wait + cleanup so the CLI settles and
+    // sushi-network-wifi's 28s nmcli wait + cleanup so the CLI settles and
     // rolls back on its own; if this fires while wifiAction is still running,
     // signal SIGTERM and wait for cleanup to exit before releasing the action.
     interval: 35000

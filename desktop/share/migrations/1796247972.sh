@@ -1,18 +1,18 @@
-echo "Switch multi-kernel linux-omarchy NVIDIA systems from DKMS to prebuilt modules"
+echo "Switch multi-kernel linux-sushi NVIDIA systems from DKMS to prebuilt modules"
 
-# 1793685083 skipped machines that kept another kernel alongside linux-omarchy
+# 1793685083 skipped machines that kept another kernel alongside linux-sushi
 # (such as 1789325478 keeping Arch's linux for recovery). Under EFI Secure Boot
-# lockdown, linux-omarchy rejects locally signed DKMS modules. Replace
+# lockdown, linux-sushi rejects locally signed DKMS modules. Replace
 # nvidia-open-dkms with the matching prebuilt package for every installed kernel
 # when all of them have prebuilt packages, and leave systems with other kernels
-# on DKMS. Install explicitly so omarchy-update-orphan-pkgs -y cannot drop
-# secondary kernel module packages. Run omarchy-boot-rebuild explicitly because
+# on DKMS. Install explicitly so sushi-update-orphan-pkgs -y cannot drop
+# secondary kernel module packages. Run sushi-boot-rebuild explicitly because
 # NVIDIA early-KMS modules live in the initramfs and limine-mkinitcpio-hook can
 # exit 0 after a failed build; a transient marker keeps retries safe.
-pending="/var/lib/omarchy/migrations/1796247972.rebuild"
+pending="/var/lib/sushi/migrations/1796247972.rebuild"
 
 if [[ ! -e $pending ]]; then
-  omarchy-pkg-present nvidia-open-dkms linux-omarchy || exit 0
+  sushi-pkg-present nvidia-open-dkms linux-sushi || exit 0
 fi
 
 declare -A target_pkg=() kernel_dir=()
@@ -22,7 +22,7 @@ for file in /usr/lib/modules/*/pkgbase; do
   dir=${file%/pkgbase}
   pkgbase=$(pacman -Qoq -- "$dir/modules.builtin" 2>/dev/null) || continue
   case $pkgbase in
-    linux-omarchy) pkg=linux-omarchy-nvidia-open ;;
+    linux-sushi) pkg=linux-sushi-nvidia-open ;;
     linux) pkg=nvidia-open ;;
     linux-lts) pkg=nvidia-open-lts ;;
     *)
@@ -39,7 +39,7 @@ for file in /usr/lib/modules/*/pkgbase; do
   kernel_dir[$pkgbase]=$dir
 done
 
-if [[ ! -v target_pkg[linux-omarchy] ]] || ! omarchy-pkg-present "${!target_pkg[@]}"; then
+if [[ ! -v target_pkg[linux-sushi] ]] || ! sushi-pkg-present "${!target_pkg[@]}"; then
   [[ -e $pending ]] || exit 0
   echo "Cannot finish the NVIDIA swap without the installed kernel packages" >&2
   exit 1
@@ -72,7 +72,7 @@ installed_modules_ready() {
   done
 }
 
-if omarchy-pkg-present nvidia-open-dkms || ! installed_modules_ready; then
+if sushi-pkg-present nvidia-open-dkms || ! installed_modules_ready; then
   declare -A target=()
   for kernel in "${!target_pkg[@]}"; do
     pkg=${target_pkg[$kernel]}
@@ -122,7 +122,7 @@ if omarchy-pkg-present nvidia-open-dkms || ! installed_modules_ready; then
   sudo pacman -S --asexplicit --noconfirm --ask 4 "${target[@]}"
 fi
 
-if omarchy-pkg-present nvidia-open-dkms || ! installed_modules_ready; then
+if sushi-pkg-present nvidia-open-dkms || ! installed_modules_ready; then
   echo "The NVIDIA package swap is incomplete" >&2
   exit 1
 fi
@@ -139,6 +139,6 @@ for kernel in "${!target_pkg[@]}"; do
     fi
   done
 done
-sudo omarchy-boot-rebuild
-omarchy-state set reboot-required
+sudo sushi-boot-rebuild
+sushi-state set reboot-required
 sudo rm -f "$pending"

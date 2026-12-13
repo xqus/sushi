@@ -1,15 +1,15 @@
 #!/bin/bash
 
-# omarchy:summary=Reinstall Omarchy packages and reset default configs
-# omarchy:requires-sudo=true
+# sushi:summary=Reinstall Sushi packages and reset default configs
+# sushi:requires-sudo=true
 
 set -e
 
-echo -e "This will reinstall all default Omarchy packages and reset default configs.\nWarning: user config changes will be overwritten.\n"
+echo -e "This will reinstall all default Sushi packages and reset default configs.\nWarning: user config changes will be overwritten.\n"
 
 if gum confirm "Are you sure you want to reinstall and lose config changes?"; then
-  omarchy-reinstall-pkgs
-  omarchy-reinstall-configs
+  sushi-reinstall-pkgs
+  sushi-reinstall-configs
 
-  gum confirm "System has been reinstalled. Reboot?" && omarchy-system reboot
+  gum confirm "System has been reinstalled. Reboot?" && sushi-system reboot
 fi

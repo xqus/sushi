@@ -5,7 +5,7 @@ echo "Bring back Ghostscript, removed along with Nautilus"
 # Nautilus. CUPS still picks its Ghostscript filter for driverless printers, so
 # every print job failed with "gs: No such file or directory". This puts it
 # back where it went.
-omarchy-pkg-add ghostscript
+sushi-pkg-add ghostscript
 
 # Where Nautilus goes in this same update, Ghostscript is still here as its
 # dependency, and the orphan cleanup that follows would remove it.

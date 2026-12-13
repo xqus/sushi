@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Remove an installed shell plugin
-# omarchy:group=plugin
-# omarchy:args=[id] [--yes]
-# omarchy:alias=omarchy plugin rm
+# sushi:summary=Remove an installed shell plugin
+# sushi:group=plugin
+# sushi:args=[id] [--yes]
+# sushi:alias=sushi plugin rm
 
 set -euo pipefail
 
-PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+PLUGINS_DIR="$HOME/.config/sushi/plugins"
 ASSUME_YES=0
 
 fail() {
-  echo "omarchy-plugin-remove: $*" >&2
+  echo "sushi-plugin-remove: $*" >&2
   exit 1
 }
 
@@ -23,7 +23,7 @@ confirm() {
   local prompt="$1"
   (( ASSUME_YES )) && return 0
   if interactive; then
-    gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$prompt"
+    gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$prompt"
   else
     fail "refusing to continue without confirmation; pass --yes"
   fi
@@ -42,7 +42,7 @@ while (( $# > 0 )); do
     shift
     ;;
   -h | --help)
-    echo "Usage: omarchy plugin remove [id] [--yes]"
+    echo "Usage: sushi plugin remove [id] [--yes]"
     exit 0
     ;;
   -*)
@@ -66,7 +66,7 @@ if [[ -z $id ]]; then
   if [[ -z $plugins ]]; then
     fail "no plugins installed"
   else
-    id=$(gum choose --header="$(omarchy-i18n plugin.removeWhich)" <<<"$plugins") || fail "cancelled"
+    id=$(gum choose --header="$(sushi-i18n plugin.removeWhich)" <<<"$plugins") || fail "cancelled"
   fi
   [[ -n $id ]] || fail "nothing selected"
 fi
@@ -76,7 +76,7 @@ target="$PLUGINS_DIR/$id"
 [[ -e $target || -L $target ]] || fail "plugin '$id' is not installed"
 
 was_enabled=""
-shell_plugins=$(omarchy-shell shell listPlugins)
+shell_plugins=$(sushi-shell shell listPlugins)
 if [[ -n $shell_plugins ]]; then
   was_enabled=$(jq -r --arg id "$id" '
     .[] | select(.id == $id) | .enabled
@@ -85,19 +85,19 @@ fi
 
 cloned_from=""
 if [[ -f $target/manifest.json ]]; then
-  cloned_from=$(jq -r '.omarchy.clonedFrom // empty' "$target/manifest.json")
+  cloned_from=$(jq -r '.sushi.clonedFrom // empty' "$target/manifest.json")
 fi
 
 if [[ -L $target ]]; then
-  confirm "$(omarchy-i18n plugin.confirmUnlink "$id" "$(readlink "$target")")" || fail "aborted"
+  confirm "$(sushi-i18n plugin.confirmUnlink "$id" "$(readlink "$target")")" || fail "aborted"
 elif [[ -d $target/.git ]]; then
-  confirm "$(omarchy-i18n plugin.confirmDelete "$id")" || fail "aborted"
+  confirm "$(sushi-i18n plugin.confirmDelete "$id")" || fail "aborted"
 else
-  confirm "$(omarchy-i18n plugin.confirmRemove "$id")" || fail "aborted"
+  confirm "$(sushi-i18n plugin.confirmRemove "$id")" || fail "aborted"
 fi
 
 if [[ $was_enabled == "true" ]]; then
-  omarchy-shell shell setPluginEnabled "$id" false >/dev/null
+  sushi-shell shell setPluginEnabled "$id" false >/dev/null
 fi
 
 if [[ -L $target ]]; then
@@ -118,10 +118,10 @@ else
   echo "Removed $id. Backup at: $backup"
 fi
 
-omarchy-shell shell rescanPlugins >/dev/null
+sushi-shell shell rescanPlugins >/dev/null
 
 if [[ -n $cloned_from && $was_enabled == "true" ]]; then
   echo "Restored $cloned_from."
 elif [[ $was_enabled == "true" ]]; then
-  echo "Plugin was enabled and was unloaded from omarchy-shell."
+  echo "Plugin was enabled and was unloaded from sushi-shell."
 fi

@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=Restart the browser kept running hidden, unless its windows are open
-# omarchy:args=[--quiet|--force]
+# sushi:summary=Restart the browser kept running hidden, unless its windows are open
+# sushi:args=[--quiet|--force]
 
 # The hidden browser keeps running the binary it started from, so an update
 # restarts it too. Restarting under open windows would lose their tabs, so it
 # waits for them to close, unless forced, and only a restart someone asked for
 # says so.
-if omarchy-runs-browser; then
+if sushi-runs-browser; then
   case ${1:-} in
   --force) reopen=1 ;;
   --quiet) exit 0 ;;
   *)
-    omarchy-notification-send -g 󰖟 "$(omarchy-i18n browser.restartCloseWindows)"
+    sushi-notification-send -g 󰖟 "$(sushi-i18n browser.restartCloseWindows)"
     exit 0
     ;;
   esac
@@ -29,8 +29,8 @@ if pkill -u "$USER" -x "$browsers"; then
   pgrep -u "$USER" -x "$browsers" >/dev/null && exit 1
 fi
 
-systemctl --user restart omarchy-browser-prewarm.service 2>/dev/null || true
+systemctl --user restart sushi-browser-prewarm.service 2>/dev/null || true
 
 if [[ -n ${reopen:-} ]]; then
-  setsid omarchy-launch-browser >/dev/null 2>&1 &
+  setsid sushi-launch-browser >/dev/null 2>&1 &
 fi

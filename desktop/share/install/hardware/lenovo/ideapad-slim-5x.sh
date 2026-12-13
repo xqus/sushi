@@ -1,10 +1,10 @@
 # Lenovo IdeaPad Slim 5x 14Q8X9 (83HL, Snapdragon X Plus X1P-42-100) board
 # setup: the LCD and OLED models.
 
-uki_config=${OMARCHY_IDEAPAD_SLIM5X_UKI_CONFIG:-/etc/kernel/uki.conf}
-drm_root=${OMARCHY_IDEAPAD_SLIM5X_DRM_ROOT:-/sys/class/drm}
-dtb_root=${OMARCHY_QUALCOMM_DTB_ROOT:-/boot/dtbs}
-mkinitcpio_dir=${OMARCHY_IDEAPAD_SLIM5X_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+uki_config=${SUSHI_IDEAPAD_SLIM5X_UKI_CONFIG:-/etc/kernel/uki.conf}
+drm_root=${SUSHI_IDEAPAD_SLIM5X_DRM_ROOT:-/sys/class/drm}
+dtb_root=${SUSHI_QUALCOMM_DTB_ROOT:-/boot/dtbs}
+mkinitcpio_dir=${SUSHI_IDEAPAD_SLIM5X_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
 # The models share their SMBIOS identity, and systemd's hardware IDs for it
 # came from an OLED unit, so systemd-stub boots the OLED tree on both. The LCD
@@ -13,8 +13,8 @@ mkinitcpio_dir=${OMARCHY_IDEAPAD_SLIM5X_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 # which reads its EDID, so the panel tells the models apart: its manufacturer
 # and product code, EDID bytes 8 to 11. An unknown panel keeps the OLED tree.
 # - 0dae7614: CMN N140JCE-EL1, 1920x1200 LCD
-if omarchy-hw-aarch64-qualcomm &&
-  omarchy-hw-match-device-tree lenovo,ideapad-slim5x-oled lenovo,ideapad-slim5x-lcd; then
+if sushi-hw-aarch64-qualcomm &&
+  sushi-hw-match-device-tree lenovo,ideapad-slim5x-oled lenovo,ideapad-slim5x-lcd; then
   echo "Detected Lenovo IdeaPad Slim 5x, applying board-specific support..."
 
   # Show the disk unlock prompt. The display driver binds only once every
@@ -58,8 +58,8 @@ CONF
     # Embed the LCD tree instead of the list dtb-uki.sh writes, found the way
     # dtb-uki.sh finds it; without it the list stays and an earlier pin goes.
     ideapad_slim5x_dtb=""
-    for dtb in "$dtb_root"/linux-omarchy/qcom/x1p42100-lenovo-ideapad-slim5x-lcd.dtb \
-      "$dtb_root"/linux-omarchy*/qcom/x1p42100-lenovo-ideapad-slim5x-lcd.dtb; do
+    for dtb in "$dtb_root"/linux-sushi/qcom/x1p42100-lenovo-ideapad-slim5x-lcd.dtb \
+      "$dtb_root"/linux-sushi*/qcom/x1p42100-lenovo-ideapad-slim5x-lcd.dtb; do
       if [[ -f $dtb ]]; then
         ideapad_slim5x_dtb=$dtb
         break
@@ -73,8 +73,8 @@ CONF
       if [[ -f $uki_config ]]; then
         cp -p "$uki_config" "$uki_tmp"
         awk -v pinned="${ideapad_slim5x_dtb:+1}" '
-          $0 == "# BEGIN OMARCHY IDEAPAD SLIM 5X DEVICE TREE" || (pinned && $0 == "# BEGIN OMARCHY QUALCOMM DEVICE TREES") { managed = 1; next }
-          managed && ($0 == "# END OMARCHY IDEAPAD SLIM 5X DEVICE TREE" || $0 == "# END OMARCHY QUALCOMM DEVICE TREES") { managed = 0; next }
+          $0 == "# BEGIN SUSHI IDEAPAD SLIM 5X DEVICE TREE" || (pinned && $0 == "# BEGIN SUSHI QUALCOMM DEVICE TREES") { managed = 1; next }
+          managed && ($0 == "# END SUSHI IDEAPAD SLIM 5X DEVICE TREE" || $0 == "# END SUSHI QUALCOMM DEVICE TREES") { managed = 0; next }
           !managed { print }
         ' "$uki_config" >"$uki_tmp"
       else
@@ -83,10 +83,10 @@ CONF
 
       if [[ -n $ideapad_slim5x_dtb ]]; then
         {
-          echo "# BEGIN OMARCHY IDEAPAD SLIM 5X DEVICE TREE"
+          echo "# BEGIN SUSHI IDEAPAD SLIM 5X DEVICE TREE"
           echo "[UKI]"
           echo "DeviceTree=$ideapad_slim5x_dtb"
-          echo "# END OMARCHY IDEAPAD SLIM 5X DEVICE TREE"
+          echo "# END SUSHI IDEAPAD SLIM 5X DEVICE TREE"
         } >>"$uki_tmp"
       fi
 
@@ -96,8 +96,8 @@ CONF
         mv -f "$uki_tmp" "$uki_config"
         # As in dtb-uki.sh: an image's first boot rebuilds after its last step,
         # but does not watch this file.
-        if [[ -n ${OMARCHY_IMAGE_BOOT_REBUILD:-} ]]; then
-          : >"$OMARCHY_IMAGE_BOOT_REBUILD"
+        if [[ -n ${SUSHI_IMAGE_BOOT_REBUILD:-} ]]; then
+          : >"$SUSHI_IMAGE_BOOT_REBUILD"
         fi
       fi
     fi

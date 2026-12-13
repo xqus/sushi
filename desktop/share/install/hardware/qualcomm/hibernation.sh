@@ -2,10 +2,10 @@
 # and Purwa (the 8-core X Plus and X). Every one of their device trees ends in
 # one of the two SoC names.
 
-systemd_dir=${OMARCHY_QUALCOMM_SYSTEMD_DIR:-/etc/systemd/system}
-sleep_hook_dir=${OMARCHY_QUALCOMM_SLEEP_HOOK_DIR:-/usr/lib/systemd/system-sleep}
+systemd_dir=${SUSHI_QUALCOMM_SYSTEMD_DIR:-/etc/systemd/system}
+sleep_hook_dir=${SUSHI_QUALCOMM_SLEEP_HOOK_DIR:-/usr/lib/systemd/system-sleep}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree qcom,x1e80100 qcom,x1p42100; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree qcom,x1e80100 qcom,x1p42100; then
   # Stop the DSPs and Wi-Fi before hibernating and boot them again after the
   # resume, also after a hibernation that failed. The unit runs before the
   # sleep service, which freezes user.slice: the sound card's removal would
@@ -16,10 +16,10 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree qcom,x1e80100 qco
   # The hook that stops the unit after a failed hibernation goes in first, so
   # a failed copy stops this step (it runs under errexit) before the unit
   # exists.
-  install -Dm755 "$OMARCHY_PATH/default/systemd/system-sleep/omarchy-qualcomm-hibernate-recover" \
-    "$sleep_hook_dir/omarchy-qualcomm-hibernate-recover"
+  install -Dm755 "$SUSHI_PATH/default/systemd/system-sleep/sushi-qualcomm-hibernate-recover" \
+    "$sleep_hook_dir/sushi-qualcomm-hibernate-recover"
   mkdir -p "$systemd_dir"
-  cat >"$systemd_dir/omarchy-qualcomm-hibernate.service" <<'UNIT'
+  cat >"$systemd_dir/sushi-qualcomm-hibernate.service" <<'UNIT'
 [Unit]
 Description=Stop the Snapdragon X1 DSPs and Wi-Fi around hibernation
 Before=systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service
@@ -37,5 +37,5 @@ TimeoutStopSec=300
 WantedBy=hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 RequiredBy=systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service
 UNIT
-  systemctl enable omarchy-qualcomm-hibernate.service
+  systemctl enable sushi-qualcomm-hibernate.service
 fi

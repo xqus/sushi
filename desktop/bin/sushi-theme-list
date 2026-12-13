@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# omarchy:summary=List available themes
-# omarchy:args=[--folders]
-# omarchy:examples=omarchy theme list | omarchy theme set "Tokyo Night"
+# sushi:summary=List available themes
+# sushi:args=[--folders]
+# sushi:examples=sushi theme list | sushi theme set "Tokyo Night"
 
 # --folders prints each theme's folder name (tokyo-night) instead of the name
 # shown to the user (Tokyo Night), for the pickers that go on to read the folder.
 
 themes=$({
-  find ~/.config/omarchy/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
-  for theme in "$OMARCHY_PATH"/themes/*/; do
+  find ~/.config/sushi/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
+  for theme in "$SUSHI_PATH"/themes/*/; do
     theme=${theme%/}
     # A theme made for other hardware is not offered here.
-    if [[ ! -f $theme/hardware ]] || omarchy-theme-available "${theme##*/}"; then
+    if [[ ! -f $theme/hardware ]] || sushi-theme-available "${theme##*/}"; then
       echo "${theme##*/}"
     fi
   done

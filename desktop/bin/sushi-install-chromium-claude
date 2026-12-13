@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Claude extension for Chromium-based browsers
-# omarchy:requires-sudo=true
+# sushi:summary=Install the Claude extension for Chromium-based browsers
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
@@ -11,9 +11,9 @@ fi
 
 EXTENSION_ID="fcoeoabgfenejglbffodgkkbkcdhcgfn"
 EXTENSION_JSON='{ "external_update_url": "https://clients2.google.com/service/update2/crx" }'
-# The path etc/sudoers.d/omarchy-chromium-claude names. The privileged half
+# The path etc/sudoers.d/sushi-chromium-claude names. The privileged half
 # always runs from there, so the rule matches even from a dev-linked checkout.
-PACKAGED_PATH=/usr/local/bin/omarchy-install-chromium-claude
+PACKAGED_PATH=/usr/local/bin/sushi-install-chromium-claude
 
 # Brave and Brave Origin share Chromium's external extension directory.
 # Seed all supported browsers, including those installed after choosing Claude.
@@ -40,7 +40,7 @@ if (( EUID == 0 )); then
   done
 elif [[ -t 0 ]] || sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authenticate'; then
   # The long listing prints the matched entry's tags, so !authenticate is the
-  # passwordless grant in etc/sudoers.d/omarchy-chromium-claude, not the
+  # passwordless grant in etc/sudoers.d/sushi-chromium-claude, not the
   # blanket %wheel rule. Without it, and without a terminal, polkit asks.
   exec sudo "$PACKAGED_PATH"
 else

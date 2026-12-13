@@ -1,7 +1,7 @@
-echo "Link Omarchy agent skills into Hermes skill directories"
+echo "Link Sushi agent skills into Hermes skill directories"
 
-OMARCHY_PATH="${OMARCHY_PATH:-/usr/local/share/desktop}"
-skills_source="$OMARCHY_PATH/default/agents/skills"
+SUSHI_PATH="${SUSHI_PATH:-/usr/local/share/desktop}"
+skills_source="$SUSHI_PATH/default/agents/skills"
 
 [[ -d $skills_source ]] || exit 0
 

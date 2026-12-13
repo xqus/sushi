@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Check that a git URL names a repository, not a transport helper
-# omarchy:args=<git-url>
-# omarchy:hidden=true
+# sushi:summary=Check that a git URL names a repository, not a transport helper
+# sushi:args=<git-url>
+# sushi:hidden=true
 
 set -euo pipefail
 
@@ -23,7 +23,7 @@ set -euo pipefail
 TRANSPORTS=(ssh git git+ssh ssh+git http https ftp ftps file)
 
 fail() {
-  echo "omarchy-git-url-check: $*" >&2
+  echo "sushi-git-url-check: $*" >&2
   exit 1
 }
 
@@ -46,5 +46,5 @@ if [[ $url =~ ^([A-Za-z0-9][A-Za-z0-9+.-]*):// ]]; then
     fi
   done
 
-  fail "'$url' names the '$scheme' transport, which Omarchy does not clone from."
+  fail "'$url' names the '$scheme' transport, which Sushi does not clone from."
 fi

@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-omarchy-input-method configure --defaults || echo "Input method defaults deferred; run omarchy setup input after login." >&2
+sushi-input-method configure --defaults || echo "Input method defaults deferred; run sushi setup input after login." >&2
 
 # Enable one at a time without reloading on every call: given a list, systemctl
 # enables none of it when it cannot find one unit, while 8 separate reloads
@@ -18,13 +18,13 @@ omarchy-input-method configure --defaults || echo "Input method defaults deferre
 units=(
   bt-agent.service
   owed.service
-  omarchy-recover-internal-monitor.service
-  omarchy-sleep-lock.service
-  omarchy-migrate-notify.service
-  omarchy-boot-notify.service
-  omarchy-fcitx5.service
-  omarchy-crash-watch.service
-  omarchy-clock-resync.timer
+  sushi-recover-internal-monitor.service
+  sushi-sleep-lock.service
+  sushi-migrate-notify.service
+  sushi-boot-notify.service
+  sushi-fcitx5.service
+  sushi-crash-watch.service
+  sushi-clock-resync.timer
 )
 
 failed=0
@@ -45,5 +45,5 @@ for unit in "${enabled[@]}"; do
   systemctl --user start "$unit" || failed=1
 done
 
-omarchy-hook-install theme-set /usr/share/owe/10-owe-sync
+sushi-hook-install theme-set /usr/share/owe/10-owe-sync
 exit "$failed"

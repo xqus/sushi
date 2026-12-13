@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Check or mark completed Omarchy setup tasks
-# omarchy:args=<check|mark|ensure> <name>
-# omarchy:hidden=true
+# sushi:summary=Check or mark completed Sushi setup tasks
+# sushi:args=<check|mark|ensure> <name>
+# sushi:hidden=true
 
 set -e
 
 if (( $# != 2 )); then
-  echo "Usage: omarchy-done <check|mark|ensure> <name>" >&2
+  echo "Usage: sushi-done <check|mark|ensure> <name>" >&2
   exit 1
 fi
 
 action=$1
 name=$2
-done_dir="$HOME/.local/state/omarchy/done"
+done_dir="$HOME/.local/state/sushi/done"
 marker="$done_dir/$name"
 
 if [[ $name == */* || $name == "." || $name == ".." ]]; then
@@ -34,7 +34,7 @@ case "$action" in
     (set -o noclobber; : >"$marker") 2>/dev/null
     ;;
   *)
-    echo "Usage: omarchy-done <check|mark|ensure> <name>" >&2
+    echo "Usage: sushi-done <check|mark|ensure> <name>" >&2
     exit 1
     ;;
 esac

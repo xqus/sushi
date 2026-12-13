@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Set the name and email for your git commits, and sign in to GitHub
-# omarchy:args=[--name <name>] [--email <email>]
-# omarchy:examples=omarchy setup git | omarchy setup git --name "Jane Doe" --email jane@example.com
+# sushi:summary=Set the name and email for your git commits, and sign in to GitHub
+# sushi:args=[--name <name>] [--email <email>]
+# sushi:examples=sushi setup git | sushi setup git --name "Jane Doe" --email jane@example.com
 
 set -e
 
 usage() {
   cat <<USAGE
-Usage: omarchy-setup-git [--name <name>] [--email <email>]
+Usage: sushi-setup-git [--name <name>] [--email <email>]
 
 Without options, asks for the name and email used for git commits and offers
 to sign in to GitHub with a token from its new-token page, opened with this
@@ -46,10 +46,10 @@ while (($#)); do
 done
 
 if (( interactive )); then
-  omarchy-i18n gitSetup.intro
+  sushi-i18n gitSetup.intro
   echo
-  name=$(gum input --no-show-help --value "$name" --placeholder "$(omarchy-i18n gitSetup.namePlaceholder)" --prompt "$(omarchy-i18n gitSetup.namePrompt)")
-  email=$(gum input --no-show-help --value "$email" --placeholder "you@example.com" --prompt "$(omarchy-i18n gitSetup.emailPrompt)")
+  name=$(gum input --no-show-help --value "$name" --placeholder "$(sushi-i18n gitSetup.namePlaceholder)" --prompt "$(sushi-i18n gitSetup.namePrompt)")
+  email=$(gum input --no-show-help --value "$email" --placeholder "you@example.com" --prompt "$(sushi-i18n gitSetup.emailPrompt)")
   set_name=1 set_email=1
 fi
 
@@ -84,7 +84,7 @@ if (( set_email )) && [[ -n ${email//[[:space:]]/} ]]; then
 fi
 
 if [[ -f ~/.XCompose ]]; then
-  omarchy-restart-xcompose >/dev/null 2>&1 || true
+  sushi-restart-xcompose >/dev/null 2>&1 || true
 fi
 
 # Signing in to GitHub brings the GitHub CLI, which isn't installed until then.
@@ -96,18 +96,18 @@ github_sign_in() {
   local url="https://github.com/settings/tokens/new?description=$(uname -n)&scopes=repo,workflow,write:packages,read:org&default_expires_at=none"
   local token
 
-  omarchy-pkg-add-curated github-cli
+  sushi-pkg-add-curated github-cli
 
   echo
-  omarchy-i18n gitSetup.ghTokenIntro
+  sushi-i18n gitSetup.ghTokenIntro
   echo
   # Only shown when there's no browser to open it in, as over SSH.
-  if [[ -z ${WAYLAND_DISPLAY:-} ]] || ! omarchy-launch-browser "$url" >/dev/null 2>&1; then
+  if [[ -z ${WAYLAND_DISPLAY:-} ]] || ! sushi-launch-browser "$url" >/dev/null 2>&1; then
     echo "$url"
   fi
   echo
 
-  token=$(gum input --no-show-help --password --placeholder "ghp_..." --prompt "$(omarchy-i18n gitSetup.ghTokenPrompt)" || true)
+  token=$(gum input --no-show-help --password --placeholder "ghp_..." --prompt "$(sushi-i18n gitSetup.ghTokenPrompt)" || true)
   token=${token//[[:space:]]/}
 
   if [[ -n $token ]]; then
@@ -119,9 +119,9 @@ github_sign_in() {
 
 if (( interactive )); then
   echo
-  if omarchy-cmd-present gh && gh auth status --hostname github.com >/dev/null 2>&1; then
-    omarchy-i18n gitSetup.ghSignedIn
-  elif gum confirm --no-show-help --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n gitSetup.ghSignIn)"; then
+  if sushi-cmd-present gh && gh auth status --hostname github.com >/dev/null 2>&1; then
+    sushi-i18n gitSetup.ghSignedIn
+  elif gum confirm --no-show-help --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$(sushi-i18n gitSetup.ghSignIn)"; then
     github_sign_in
   fi
 fi

@@ -1,9 +1,9 @@
 # Disk unlock on the ASUS Vivobook S 16 S3607QA (Snapdragon X X1-26-100), with
 # the OLED or the LCD panel.
 
-mkinitcpio_dir=${OMARCHY_VIVOBOOK_S16_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_VIVOBOOK_S16_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match "S3607QA"; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match "S3607QA"; then
   # The display driver binds only when every output's chain is there, and those
   # load from the real root, so the screen stays black at the unlock prompt.
   # The panel needs its PHY, and the LCD its PWM backlight, the USB-C ports'

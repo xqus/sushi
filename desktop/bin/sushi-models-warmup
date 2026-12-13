@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# omarchy:summary=Start a local model that is set up, with a show in the terminal while it loads
-# omarchy:args=[recipe]
-# omarchy:hidden=true
+# sushi:summary=Start a local model that is set up, with a show in the terminal while it loads
+# sushi:args=[recipe]
+# sushi:hidden=true
 
-# omarchy-agent runs this in the agent's own terminal when the model it was
+# sushi-agent runs this in the agent's own terminal when the model it was
 # asked to open on isn't up: a model takes a minute or so to load, and an empty
 # terminal for that long looks broken. The model's weights pour into a field of
 # characters from the left, as far across as the load is along going by how
@@ -14,12 +14,12 @@
 # is waited for rather than started again. Ctrl+C leaves: the model carries on
 # loading, since stopping a load halfway gains nothing.
 
-STATUS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agent-local/status.json"
+STATUS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/sushi/agent-local/status.json"
 
-status=$(omarchy-models status --json 2>/dev/null)
+status=$(sushi-models status --json 2>/dev/null)
 recipe=${1:-$(jq -r '.last // empty' <<<"$status" 2>/dev/null)}
 if [[ -z $recipe ]]; then
-  echo "No local model is set up. Set one up with: omarchy models use best text" >&2
+  echo "No local model is set up. Set one up with: sushi models use best text" >&2
   exit 1
 fi
 
@@ -28,7 +28,7 @@ model_field() {
 }
 
 if [[ -z $(model_field '.recipe' <<<"$status") ]]; then
-  echo "$recipe is not set up. Set it up with: omarchy models use $recipe" >&2
+  echo "$recipe is not set up. Set it up with: sushi models use $recipe" >&2
   exit 1
 fi
 
@@ -50,7 +50,7 @@ expected=${expected%.*}
 [[ $expected =~ ^[0-9]+$ ]] || expected=0
 [[ $since_ms =~ ^[0-9]+$ ]] || since_ms=""
 
-log=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/omarchy-agent-warmup.XXXXXX")
+log=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/sushi-agent-warmup.XXXXXX")
 trap 'rm -f "$log"' EXIT
 starter=""
 case "$(model_state <<<"$status")" in
@@ -60,7 +60,7 @@ activating/* | installing/*)
 *)
   since_ms=""
   # A session of its own, so Ctrl+C in the terminal doesn't reach the load.
-  setsid omarchy-models start "$recipe" >"$log" 2>&1 </dev/null &
+  setsid sushi-models start "$recipe" >"$log" 2>&1 </dev/null &
   starter=$!
   ;;
 esac
@@ -96,7 +96,7 @@ failed() {
   if [[ -s $log ]]; then
     cat "$log" >&2
   else
-    echo "See why with: omarchy models logs $recipe" >&2
+    echo "See why with: sushi models logs $recipe" >&2
   fi
   # The terminal closes with this command, taking the reason with it.
   if [[ -t 0 && -t 2 ]]; then

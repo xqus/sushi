@@ -1,6 +1,6 @@
-echo "Theme the Fcitx candidate window with the current Omarchy theme"
+echo "Theme the Fcitx candidate window with the current Sushi theme"
 
 # Activation selects the theme; the refresh then renders it, since the current
 # theme was staged before its template existed.
-omarchy-theme-set-fcitx5 --activate
-omarchy-theme-refresh
+sushi-theme-set-fcitx5 --activate
+sushi-theme-refresh

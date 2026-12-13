@@ -2,11 +2,11 @@
 Version=1.0
 Name=Agent
 Comment=Start a coding agent in a terminal
-Exec=omarchy-agent --pick
-Icon=omarchy-agent
-X-Omarchy-Titlebar-Icon=omarchy-agent-logo
-StartupWMClass=org.omarchy.agent
+Exec=sushi-agent --pick
+Icon=sushi-agent
+X-Sushi-Titlebar-Icon=sushi-agent-logo
+StartupWMClass=org.sushi.agent
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
+X-Sushi-Dock-Click=new

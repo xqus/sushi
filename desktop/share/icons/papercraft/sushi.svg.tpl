@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Omarchy</title>
-  <desc>Omarchy's square maze mark in the theme's main color, with a hard shadow.</desc>
+  <title>Sushi</title>
+  <desc>Sushi's square maze mark in the theme's main color, with a hard shadow.</desc>
   <defs>
     <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="{{ icon_main }}"/>

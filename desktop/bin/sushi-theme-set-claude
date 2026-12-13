@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Sync the generated Omarchy theme to Claude Code
-# omarchy:args=[--activate]
-# omarchy:hidden=true
+# sushi:summary=Sync the generated Sushi theme to Claude Code
+# sushi:args=[--activate]
+# sushi:hidden=true
 
 set -euo pipefail
 
-CLAUDE_SOURCE_PATH="$HOME/.local/state/omarchy/current/theme/claude.json"
+CLAUDE_SOURCE_PATH="$HOME/.local/state/sushi/current/theme/claude.json"
 CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-CLAUDE_THEME_PATH="$CLAUDE_CONFIG_DIR/themes/omarchy.json"
+CLAUDE_THEME_PATH="$CLAUDE_CONFIG_DIR/themes/sushi.json"
 CLAUDE_SETTINGS_PATH="$CLAUDE_CONFIG_DIR/settings.json"
 CLAUDE_ACTIVATE=0
 
 usage() {
-  echo "Usage: omarchy-theme-set-claude [--activate]"
+  echo "Usage: sushi-theme-set-claude [--activate]"
 }
 
 for arg in "$@"; do
@@ -35,7 +35,7 @@ done
 if [[ ! -f $CLAUDE_SOURCE_PATH ]]; then
   if (( CLAUDE_ACTIVATE == 1 )); then
     echo "Claude Code theme source missing: $CLAUDE_SOURCE_PATH" >&2
-    echo "Run omarchy-theme-refresh after selecting an Omarchy theme." >&2
+    echo "Run sushi-theme-refresh after selecting a Sushi theme." >&2
     exit 1
   fi
 
@@ -51,12 +51,12 @@ write_setting_theme() {
 
   if [[ -f $CLAUDE_SETTINGS_PATH ]]; then
     tmp=$(mktemp "$CLAUDE_SETTINGS_PATH.XXXXXX")
-    jq '.theme = "custom:omarchy"' "$CLAUDE_SETTINGS_PATH" >"$tmp"
+    jq '.theme = "custom:sushi"' "$CLAUDE_SETTINGS_PATH" >"$tmp"
     mv "$tmp" "$CLAUDE_SETTINGS_PATH"
   else
     cat >"$CLAUDE_SETTINGS_PATH" <<EOF
 {
-  "theme": "custom:omarchy"
+  "theme": "custom:sushi"
 }
 EOF
   fi

@@ -1,3 +1,3 @@
-echo "Install omarchy-local-ai so the agents panel can offer local models that fit this machine"
+echo "Install sushi-local-ai so the agents panel can offer local models that fit this machine"
 
-omarchy-pkg-add omarchy-local-ai
+sushi-pkg-add sushi-local-ai

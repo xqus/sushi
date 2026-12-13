@@ -1,22 +1,22 @@
 #!/bin/bash
 
-# omarchy:summary=Remove a supported browser and clean up Omarchy browser defaults
-# omarchy:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>
-# omarchy:examples=omarchy remove browser firefox | omarchy remove browser brave
-# omarchy:requires-sudo=true
+# sushi:summary=Remove a supported browser and clean up Sushi browser defaults
+# sushi:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>
+# sushi:examples=sushi remove browser firefox | sushi remove browser brave
+# sushi:requires-sudo=true
 
 set_fallback_default_browser() {
   local current_browser
-  current_browser=$(omarchy-cmd-default-browser)
+  current_browser=$(sushi-cmd-default-browser)
 
   if [[ $current_browser != $1 ]]; then
     return
   fi
 
   # Hand links to whichever of the two Chromium-family defaults stays behind.
-  if [[ $1 != "google-chrome.desktop" ]] && omarchy-cmd-present google-chrome-stable; then
+  if [[ $1 != "google-chrome.desktop" ]] && sushi-cmd-present google-chrome-stable; then
     env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser google-chrome.desktop || true
-  elif [[ $1 != "chromium.desktop" ]] && omarchy-cmd-present chromium; then
+  elif [[ $1 != "chromium.desktop" ]] && sushi-cmd-present chromium; then
     env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser chromium.desktop || true
   fi
 }
@@ -25,61 +25,61 @@ case $1 in
 chrome)
   echo "Removing Chrome..."
   set_fallback_default_browser google-chrome.desktop
-  omarchy-pkg-drop google-chrome
+  sushi-pkg-drop google-chrome
   rm -f ~/.config/chrome-flags.conf
-  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/omarchy.json /etc/opt/chrome/policies/recommended/omarchy.json /etc/opt/chrome/policies/managed/omarchy-extensions.json
+  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/sushi.json /etc/opt/chrome/policies/recommended/sushi.json /etc/opt/chrome/policies/managed/sushi-extensions.json
   ;;
 chromium)
   echo "Removing Chromium..."
   set_fallback_default_browser chromium.desktop
-  omarchy-pkg-drop chromium
+  sushi-pkg-drop chromium
   rm -f ~/.config/chromium-flags.conf
-  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/omarchy.json /etc/chromium/policies/recommended/omarchy.json
+  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/sushi.json /etc/chromium/policies/recommended/sushi.json
   ;;
 edge)
   echo "Removing Edge..."
   set_fallback_default_browser microsoft-edge.desktop
-  omarchy-pkg-drop microsoft-edge-stable-bin
+  sushi-pkg-drop microsoft-edge-stable-bin
   rm -f ~/.config/microsoft-edge-stable-flags.conf
-  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/omarchy.json /etc/opt/edge/policies/recommended/omarchy.json
+  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/sushi.json /etc/opt/edge/policies/recommended/sushi.json
   ;;
 brave)
   echo "Removing Brave..."
   set_fallback_default_browser brave-browser.desktop
-  omarchy-pkg-drop brave-bin
+  sushi-pkg-drop brave-bin
   rm -f ~/.config/brave-flags.conf
 
-  if omarchy-pkg-missing brave-origin-bin; then
+  if sushi-pkg-missing brave-origin-bin; then
     sudo rm -rf /etc/brave
   fi
   ;;
 brave-origin)
   echo "Removing Brave Origin..."
   set_fallback_default_browser brave-origin.desktop
-  omarchy-pkg-drop brave-origin-bin
+  sushi-pkg-drop brave-origin-bin
   rm -f ~/.config/brave-origin-flags.conf
 
-  if omarchy-pkg-missing brave-bin; then
+  if sushi-pkg-missing brave-bin; then
     sudo rm -rf /etc/brave
   fi
   ;;
 firefox)
   echo "Removing Firefox..."
   set_fallback_default_browser firefox.desktop
-  omarchy-pkg-drop firefox
+  sushi-pkg-drop firefox
   ;;
 zen)
   echo "Removing Zen..."
   set_fallback_default_browser zen.desktop
-  omarchy-pkg-drop zen-browser-bin
+  sushi-pkg-drop zen-browser-bin
   ;;
 ladybird)
   echo "Removing Ladybird..."
   set_fallback_default_browser org.ladybird.Ladybird.desktop
-  omarchy-pkg-drop ladybird-bin
+  sushi-pkg-drop ladybird-bin
   ;;
 *)
-  echo "Usage: omarchy-remove-browser <chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>"
+  echo "Usage: sushi-remove-browser <chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>"
   exit 1
   ;;
 esac

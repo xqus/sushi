@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.clipboard",
+  "id": "sushi.clipboard",
   "name": "Clipboard",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Sushi",
   "description": "A clipboard manager to view and paste history",
   "kinds": [
     "overlay"

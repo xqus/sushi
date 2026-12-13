@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Print debugging information
-# omarchy:args=[--no-sudo] [--print]
-# omarchy:examples=omarchy-debug --print --no-sudo
-# omarchy:requires-sudo=true
+# sushi:summary=Print debugging information
+# sushi:args=[--no-sudo] [--print]
+# sushi:examples=sushi-debug --print --no-sudo
+# sushi:requires-sudo=true
 
 NO_SUDO=false
 PRINT_ONLY=false
@@ -20,13 +20,13 @@ while (( $# > 0 )); do
       ;;
     *)
       echo "Unknown option: $1"
-      echo "Usage: omarchy-debug [--no-sudo] [--print]"
+      echo "Usage: sushi-debug [--no-sudo] [--print]"
       exit 1
       ;;
   esac
 done
 
-LOG_FILE=$(mktemp /tmp/omarchy-debug.XXXXXX.log)
+LOG_FILE=$(mktemp /tmp/sushi-debug.XXXXXX.log)
 trap 'rm -f "$LOG_FILE"' EXIT
 
 if [[ $NO_SUDO = "true" ]]; then
@@ -38,7 +38,7 @@ fi
 cat > "$LOG_FILE" <<EOF
 Date: $(date)
 Hostname: $(hostname)
-Omarchy Package: $(pacman -Q omarchy-dev 2>/dev/null || pacman -Q omarchy 2>/dev/null || echo "unknown")
+Sushi Package: $(pacman -Q sushi-dev 2>/dev/null || pacman -Q sushi 2>/dev/null || echo "unknown")
 
 =========================================
 SYSTEM INFORMATION
@@ -49,8 +49,8 @@ $(inxi -Farz)
 SLEEP & BATTERY
 =========================================
 Sleep mode: $(cat /sys/power/mem_sleep 2>/dev/null || echo "unknown")
-$(omarchy-battery-status --shell 2>/dev/null || true)
-$(if [[ -r /var/lib/omarchy/sleep-history.tsv ]]; then echo "Recent sleeps (ts mode dur_s ac delta_pct delta_wh pct_hr w s0ix):"; tail -n 10 /var/lib/omarchy/sleep-history.tsv; fi)
+$(sushi-battery-status --shell 2>/dev/null || true)
+$(if [[ -r /var/lib/sushi/sleep-history.tsv ]]; then echo "Recent sleeps (ts mode dur_s ac delta_pct delta_wh pct_hr w s0ix):"; tail -n 10 /var/lib/sushi/sleep-history.tsv; fi)
 
 =========================================
 DMESG
@@ -68,8 +68,8 @@ INSTALLED PACKAGES
 $({ expac -S '%n %v (%r)' $(pacman -Qqe) 2>/dev/null; comm -13 <(pacman -Sql | sort) <(pacman -Qqe | sort) | xargs -r expac -Q '%n %v (AUR)'; } | sort)
 EOF
 
-if publish=$(mktemp /tmp/omarchy-debug.XXXXXX.log 2>/dev/null); then
-  cp "$LOG_FILE" "$publish" 2>/dev/null && mv -fT "$publish" /tmp/omarchy-debug.log 2>/dev/null || rm -f "$publish"
+if publish=$(mktemp /tmp/sushi-debug.XXXXXX.log 2>/dev/null); then
+  cp "$LOG_FILE" "$publish" 2>/dev/null && mv -fT "$publish" /tmp/sushi-debug.log 2>/dev/null || rm -f "$publish"
 fi
 
 if [[ $PRINT_ONLY = "true" ]]; then
@@ -102,7 +102,7 @@ case "$ACTION" in
     less "$LOG_FILE"
     ;;
   "Save in current directory")
-    cp "$LOG_FILE" "./omarchy-debug.log"
-    echo "✓ Log saved to $(pwd)/omarchy-debug.log"
+    cp "$LOG_FILE" "./sushi-debug.log"
+    echo "✓ Log saved to $(pwd)/sushi-debug.log"
     ;;
 esac

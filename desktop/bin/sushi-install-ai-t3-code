@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Install T3 Code and point it at the Omarchy palette
-# omarchy:args=[stable|nightly] [--no-launch]
-# omarchy:requires-sudo=true
+# sushi:summary=Install T3 Code and point it at the Sushi palette
+# sushi:args=[stable|nightly] [--no-launch]
+# sushi:requires-sudo=true
 
 set -e
 
@@ -55,9 +55,9 @@ for arg in "$@"; do
 done
 
 if [[ -z $channel ]]; then
-  stable=$(omarchy-i18n t3code.stable)
-  nightly=$(omarchy-i18n t3code.nightly)
-  choice=$(gum choose --header "$(omarchy-i18n t3code.selectChannel)" "$stable" "$nightly") || exit 130
+  stable=$(sushi-i18n t3code.stable)
+  nightly=$(sushi-i18n t3code.nightly)
+  choice=$(gum choose --header "$(sushi-i18n t3code.selectChannel)" "$stable" "$nightly") || exit 130
   if [[ $choice == "$nightly" ]]; then
     channel="nightly"
   else
@@ -66,24 +66,24 @@ if [[ -z $channel ]]; then
 fi
 
 echo "Installing T3 Code..."
-omarchy-install-t3code-app "$channel"
+sushi-install-t3code-app "$channel"
 
 echo "Matching T3 Code to the current theme..."
 mkdir -p "$T3CODE_STATE_DIR"
 
 # An updated user's current theme may have been staged before this template existed.
-if [[ ! -f $HOME/.local/state/omarchy/current/theme/t3code.json ]]; then
-  omarchy-theme-refresh
+if [[ ! -f $HOME/.local/state/sushi/current/theme/t3code.json ]]; then
+  sushi-theme-refresh
 fi
 
-omarchy-theme-set-t3code
+sushi-theme-set-t3code
 
 # Selects the published palette before the app's first launch.
-t3_cli theme set omarchy --base-dir "$T3CODE_HOME"
+t3_cli theme set sushi --base-dir "$T3CODE_HOME"
 
 # Only once the app is in place and themed. Until then a package is still
 # there, so the migration that replaces it stays pending and retries the lot.
-omarchy-pkg-drop t3code-bin t3code-nightly-bin
+sushi-pkg-drop t3code-bin t3code-nightly-bin
 
 # A migration replaces the app underneath a T3 Code that may already be
 # running, so it leaves opening the new one to the user.

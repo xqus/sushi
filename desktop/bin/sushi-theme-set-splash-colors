@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Write the boot splash, login screen, and shutdown colors
-# omarchy:args=<background> <foreground> <accent> <error>
-# omarchy:hidden=true
+# sushi:summary=Write the boot splash, login screen, and shutdown colors
+# sushi:args=<background> <foreground> <accent> <error>
+# sushi:hidden=true
 
 set -euo pipefail
 
@@ -13,18 +13,18 @@ if (( EUID == 0 )); then
   export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fi
 
-# The path etc/sudoers.d/omarchy-theme-splash names. The privileged half always
-# runs from there, so the rule matches even where $OMARCHY_PATH is a checkout.
-PACKAGED_PATH=/usr/local/bin/omarchy-theme-set-splash-colors
+# The path etc/sudoers.d/sushi-theme-splash names. The privileged half always
+# runs from there, so the rule matches even where $SUSHI_PATH is a checkout.
+PACKAGED_PATH=/usr/local/bin/sushi-theme-set-splash-colors
 
 # The login screen's copy, which the greeter user reads, and the boot splash's
 # on the ESP, which systemd-stub hands the initramfs as a credential. Both
 # paths are fixed here: the caller chooses colors, never a path.
-SYSTEM_DIR=/var/lib/omarchy/login
-CREDENTIAL=loader/credentials/omarchy-splash.cred
+SYSTEM_DIR=/var/lib/sushi/login
+CREDENTIAL=loader/credentials/sushi-splash.cred
 
 usage() {
-  echo "Usage: omarchy-theme-set-splash-colors <background> <foreground> <accent> <error>" >&2
+  echo "Usage: sushi-theme-set-splash-colors <background> <foreground> <accent> <error>" >&2
 }
 
 if (( $# != 4 )); then
@@ -37,14 +37,14 @@ fi
 # there).
 for color in "$@"; do
   if [[ ! $color =~ ^[0-9a-f]{6}$ ]]; then
-    echo "omarchy-theme-set-splash-colors: expected six lowercase hex digits, got '$color'" >&2
+    echo "sushi-theme-set-splash-colors: expected six lowercase hex digits, got '$color'" >&2
     exit 1
   fi
 done
 
 # True when sudo would run this exact command without stopping for a password:
 # the long listing prints the matched entry's tags, so !authenticate is the
-# grant in etc/sudoers.d/omarchy-theme-splash and not the blanket %wheel rule.
+# grant in etc/sudoers.d/sushi-theme-splash and not the blanket %wheel rule.
 sudo_grants_passwordless() {
   sudo -n -l -l "$PACKAGED_PATH" "$@" 2>/dev/null | grep -q '!authenticate'
 }
@@ -85,28 +85,28 @@ publish() {
   staged=""
 }
 
-# Renders the 180x180 Omarchy shutdown icon via omarchy-theme-set-splash-icon
+# Renders the 180x180 Sushi shutdown icon via sushi-theme-set-splash-icon
 # and publishes it atomically beside the login colors so both Plymouth and
 # ShutdownCover.qml display the exact same file.
 publish_shutdown_icon() {
   local accent=$1 dest=$2
   staged=$(mktemp "${dest%/*}/.${dest##*/}.XXXXXXXX") || return 1
-  omarchy-theme-set-splash-icon "$accent" "$staged" || { discard_staged; return 1; }
+  sushi-theme-set-splash-icon "$accent" "$staged" || { discard_staged; return 1; }
   chmod 0644 "$staged" || { discard_staged; return 1; }
   mv -fT -- "$staged" "$dest" || { discard_staged; return 1; }
   staged=""
 }
 
 # Resolves the partition where the UKIs and so systemd-stub live. On
-# systemd-boot it is $BOOT as omarchy-boot-partitions names it for
-# omarchy-boot-switch and omarchy-boot-sync, and nothing where that can't be
+# systemd-boot it is $BOOT as sushi-boot-partitions names it for
+# sushi-boot-switch and sushi-boot-sync, and nothing where that can't be
 # told; on Limine it follows ESP_PATH in /etc/default/limine (defaulting to
 # /boot). A machine whose boot chain has no such ESP (a platform that boots its
 # own way) has no splash credential to write.
 resolve_esp() {
   local backend=$1 limine_conf=${2:-/etc/default/limine} esp=/boot configured
   if [[ $backend == "systemd-boot" ]]; then
-    esp=$(omarchy-boot-partitions 2>/dev/null | cut -f2) || esp=""
+    esp=$(sushi-boot-partitions 2>/dev/null | cut -f2) || esp=""
   elif [[ -f $limine_conf ]]; then
     configured=$(sed -n \
       -e 's/^ESP_PATH="\([^"]*\)".*/\1/p' \
@@ -128,7 +128,7 @@ write_esp_credentials() {
   for backend in "${backends[@]}"; do
     esp=$(resolve_esp "$backend" "$limine_conf")
     if [[ -z $esp ]]; then
-      echo "omarchy-theme-set-splash-colors: which partition holds the boot images can't be told (omarchy-boot-partitions)" >&2
+      echo "sushi-theme-set-splash-colors: which partition holds the boot images can't be told (sushi-boot-partitions)" >&2
       status=1
       continue
     fi
@@ -138,11 +138,11 @@ write_esp_credentials() {
       if mkdir -p "$esp/${CREDENTIAL%/*}" && publish "$esp/$CREDENTIAL"; then
         :
       else
-        echo "omarchy-theme-set-splash-colors: cannot write $esp/$CREDENTIAL" >&2
+        echo "sushi-theme-set-splash-colors: cannot write $esp/$CREDENTIAL" >&2
         status=1
       fi
     elif [[ $backend == "systemd-boot" || -f $limine_conf ]]; then
-      echo "omarchy-theme-set-splash-colors: the ESP at $esp is not mounted" >&2
+      echo "sushi-theme-set-splash-colors: the ESP at $esp is not mounted" >&2
       status=1
     fi
   done
@@ -151,16 +151,16 @@ write_esp_credentials() {
 
 failed=0
 
-mapfile -t backends < <(omarchy-boot-backend --managed 2>/dev/null || true)
+mapfile -t backends < <(sushi-boot-backend --managed 2>/dev/null || true)
 write_esp_credentials /etc/default/limine "${backends[@]}" || failed=1
 
 install -d -m 0755 -o root -g root "$SYSTEM_DIR"
 if ! publish_shutdown_icon "$3" "$SYSTEM_DIR/shutdown.png"; then
-  echo "omarchy-theme-set-splash-colors: cannot write $SYSTEM_DIR/shutdown.png" >&2
+  echo "sushi-theme-set-splash-colors: cannot write $SYSTEM_DIR/shutdown.png" >&2
   failed=1
 fi
 
-# The login screen's copy goes last. omarchy-theme-set-splash skips this command
+# The login screen's copy goes last. sushi-theme-set-splash skips this command
 # while that copy holds the theme's colors and the shutdown icon exists, so it
 # says when the boot splash's copy or the shutdown icon did not take them, and
 # the next theme change writes everything again.

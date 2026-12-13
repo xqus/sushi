@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Lutris, Wine, umu-launcher, and all their configs and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove Lutris, Wine, umu-launcher, and all their configs and caches.
+# sushi:requires-sudo=true
 
 set -e
 
 echo "Removing Lutris..."
-omarchy-pkg-drop lutris wine-staging wine-mono wine-gecko winetricks python-protobuf umu-launcher
+sushi-pkg-drop lutris wine-staging wine-mono wine-gecko winetricks python-protobuf umu-launcher
 
 rm -rf \
   "$HOME/.config/lutris" \

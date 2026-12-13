@@ -1,8 +1,8 @@
 # Microsoft Surface Laptop 8 (13.8-inch and 15-inch, Snapdragon X2 Elite) board-specific setup.
 
-mkinitcpio_dir=${OMARCHY_SURFACE_LAPTOP8_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_SURFACE_LAPTOP8_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,surface-laptop-8-13p8 microsoft,surface-laptop-8-15; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree microsoft,surface-laptop-8-13p8 microsoft,surface-laptop-8-15; then
   echo "Detected Microsoft Surface Laptop 8, applying board-specific support..."
 
   # Bring up the panel and the keyboard before disk unlock. As in
@@ -11,7 +11,7 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,surface
   # - msm needs the GPU and its clock and power controllers before the panel
   #   comes up, and none of these is a module dependency of it.
   # - The display waits for the pmic_glink alternate-mode bridges and the USB4
-  #   host mux, which thunderbolt_qcom registers from linux-omarchy 7.3-5 (in
+  #   host mux, which thunderbolt_qcom registers from linux-sushi 7.3-5 (in
   #   thunderbolt before that); the panel waits for its PWM backlight.
   # - pmic_glink runs on the SOCCP, which the boot firmware starts and
   #   qcom_q6v5_pas attaches to. Unlike the Surface Pro 11, the panel needs it,
@@ -40,8 +40,8 @@ for firmware in \
   qcom/glymur/microsoft/mahua/qccdsp8480.mbn \
   qcom/glymur/microsoft/mahua/cdsp_dtbs.elf; do
   for suffix in '' .zst .xz; do
-    for directory in "${OMARCHY_SURFACE_LAPTOP8_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
-      "${OMARCHY_SURFACE_LAPTOP8_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
+    for directory in "${SUSHI_SURFACE_LAPTOP8_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
+      "${SUSHI_SURFACE_LAPTOP8_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
       if [[ -f $directory/$firmware$suffix ]]; then
         FILES+=("$directory/$firmware$suffix")
         break 2
@@ -53,7 +53,7 @@ unset firmware directory suffix
 CONF
 
   # Wi-Fi board data, audio, the device tree's hardware ID, sleep and touchpad.
-  omarchy-pkg-add microsoft-surface-laptop-8-support
+  sushi-pkg-add microsoft-surface-laptop-8-support
 
   # USB4 docks: the router firmware is copied out of the Windows USB4 driver;
   # thunderbolt_qcom declares it, so mkinitcpio adds it to the image. Without

@@ -1,30 +1,30 @@
 echo "Re-enable deep sleep (s2idle) on the ASUS Zenbook A16 (UX3607OA)"
 
 # Full APSS + CXSD + AOSD + DDR deep sleep (~0.26 W) with reliable
-# Wi-Fi/BT/audio/lid resume requires linux-omarchy-dtbs >= 7.3-75 (s2idle-only
+# Wi-Fi/BT/audio/lid resume requires linux-sushi-dtbs >= 7.3-75 (s2idle-only
 # cluster_cl5 and lid-switch fix) booted on the running kernel, plus
 # asus-zenbook-a16-support >= 1-4 (s2idle config, PCIe4 wakeup udev rule, and
 # systemd-sleep hook).
-if ! omarchy-hw-aarch64-qualcomm || ! omarchy-hw-match "UX3607OA"; then
+if ! sushi-hw-aarch64-qualcomm || ! sushi-hw-match "UX3607OA"; then
   exit 0
 fi
 
-sleep_config_dir="${OMARCHY_SLEEP_CONFIG_DIR:-/etc/systemd/sleep.conf.d}"
-dt_root="${OMARCHY_DT_ROOT:-/sys/firmware/devicetree/base}"
+sleep_config_dir="${SUSHI_SLEEP_CONFIG_DIR:-/etc/systemd/sleep.conf.d}"
+dt_root="${SUSHI_DT_ROOT:-/sys/firmware/devicetree/base}"
 
 # Nothing to clean up on fresh installs or if another user already migrated.
-if [[ ! -e $sleep_config_dir/omarchy-sleep-disabled.conf && ! -e $sleep_config_dir/zenbook-a16.conf ]]; then
+if [[ ! -e $sleep_config_dir/sushi-sleep-disabled.conf && ! -e $sleep_config_dir/zenbook-a16.conf ]]; then
   exit 0
 fi
 
-omarchy-pkg-add asus-zenbook-a16-support || exit 75
+sushi-pkg-add asus-zenbook-a16-support || exit 75
 
-dtbs_ver=$(pacman -Q linux-omarchy-dtbs 2>/dev/null | awk '{print $2}') || dtbs_ver=""
+dtbs_ver=$(pacman -Q linux-sushi-dtbs 2>/dev/null | awk '{print $2}') || dtbs_ver=""
 support_ver=$(pacman -Q asus-zenbook-a16-support 2>/dev/null | awk '{print $2}') || support_ver=""
 
 if [[ -z $dtbs_ver ]] || (( $(vercmp "$dtbs_ver" 7.3-75) < 0 )) ||
   [[ -z $support_ver ]] || (( $(vercmp "$support_ver" 1-4) < 0 )); then
-  echo "Waiting for linux-omarchy-dtbs >= 7.3-75 and asus-zenbook-a16-support >= 1-4 before re-enabling suspend"
+  echo "Waiting for linux-sushi-dtbs >= 7.3-75 and asus-zenbook-a16-support >= 1-4 before re-enabling suspend"
   exit 75
 fi
 
@@ -41,11 +41,11 @@ fi
 if [[ $cl5_residency != "3b9aca00" ]] ||
   [[ ! -e $dt_root/psci/power-domain-cpu-cluster0/domain-idle-states ]] ||
   [[ -e $dt_root/gpio-keys/switch-lid/wakeup-event-action ]]; then
-  omarchy-state set reboot-required
+  sushi-state set reboot-required
   echo "Reboot required to load the updated ASUS Zenbook A16 device tree before re-enabling suspend"
   exit 75
 fi
 
-sudo rm -f "$sleep_config_dir/omarchy-sleep-disabled.conf" "$sleep_config_dir/zenbook-a16.conf"
+sudo rm -f "$sleep_config_dir/sushi-sleep-disabled.conf" "$sleep_config_dir/zenbook-a16.conf"
 sudo udevadm control --reload >/dev/null 2>&1 || true
 sudo udevadm trigger --subsystem-match=pci --sysname-match=0004:00:00.0 >/dev/null 2>&1 || true

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Remove the Minecraft launcher along with its worlds, mods, and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove the Minecraft launcher along with its worlds, mods, and caches.
+# sushi:requires-sudo=true
 
 set -e
 
 echo "Removing Minecraft..."
-omarchy-pkg-drop minecraft-launcher
+sushi-pkg-drop minecraft-launcher
 
 rm -rf \
   "$HOME/.minecraft" \

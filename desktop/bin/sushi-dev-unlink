@@ -1,22 +1,22 @@
 #!/bin/bash
 
-# omarchy:summary=Restore Omarchy to the package install after reboot
-# omarchy:group=dev
-# omarchy:args=[--no-reboot]
+# sushi:summary=Restore Sushi to the package install after reboot
+# sushi:group=dev
+# sushi:args=[--no-reboot]
 
 set -euo pipefail
 
 if (( EUID == 0 )); then
-  echo "Error: run omarchy-dev-unlink as your user, not under sudo." >&2
+  echo "Error: run sushi-dev-unlink as your user, not under sudo." >&2
   exit 1
 fi
 
 prompt_reboot=1
 
-sudoers_file="/etc/sudoers.d/omarchy-dev-path"
+sudoers_file="/etc/sudoers.d/sushi-dev-path"
 
 if (( $# > 1 )); then
-  echo "Usage: omarchy dev unlink [--no-reboot]" >&2
+  echo "Usage: sushi dev unlink [--no-reboot]" >&2
   exit 1
 fi
 
@@ -28,45 +28,45 @@ case "${1:-}" in
     ;;
   -h|--help)
     cat <<USAGE
-Usage: omarchy dev unlink [--no-reboot]
+Usage: sushi dev unlink [--no-reboot]
 
-Writes /etc/omarchy.conf so OMARCHY_PATH resolves to /usr/local/share/desktop
+Writes /etc/sushi.conf so SUSHI_PATH resolves to /usr/local/share/desktop
 after reboot. This intentionally does not rewrite the running Hyprland,
 systemd, shell, or app-launcher environment; reboot to make every layer agree.
 
 Removes $sudoers_file, the drop-in that pointed sudo
-at the checkout, so sudo goes back to the packaged omarchy-* immediately,
-and links every agent harness's Omarchy skills back to the package's.
+at the checkout, so sudo goes back to the packaged sushi-* immediately,
+and links every agent harness's Sushi skills back to the package's.
 
 Use --no-reboot when another command will handle the reboot prompt.
 USAGE
     exit 0
     ;;
   *)
-    echo "Usage: omarchy dev unlink [--no-reboot]" >&2
+    echo "Usage: sushi dev unlink [--no-reboot]" >&2
     exit 1
     ;;
 esac
 
 default_target="/usr/local/share/desktop"
 
-printf 'export OMARCHY_PATH="%s"\n' "$default_target" | sudo tee /etc/omarchy.conf >/dev/null
+printf 'export SUSHI_PATH="%s"\n' "$default_target" | sudo tee /etc/sushi.conf >/dev/null
 
-# omarchy-dev-link prepended the checkout to sudo's secure_path. Drop it in the
+# sushi-dev-link prepended the checkout to sudo's secure_path. Drop it in the
 # same step that drops the checkout, or sudo keeps running a tree nothing else
 # points at — and keeps trusting a user-writable directory for root's commands.
 sudo rm -f "$sudoers_file"
 
 # The command beside this one links the agent skills back to the package:
-# the package's may predate it, and this session's OMARCHY_PATH may name a
+# the package's may predate it, and this session's SUSHI_PATH may name a
 # tree older still.
-"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/omarchy-agent-skills-link" "$default_target"
-"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/omarchy-agent-pi-defaults" "$default_target"
+"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/sushi-agent-skills-link" "$default_target"
+"$(dirname "$(realpath "${BASH_SOURCE[0]}")")/sushi-agent-pi-defaults" "$default_target"
 
-echo "Pointed Omarchy at $default_target"
+echo "Pointed Sushi at $default_target"
 echo "Agent skills now link to $default_target/default/agents/skills"
 echo
 
 if (( prompt_reboot )) && gum confirm "Reboot now to activate?"; then
-  omarchy-system reboot
+  sushi-system reboot
 fi

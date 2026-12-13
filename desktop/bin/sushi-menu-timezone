@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Select and set the system timezone
-# omarchy:group=menu
-# omarchy:name=timezone
+# sushi:summary=Select and set the system timezone
+# sushi:group=menu
+# sushi:name=timezone
 
 set -e
 
-timezone=$(timedatectl list-timezones | omarchy-menu-select "$(omarchy-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
+timezone=$(timedatectl list-timezones | sushi-menu-select "$(sushi-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
 sudo timedatectl set-timezone "$timezone"
-omarchy-shell -q omarchy.clock refresh
-omarchy-notification-send "$(omarchy-i18n timezone.changed "$timezone")"
+sushi-shell -q sushi.clock refresh
+sushi-notification-send "$(sushi-i18n timezone.changed "$timezone")"

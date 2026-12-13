@@ -1,37 +1,37 @@
 #!/bin/bash
 
-# omarchy:summary=Ensure the Omarchy, Arch and (on aarch64) Arch Linux ARM keyring packages are installed and populated
-# omarchy:requires-sudo=true
+# sushi:summary=Ensure the Sushi, Arch and (on aarch64) Arch Linux ARM keyring packages are installed and populated
+# sushi:requires-sudo=true
 
-# omarchy-update runs this under set -e as a trusted pre-step, so a failed key
+# sushi-update runs this under set -e as a trusted pre-step, so a failed key
 # lookup or a broken keyring has to stop this script here, not surface later as
 # signature errors in the middle of the main transaction.
 set -euo pipefail
 
-# Omarchy's packaging key comes from Omarchy's own Web Key Directory for
+# Sushi's packaging key comes from Sushi's own Web Key Directory for
 # pkgs@omarchy.org, never a public keyserver, so it is always the current key
 # with its current subkeys. Only the pinned fingerprint is added: a different
 # key there fails the lsign below instead of being trusted.
 # A subshell, so its trap cleans up the temporary keyring and its gpg daemons
 # however a step fails under set -e. A failed daemon kill must neither skip
 # the removal nor replace the subshell's own exit status.
-add_omarchy_key() (
+add_sushi_key() (
   GNUPGHOME=$(mktemp -d)
   export GNUPGHOME
   trap 'gpgconf --kill all 2>/dev/null || true; rm -rf "$GNUPGHOME"' EXIT
   gpg --batch --quiet --auto-key-locate clear,nodefault,wkd --locate-external-keys pkgs@omarchy.org
-  gpg --batch --export 40DFB630FF42BCFFB047046CF0134EE680CAC571 >"$GNUPGHOME/omarchy.gpg"
-  sudo pacman-key --add "$GNUPGHOME/omarchy.gpg"
+  gpg --batch --export 40DFB630FF42BCFFB047046CF0134EE680CAC571 >"$GNUPGHOME/sushi.gpg"
+  sudo pacman-key --add "$GNUPGHOME/sushi.gpg"
 )
 
-if omarchy-pkg-missing omarchy-keyring || ! sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 &>/dev/null; then
-  add_omarchy_key
+if sushi-pkg-missing sushi-keyring || ! sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 &>/dev/null; then
+  add_sushi_key
   sudo pacman-key --lsign-key 40DFB630FF42BCFFB047046CF0134EE680CAC571
 
   # This is generally not a good idea, but this is a special case because we're going to be updating
-  # the full set of packages in omarchy-update-system-pkgs right after this (and it needs latest keyring)!
+  # the full set of packages in sushi-update-system-pkgs right after this (and it needs latest keyring)!
   sudo pacman -Sy
-  omarchy-pkg-add omarchy-keyring
+  sushi-pkg-add sushi-keyring
 
   sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571
 fi
@@ -41,7 +41,7 @@ fi
 # pacman's "Import PGP key?" prompt adds that key without trusting it, after
 # which every update stops at "unknown trust", so check that it is valid, not
 # just present: populate it from the installed keyring, or add the copy
-# Omarchy ships and sign it locally when the package is missing, then install
+# Sushi ships and sign it locally when the package is missing, then install
 # the package with the refresh below. The shipped copy needs no keyserver:
 # keyserver.ubuntu.com, the only one that carried it, went down with the rest
 # of Canonical on 11 November 2026, and a failed fetch stops this update.
@@ -52,25 +52,25 @@ alarm_key_trusted() {
   [[ $(sudo gpg --homedir /etc/pacman.d/gnupg --no-permission-warning --batch --with-colons --list-keys "$alarm_key" 2>/dev/null) =~ (^|$'\n')pub:[fu]: ]]
 }
 
-if omarchy-hw-aarch64 && ! alarm_key_trusted; then
-  if omarchy-pkg-present archlinuxarm-keyring; then
+if sushi-hw-aarch64 && ! alarm_key_trusted; then
+  if sushi-pkg-present archlinuxarm-keyring; then
     sudo pacman-key --populate archlinuxarm
   else
-    sudo pacman-key --add "$OMARCHY_PATH/default/pacman/keys/$alarm_key.asc"
+    sudo pacman-key --add "$SUSHI_PATH/default/pacman/keys/$alarm_key.asc"
     sudo pacman-key --lsign-key "$alarm_key"
     alarm_keyring_missing=1
   fi
 fi
 
-# Ensure we have the latest archlinux-keyring and omarchy-keyring, maintainer
+# Ensure we have the latest archlinux-keyring and sushi-keyring, maintainer
 # keys might have changed.
 # --needed installs only a newer keyring: new or revoked keys reach the repos
 # as a new package version, and an installed version was populated when it
 # went in, so reinstalling the same one only repeats that populate.
 # An aarch64 machine's Arch Linux ARM repositories are signed with keys of
 # their own, so its keyring is kept current the same way.
-keyrings=(archlinux-keyring omarchy-keyring)
-if omarchy-hw-aarch64 && { omarchy-pkg-present archlinuxarm-keyring || (( alarm_keyring_missing )); }; then
+keyrings=(archlinux-keyring sushi-keyring)
+if sushi-hw-aarch64 && { sushi-pkg-present archlinuxarm-keyring || (( alarm_keyring_missing )); }; then
   keyrings+=(archlinuxarm-keyring)
 fi
 # A platform package names the signing keyrings of the repositories it adds,
@@ -90,7 +90,7 @@ if [[ -f $platform_keyrings ]]; then
       echo "Warning: skipping ${keyring}${extra:+ $extra} in $platform_keyrings: not a keyring package name" >&2
       continue
     fi
-    if omarchy-pkg-present "$keyring" && [[ " ${keyrings[*]} ${platform[*]} " != *" $keyring "* ]]; then
+    if sushi-pkg-present "$keyring" && [[ " ${keyrings[*]} ${platform[*]} " != *" $keyring "* ]]; then
       platform+=("$keyring")
     fi
   done <"$platform_keyrings"
@@ -103,14 +103,14 @@ if (( ${#platform[@]} )); then
     if pacman -Si -- "$keyring" &>/dev/null; then
       keyrings+=("$keyring")
     else
-      echo "$(omarchy-i18n update.keyringUnavailable "$keyring" "$platform_keyrings")" >&2
+      echo "$(sushi-i18n update.keyringUnavailable "$keyring" "$platform_keyrings")" >&2
     fi
   done
 fi
-echo -e "\e[32m\n$(omarchy-i18n update.signingKeys)\e[0m"
+echo -e "\e[32m\n$(sushi-i18n update.signingKeys)\e[0m"
 sudo pacman "$sync_flag" --needed --noconfirm "${keyrings[@]}" >/dev/null 2> >(grep -vE '^warning: [a-z0-9@._+-]+-keyring-[^ ]+ is up to date -- skipping$' >&2)
 
-if omarchy-hw-aarch64 && ! alarm_key_trusted; then
+if sushi-hw-aarch64 && ! alarm_key_trusted; then
   echo "Arch Linux ARM's signing key $alarm_key is still not trusted" >&2
   exit 1
 fi
@@ -118,4 +118,4 @@ fi
 # Say "correct" only once the key verifiably is: before the failure checks
 # above, a failed recv or reinstall still ended here with exit 0.
 sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 >/dev/null
-echo "$(omarchy-i18n update.keysCorrect)"
+echo "$(sushi-i18n update.keysCorrect)"

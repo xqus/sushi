@@ -1,33 +1,33 @@
 #!/bin/bash
 
-# omarchy:summary=Apply an Omarchy theme
-# omarchy:args=<theme-name>
-# omarchy:examples=omarchy theme list | omarchy theme set "Tokyo Night"
+# sushi:summary=Apply a Sushi theme
+# sushi:args=<theme-name>
+# sushi:examples=sushi theme list | sushi theme set "Tokyo Night"
 
 if [[ -z $1 ]]; then
-  echo "Usage: omarchy-theme-set <theme-name>"
+  echo "Usage: sushi-theme-set <theme-name>"
   exit 1
 fi
 
-CURRENT_THEME_PATH="$HOME/.local/state/omarchy/current/theme"
-CURRENT_THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
-NEXT_THEME_PATH="$HOME/.local/state/omarchy/current/next-theme"
-CURRENT_BACKGROUND_LINK="$HOME/.local/state/omarchy/current/background"
-THEME_BACKGROUND_STATE_PATH="$HOME/.local/state/omarchy/theme-backgrounds"
-BACKGROUND_TRANSITION_CACHE="$HOME/.cache/omarchy/background-transitions"
-THEME_SET_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
-THEME_SET_LOG="$HOME/.local/state/omarchy/theme-set.log"
-THEME_RETINT_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set-retint.lock"
-THEME_GENERATION_PATH="$HOME/.local/state/omarchy/current/theme.generation"
-USER_THEMES_PATH="$HOME/.config/omarchy/themes"
-OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
-OMARCHY_PACKAGED_THEMES_PATH="${OMARCHY_PACKAGED_THEMES_PATH:-/usr/local/share/desktop/themes}"
+CURRENT_THEME_PATH="$HOME/.local/state/sushi/current/theme"
+CURRENT_THEME_NAME_PATH="$HOME/.local/state/sushi/current/theme.name"
+NEXT_THEME_PATH="$HOME/.local/state/sushi/current/next-theme"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/sushi/current/background"
+THEME_BACKGROUND_STATE_PATH="$HOME/.local/state/sushi/theme-backgrounds"
+BACKGROUND_TRANSITION_CACHE="$HOME/.cache/sushi/background-transitions"
+THEME_SET_LOCK="${XDG_RUNTIME_DIR:-/tmp}/sushi-theme-set.lock"
+THEME_SET_LOG="$HOME/.local/state/sushi/theme-set.log"
+THEME_RETINT_LOCK="${XDG_RUNTIME_DIR:-/tmp}/sushi-theme-set-retint.lock"
+THEME_GENERATION_PATH="$HOME/.local/state/sushi/current/theme.generation"
+USER_THEMES_PATH="$HOME/.config/sushi/themes"
+SUSHI_THEMES_PATH="$SUSHI_PATH/themes"
+SUSHI_PACKAGED_THEMES_PATH="${SUSHI_PACKAGED_THEMES_PATH:-/usr/local/share/desktop/themes}"
 
 # What a theme installed from a git repo may not ship, because these run code.
 # Hyprland requires a theme's hyprland.lua and gum_env.lua at login and Neovim
 # loads its neovim.lua at startup, so no .lua from such a theme is staged at all.
 # Each terminal config names the program the terminal launches, and vscode.json
-# names an extension omarchy-theme-set-vscode installs, a VS Code extension being
+# names an extension sushi-theme-set-vscode installs, a VS Code extension being
 # arbitrary JavaScript. Everything else a theme ships is colour and is kept.
 #
 # Adding a template for another terminal, or for another editor that loads Lua,
@@ -38,7 +38,7 @@ IGNORED_THEME_FILES=()
 
 FAILED_THEME_COMMANDS=()
 
-# Each command is an Omarchy command on the PATH this one already has, so it
+# Each command is a Sushi command on the PATH this one already has, so it
 # runs directly rather than through a login shell that rereads the profile.
 # A background command would otherwise get /dev/null as stdin, and the browser
 # policy asks for a sudo password on stdin when it is a terminal.
@@ -67,20 +67,20 @@ report_failed_theme_commands() {
 
   echo "Theme retint failed: ${FAILED_THEME_COMMANDS[*]}" >&2
   if [[ $detached == "detached" ]]; then
-    omarchy-notification-send -u normal "$(omarchy-i18n theme.notAppliedEverywhere)" \
-      "$(omarchy-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1 || true
+    sushi-notification-send -u normal "$(sushi-i18n theme.notAppliedEverywhere)" \
+      "$(sushi-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1 || true
   fi
 }
 
 shell_ipc() {
-  timeout 2 omarchy-shell "$@" >/dev/null 2>&1
+  timeout 2 sushi-shell "$@" >/dev/null 2>&1
 }
 
 # Wait, at most three seconds, while a shell call answers <pending>.
 wait_for_theme_intro() {
   local pending="$1" deadline=$((SECONDS + 3))
   shift
-  while (( SECONDS < deadline )) && [[ $(omarchy-shell shell "$@" 2>/dev/null) == "$pending" ]]; do
+  while (( SECONDS < deadline )) && [[ $(sushi-shell shell "$@" 2>/dev/null) == "$pending" ]]; do
     sleep 0.02
   done
 }
@@ -153,7 +153,7 @@ choose_theme_background() {
 
   CHOSEN_THEME_BACKGROUND=""
   mapfile -d '' -t backgrounds < <(
-    find -L "$HOME/.config/omarchy/backgrounds/$THEME_NAME/" "$theme_path/backgrounds/" -maxdepth 1 -type f \
+    find -L "$HOME/.config/sushi/backgrounds/$THEME_NAME/" "$theme_path/backgrounds/" -maxdepth 1 -type f \
       \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
          -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
       -print0 2>/dev/null | sort -z
@@ -218,7 +218,7 @@ set_theme_background() {
 
   if [[ -z $CHOSEN_THEME_BACKGROUND || ! -f $CHOSEN_THEME_BACKGROUND ]]; then
     if ! choose_theme_background; then
-      omarchy-notification-send "$(omarchy-i18n theme.noBackground)" -t 2000
+      sushi-notification-send "$(sushi-i18n theme.noBackground)" -t 2000
       shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
       return
     fi
@@ -303,7 +303,7 @@ stage_installed_colors_from_alacritty() {
 
   scratch=$(mktemp -d)
   cp "$source/alacritty.toml" "$scratch/alacritty.toml"
-  omarchy-theme-colors-from-alacritty "$scratch"
+  sushi-theme-colors-from-alacritty "$scratch"
 
   if [[ -f $scratch/colors.toml ]]; then
     cp "$scratch/colors.toml" "$NEXT_THEME_PATH/colors.toml"
@@ -334,11 +334,11 @@ stage_installed_dir() {
   done
 }
 
-# `omarchy theme install` clones into ~/.config/omarchy/themes, so a .git
+# `sushi theme install` clones into ~/.config/sushi/themes, so a .git
 # directory there means the contents came from a stranger and are held to the
 # list above. A directory the user wrote themselves, and a symlink to their own
 # working copy, are theirs to fill however they like -- the same distinction
-# omarchy-theme-extras draws when it decides which themes it may pull.
+# sushi-theme-extras draws when it decides which themes it may pull.
 theme_came_from_a_repo() {
   local source="$1"
 
@@ -378,13 +378,13 @@ report_ignored_theme_files() {
 }
 
 # A folder of exactly the given name wins, so a hand-made "Walk Handmade Theme" or "Gruvbox" is reachable;
-# otherwise the name omarchy-theme-list shows (Tokyo Night) is turned back into its folder (tokyo-night).
+# otherwise the name sushi-theme-list shows (Tokyo Night) is turned back into its folder (tokyo-night).
 THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g')
-if [[ ! -d $OMARCHY_THEMES_PATH/$THEME_NAME && ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
+if [[ ! -d $SUSHI_THEMES_PATH/$THEME_NAME && ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
   THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
 fi
 THEME_HEADLESS=0
-if [[ ${OMARCHY_THEME_HEADLESS:-} == "1" || ${OMARCHY_THEME_OFFLINE:-} == "1" ]]; then
+if [[ ${SUSHI_THEME_HEADLESS:-} == "1" || ${SUSHI_THEME_OFFLINE:-} == "1" ]]; then
   THEME_HEADLESS=1
 fi
 
@@ -393,7 +393,7 @@ if [[ -z $THEME_NAME || $THEME_NAME == .* || $THEME_NAME == */* ]]; then
   exit 1
 fi
 
-if [[ ! -d $OMARCHY_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
+if [[ ! -d $SUSHI_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
   echo "Theme '$THEME_NAME' does not exist"
   exit 1
 fi
@@ -418,11 +418,11 @@ rm -rf "$NEXT_THEME_PATH"
 mkdir -p "$NEXT_THEME_PATH"
 
 # Copy official theme first, then overlay the user's theme on top
-cp -r "$OMARCHY_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-# The stills, intros and loops ship from omarchy-themes-backgrounds,
-# omarchy-themes-intros and omarchy-themes-loops into the installed tree, never
-# the git checkout, so a dev-linked $OMARCHY_PATH takes them from there.
-packaged_backgrounds="$OMARCHY_PACKAGED_THEMES_PATH/$THEME_NAME/backgrounds"
+cp -r "$SUSHI_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+# The stills, intros and loops ship from sushi-themes-backgrounds,
+# sushi-themes-intros and sushi-themes-loops into the installed tree, never
+# the git checkout, so a dev-linked $SUSHI_PATH takes them from there.
+packaged_backgrounds="$SUSHI_PACKAGED_THEMES_PATH/$THEME_NAME/backgrounds"
 if [[ -d $packaged_backgrounds ]]; then
   mkdir -p "$NEXT_THEME_PATH/backgrounds"
   cp -r --update=none "$packaged_backgrounds/." "$NEXT_THEME_PATH/backgrounds/"
@@ -437,15 +437,15 @@ fi
 
 # Generate colors.toml from alacritty.toml if theme is missing colors.toml
 if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then
-  omarchy-theme-colors-from-alacritty "$NEXT_THEME_PATH"
+  sushi-theme-colors-from-alacritty "$NEXT_THEME_PATH"
 fi
 
 # A theme with no backgrounds, its own or the user's, gets one drawn from its colors.
-if [[ -z $(find -L "$NEXT_THEME_PATH/backgrounds" "$HOME/.config/omarchy/backgrounds/$THEME_NAME" -maxdepth 1 -type f \
+if [[ -z $(find -L "$NEXT_THEME_PATH/backgrounds" "$HOME/.config/sushi/backgrounds/$THEME_NAME" -maxdepth 1 -type f \
   \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
      -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
   -print -quit 2>/dev/null) ]]; then
-  omarchy-theme-bg-generate "$NEXT_THEME_PATH" || true
+  sushi-theme-bg-generate "$NEXT_THEME_PATH" || true
 fi
 
 CHOSEN_THEME_BACKGROUND=""
@@ -465,9 +465,9 @@ if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
     # Reselecting the current theme cycles its background, which plays that
     # background's intro like any other background change.
     if [[ $PREVIOUS_THEME_NAME != "$THEME_NAME" || $(readlink "$CURRENT_BACKGROUND_LINK") != "$CHOSEN_THEME_BACKGROUND" ]] &&
-      [[ ! -f $HOME/.local/state/omarchy/toggles/background-intros-off ]] &&
+      [[ ! -f $HOME/.local/state/sushi/toggles/background-intros-off ]] &&
       [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r '.bool') == "true" ]]; then
-      THEME_BACKGROUND_INTRO=$(omarchy-theme-bg-boot-intro --resolve-only "$STAGED_THEME_BACKGROUND")
+      THEME_BACKGROUND_INTRO=$(sushi-theme-bg-boot-intro --resolve-only "$STAGED_THEME_BACKGROUND")
     fi
     # An intro still playing hides the shell's background, so an ordinary
     # transition would run unseen and end in a cut. Hold its current frame
@@ -499,7 +499,7 @@ if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
 fi
 
 # Generate dynamic configs
-omarchy-theme-set-templates
+sushi-theme-set-templates
 
 # Replacing the theme's still can cancel an active OWE intro even before the
 # background link changes. Present its cover before replacing either path.
@@ -528,12 +528,12 @@ colors_payload=$([[ -f $CURRENT_THEME_PATH/colors.toml ]] && base64 -w 0 "$CURRE
 shell_payload=$([[ -f $CURRENT_THEME_PATH/shell.toml ]] && base64 -w 0 "$CURRENT_THEME_PATH/shell.toml")
 if [[ $THEME_HEADLESS == "1" ]]; then
   # No shell/session bus exists during ISO chroot finalization, but the first
-  # real login still needs a current background symlink for omarchy-shell to
+  # real login still needs a current background symlink for sushi-shell to
   # render.
   [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]] || set_theme_background_link || true
   # The app retints don't run headless, but the first login should already
-  # show Omarchy's app icons in the theme's colors.
-  omarchy-theme-set-icons || true
+  # show Sushi's app icons in the theme's colors.
+  sushi-theme-set-icons || true
 elif [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]]; then
   shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
 else
@@ -546,37 +546,37 @@ fi
 flock -u 9
 
 # What the user is looking at: the terminals and the programs drawn inside
-# them, Omarchy's app icons in the dock, plus the window borders when no intro
+# them, Sushi's app icons in the dock, plus the window borders when no intro
 # is playing. These run as soon as the theme is in place, alongside the
 # wallpaper and bar transition, so the dock's icons fade with the palette.
 visible_theme_commands=(
-  omarchy-theme-set-icons
-  omarchy-restart-terminal
-  omarchy-theme-set-foot
-  omarchy-theme-set-tmux
-  omarchy-restart-btop
-  omarchy-restart-opencode
-  omarchy-restart-helix
-  omarchy-theme-set-hunk
+  sushi-theme-set-icons
+  sushi-restart-terminal
+  sushi-theme-set-foot
+  sushi-theme-set-tmux
+  sushi-restart-btop
+  sushi-restart-opencode
+  sushi-restart-helix
+  sushi-theme-set-hunk
 )
 
 # Configs other apps read on their next refresh or launch: GTK, the browser
 # policy, the boot splash and login screen, editors, agents and the keyboard
 # backlight. Nothing on screen waits for these.
 other_theme_commands=(
-  omarchy-theme-set-gnome
-  omarchy-theme-set-qt
-  omarchy-theme-set-pi
-  omarchy-theme-set-claude
-  omarchy-theme-set-hermes
-  omarchy-theme-set-t3code
-  omarchy-theme-set-herdr-app
-  omarchy-theme-set-browser
-  omarchy-theme-set-splash
-  omarchy-theme-set-vscode
-  omarchy-theme-set-obsidian
-  omarchy-theme-set-keyboard
-  omarchy-theme-set-fcitx5
+  sushi-theme-set-gnome
+  sushi-theme-set-qt
+  sushi-theme-set-pi
+  sushi-theme-set-claude
+  sushi-theme-set-hermes
+  sushi-theme-set-t3code
+  sushi-theme-set-herdr-app
+  sushi-theme-set-browser
+  sushi-theme-set-splash
+  sushi-theme-set-vscode
+  sushi-theme-set-obsidian
+  sushi-theme-set-keyboard
+  sushi-theme-set-fcitx5
 )
 
 theme_still_current() {
@@ -596,7 +596,7 @@ apply_other_theme_commands() {
   # Warm the background selector's thumbnails, which converts images on every
   # core, so it too waits for the reveal. The theme picker keeps its own rows
   # in the shell and refreshes them each time it opens.
-  omarchy-theme-bg-cache </dev/null >/dev/null 2>&1 8>&- 9>&- &
+  sushi-theme-bg-cache </dev/null >/dev/null 2>&1 8>&- 9>&- &
 
   # Quick switches leave several of these batches going, and a retint such as
   # the browser's reads its colour long before it writes it. Run the batches
@@ -625,7 +625,7 @@ apply_other_theme_commands() {
 
   # Call hook on theme set. The lock is released first: a hook may switch the
   # theme itself, and that switch's batch needs the lock.
-  omarchy-hook theme-set "$THEME_NAME" >/dev/null
+  sushi-hook theme-set "$THEME_NAME" >/dev/null
 
   # A newer switch replaced this theme during the hook, so its failures say
   # nothing about the apps any more; the newer batch reports its own.
@@ -638,7 +638,7 @@ if [[ $THEME_HEADLESS != "1" ]]; then
   # An intro reloads Hyprland after playback; ordinary theme changes reload it
   # with the terminals.
   if [[ -z $THEME_INTRO_TOKEN ]]; then
-    visible_theme_commands+=(omarchy-restart-hyprctl)
+    visible_theme_commands+=(sushi-restart-hyprctl)
   fi
   run_parallel "${visible_theme_commands[@]}"
 
@@ -646,8 +646,8 @@ if [[ $THEME_HEADLESS != "1" ]]; then
   # on screen has changed and leaves the rest running behind it, with its
   # output in the log. One typed in a terminal waits for everything, so the
   # browser policy can ask for a sudo password there, and so does a caller
-  # that sets OMARCHY_THEME_WAIT=1 because it reads those app configs next.
-  if [[ -t 0 || ${OMARCHY_THEME_WAIT:-} == "1" ]]; then
+  # that sets SUSHI_THEME_WAIT=1 because it reads those app configs next.
+  if [[ -t 0 || ${SUSHI_THEME_WAIT:-} == "1" ]]; then
     apply_other_theme_commands
   else
     mkdir -p "${THEME_SET_LOG%/*}"
@@ -655,5 +655,5 @@ if [[ $THEME_HEADLESS != "1" ]]; then
   fi
 
   # Mirror the theme to herdr machines. SSH can take a while, so this never holds up the theme change.
-  setsid omarchy-theme-set-herdr-machines >>"$HOME/.local/state/omarchy/theme-set-herdr-machines.log" 2>&1 </dev/null &
+  setsid sushi-theme-set-herdr-machines >>"$HOME/.local/state/sushi/theme-set-herdr-machines.log" 2>&1 </dev/null &
 fi

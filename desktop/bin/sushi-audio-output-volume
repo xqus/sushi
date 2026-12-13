@@ -1,20 +1,20 @@
 #!/bin/bash
 
-# omarchy:summary=Adjust output volume and show the Omarchy OSD
-# omarchy:args=<raise|lower|mute-toggle|+N|-N>
-# omarchy:examples=omarchy audio output volume raise | omarchy audio output volume lower | omarchy audio output volume mute-toggle | omarchy audio output volume +1
+# sushi:summary=Adjust output volume and show the Sushi OSD
+# sushi:args=<raise|lower|mute-toggle|+N|-N>
+# sushi:examples=sushi audio output volume raise | sushi audio output volume lower | sushi audio output volume mute-toggle | sushi audio output volume +1
 
 action="${1:-}"
 
 if [[ -z $action ]]; then
-  echo "Usage: omarchy-audio-output-volume <raise|lower|mute-toggle|+N|-N>"
+  echo "Usage: sushi-audio-output-volume <raise|lower|mute-toggle|+N|-N>"
   exit 1
 fi
 
 # Resolve through any DSP sink to the physical one, so the keys always move real
 # loudness and the processing always sees full-scale input. Shared with the audio
 # panel and the output switcher.
-sink="$(omarchy-audio-output-sink)"
+sink="$(sushi-audio-output-sink)"
 if [[ -z $sink ]]; then
   echo "Could not resolve an audio sink to control." >&2
   exit 1
@@ -53,7 +53,7 @@ esac
 
 if [[ $action == "mute-toggle" ]]; then
   runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
-  debounce_file="$runtime_dir/omarchy-audio-output-volume-mute-toggle.last"
+  debounce_file="$runtime_dir/sushi-audio-output-volume-mute-toggle.last"
   now_us=${EPOCHREALTIME//[!0-9]/}
   now=$(( 10#$now_us / 1000 ))
   last=0
@@ -112,4 +112,4 @@ else
   exit 1
 fi
 
-omarchy-osd -i "$icon" -p "${percent:-0}"
+sushi-osd -i "$icon" -p "${percent:-0}"

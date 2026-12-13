@@ -2,16 +2,16 @@ echo "Update the bar clock as soon as the time or timezone changes"
 
 # The bar clock moves only on its next whole-minute tick, so after a resume, a
 # stepped clock or a new timezone it showed the old time for up to a minute.
-# omarchy-clock-resync.timer asks the shell to catch up on each of those. New
+# sushi-clock-resync.timer asks the shell to catch up on each of those. New
 # installs enable it at first run; this enables it on existing ones.
 
-timer=omarchy-clock-resync.timer
+timer=sushi-clock-resync.timer
 
-# omarchy-settings ships the timer and its service. A dev checkout can run ahead
+# sushi-settings ships the timer and its service. A dev checkout can run ahead
 # of that package, so wait for it rather than enable units that are not there.
-for unit in omarchy-clock-resync.service "$timer"; do
+for unit in sushi-clock-resync.service "$timer"; do
   if [[ ! -f /usr/lib/systemd/user/$unit ]]; then
-    echo "Waiting for the omarchy-settings package that ships $unit" >&2
+    echo "Waiting for the sushi-settings package that ships $unit" >&2
     exit 75
   fi
 done

@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Open a tray item's own context menu at the pointer
-# omarchy:args=<item-id>
-# omarchy:examples=omarchy tray context menu wine-0x200d4-0
-# omarchy:hidden=true
+# sushi:summary=Open a tray item's own context menu at the pointer
+# sushi:args=<item-id>
+# sushi:examples=sushi tray context menu wine-0x200d4-0
+# sushi:hidden=true
 
 # The bar runs this on right-click for tray items that publish no D-Bus menu,
 # such as Windows apps under Wine. Quickshell can only show D-Bus menus, so
@@ -66,7 +66,7 @@ for i in "${!items[@]}"; do
 done
 
 if (( ${#matches[@]} != 1 || silent_wine_apps > 0 )); then
-  echo "omarchy-tray-context-menu: ${#matches[@]} tray items have Id $want, $silent_wine_apps possible Wine apps didn't answer" >&2
+  echo "sushi-tray-context-menu: ${#matches[@]} tray items have Id $want, $silent_wine_apps possible Wine apps didn't answer" >&2
   exit 1
 fi
 read -r service path <<<"${matches[0]}"

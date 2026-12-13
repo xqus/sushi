@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Set this machine's edition: China or global (docs/regions.md)
-# omarchy:args=<cn|global>
-# omarchy:examples=omarchy region set cn | omarchy region set global
-# omarchy:requires-sudo=true
+# sushi:summary=Set this machine's edition: China or global (docs/regions.md)
+# sushi:args=<cn|global>
+# sushi:examples=sushi region set cn | sushi region set global
+# sushi:requires-sudo=true
 
 set -euo pipefail
 
@@ -13,36 +13,36 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if (( $# != 1 )) || [[ $1 != "cn" && $1 != "global" ]]; then
-  echo "Usage: omarchy-region-set <cn|global>" >&2
+  echo "Usage: sushi-region-set <cn|global>" >&2
   exit 1
 fi
 region=$1
-environment="$OMARCHY_PATH/default/regions/$region/environment.conf"
+environment="$SUSHI_PATH/default/regions/$region/environment.conf"
 
 # sudo remembers a password per terminal and script(1) opens a new one, so
-# start the update's log here, as omarchy-channel-set does: the update this
+# start the update's log here, as sushi-channel-set does: the update this
 # hands off to then asks no second time.
-if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
+if [[ -z ${SUSHI_UPDATE_LOGGED:-} ]]; then
   if [[ ${SHELL@a} == *x* ]]; then
     printf -v script_command 'export SHELL=%q; ' "$SHELL"
   else
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env OMARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
+  exec env SUSHI_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/sushi-update.log"
 fi
 
 # A failure past this point leaves the switch half-applied, so say how to
 # pick it back up rather than dying silently under set -e.
-trap 'echo -e "\nThe edition switch did not complete. Review the error above, then rerun: omarchy-region-set '"$region"'" >&2' ERR
+trap 'echo -e "\nThe edition switch did not complete. Review the error above, then rerun: sushi-region-set '"$region"'" >&2' ERR
 
-printf '%s\n' "$region" | sudo install -D -m 644 /dev/stdin /etc/omarchy/region
+printf '%s\n' "$region" | sudo install -D -m 644 /dev/stdin /etc/sushi/region
 
 # The region's developer-tool mirrors, from the next restart.
 if [[ -f $environment ]]; then
-  sudo install -D -m 644 "$environment" /etc/environment.d/60-omarchy-region.conf
+  sudo install -D -m 644 "$environment" /etc/environment.d/60-sushi-region.conf
 else
-  sudo rm -f /etc/environment.d/60-omarchy-region.conf
+  sudo rm -f /etc/environment.d/60-sushi-region.conf
 fi
 
 # The registries only a config file points elsewhere: another edition's copies
@@ -50,9 +50,9 @@ fi
 # missing. Neither reaches through a symlink, as into a dotfiles repo.
 shopt -s nullglob
 real_home=$(realpath "$HOME")
-chosen="$OMARCHY_PATH/default/regions/$region/home"
+chosen="$SUSHI_PATH/default/regions/$region/home"
 homes=()
-for home in "$OMARCHY_PATH"/default/regions/*/home; do
+for home in "$SUSHI_PATH"/default/regions/*/home; do
   if [[ $home != "$chosen" ]]; then
     homes+=("$home")
   fi
@@ -77,13 +77,13 @@ for home in "${homes[@]}"; do
 done
 
 # Its launchers, and its web app hotkeys, which Hyprland loads on reload.
-omarchy-refresh-applications
+sushi-refresh-applications
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   hyprctl reload >/dev/null || true
 fi
 
-omarchy-refresh-pacman
+sushi-refresh-pacman
 # The update runs the migrations and shell restart the refreshed packages need.
 # The switch is done by now, so a failure there gives only the update's advice.
 trap - ERR
-OMARCHY_UPDATE_UNATTENDED=0 omarchy-update -y
+SUSHI_UPDATE_UNATTENDED=0 sushi-update -y

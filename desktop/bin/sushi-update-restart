@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Prompt for required reboot or service restarts after updates
-# omarchy:args=[--services-only|--reboot-only]
+# sushi:summary=Prompt for required reboot or service restarts after updates
+# sushi:args=[--services-only|--reboot-only]
 
-kernel_modules_path="${OMARCHY_KERNEL_MODULES_PATH:-/usr/lib/modules}"
+kernel_modules_path="${SUSHI_KERNEL_MODULES_PATH:-/usr/lib/modules}"
 
 mode="${1:-all}"
 case "$mode" in
@@ -13,10 +13,10 @@ esac
 
 echo
 confirm_reboot() {
-  if [[ ${OMARCHY_UPDATE_UNATTENDED:-0} == "1" ]]; then
-    echo "$(omarchy-i18n update.rebootLater "$1" "omarchy-system reboot")"
-  elif gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$1"; then
-    omarchy-system reboot
+  if [[ ${SUSHI_UPDATE_UNATTENDED:-0} == "1" ]]; then
+    echo "$(sushi-i18n update.rebootLater "$1" "sushi-system reboot")"
+  elif gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n common.no)" "$1"; then
+    sushi-system reboot
     exit 0
   fi
 }
@@ -32,9 +32,9 @@ if [[ $mode != "--services-only" ]]; then
   fi
 
   if [[ $kernel_updated == "true" ]]; then
-    confirm_reboot "$(omarchy-i18n update.kernelReboot)"
-  elif [[ -f $HOME/.local/state/omarchy/reboot-required ]]; then
-    confirm_reboot "$(omarchy-i18n update.rebootRequired)"
+    confirm_reboot "$(sushi-i18n update.kernelReboot)"
+  elif [[ -f $HOME/.local/state/sushi/reboot-required ]]; then
+    confirm_reboot "$(sushi-i18n update.rebootRequired)"
   fi
 
   hyprland_updated=false
@@ -46,25 +46,25 @@ if [[ $mode != "--services-only" ]]; then
     fi
   done < <(pgrep -x Hyprland 2>/dev/null)
   if [[ $hyprland_updated == "true" ]]; then
-    confirm_reboot "$(omarchy-i18n update.hyprlandReboot)"
+    confirm_reboot "$(sushi-i18n update.hyprlandReboot)"
   fi
 fi
 
 if [[ $mode != "--reboot-only" ]]; then
-  for file in "$HOME"/.local/state/omarchy/restart-*-required; do
+  for file in "$HOME"/.local/state/sushi/restart-*-required; do
     if [[ -f $file ]]; then
       filename=$(basename "$file")
       service=$(echo "$filename" | sed 's/restart-\(.*\)-required/\1/')
-      echo "$(omarchy-i18n update.restartingService "$service")"
-      omarchy-state clear "$filename"
-      omarchy-restart-"$service"
+      echo "$(sushi-i18n update.restartingService "$service")"
+      sushi-state clear "$filename"
+      sushi-restart-"$service"
     fi
   done
 
   # Updates routinely replace the shell's QML, and a stale process can lazy-load
   # new files into old code. A restart failure (locked session, ssh, TTY) only
   # prints its reason: the next update or login gets a fresh shell anyway.
-  echo -e "\e[32m\n$(omarchy-i18n update.restartingShell)\e[0m"
-  echo "$(omarchy-i18n update.pluginsReloaded)"
-  omarchy-restart-shell || true
+  echo -e "\e[32m\n$(sushi-i18n update.restartingShell)\e[0m"
+  echo "$(sushi-i18n update.pluginsReloaded)"
+  sushi-restart-shell || true
 fi

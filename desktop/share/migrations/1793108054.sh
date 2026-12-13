@@ -1,3 +1,3 @@
-echo "Install the native Omarchy screensaver"
+echo "Install the native Sushi screensaver"
 
-omarchy-pkg-add omarchy-screensaver
+sushi-pkg-add sushi-screensaver

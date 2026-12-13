@@ -10,8 +10,8 @@ build() {
 
 help() {
   cat <<HELPEOF
-Applies a snapshot restore staged by omarchy-snapshot restore: in the boot
-marked omarchy.restore=<tx>, swaps the staged copy of the snapshot in as @,
+Applies a snapshot restore staged by sushi-snapshot restore: in the boot
+marked sushi.restore=<tx>, swaps the staged copy of the snapshot in as @,
 moves nested subvolumes over, and reboots.
 HELPEOF
 }

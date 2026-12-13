@@ -5,8 +5,8 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-# A missing Omarchy helper leaves ordinary daemon startup unchanged.
-ExecStart=/bin/bash -c 'exec /usr/bin/owed --prepare-intro "$("$$OMARCHY_PATH/bin/omarchy-theme-bg-boot-intro" --resolve-startup 2>/dev/null)"'
+# A missing Sushi helper leaves ordinary daemon startup unchanged.
+ExecStart=/bin/bash -c 'exec /usr/bin/owed --prepare-intro "$("$$SUSHI_PATH/bin/sushi-theme-bg-boot-intro" --resolve-startup 2>/dev/null)"'
 # Only the daemon gets the stop signal, so it can hand the background back to
 # the shell before it stops the renderer itself.
 KillMode=mixed

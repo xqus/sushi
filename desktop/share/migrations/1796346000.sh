@@ -2,14 +2,14 @@ echo "Disable Limine snapshot sync when Limine is not the active boot loader"
 
 # Earlier installs enabled limine-snapper-sync.service on every non-systemd-boot
 # machine, including GRUB-booted Apple Silicon Macs that carry Limine's packages
-# from omarchy-mac-boot without having activated Limine. On those Macs, creating
+# from sushi-mac-boot without having activated Limine. On those Macs, creating
 # or pruning a Snapper snapshot makes the watcher log and notify repeated
 # "FAT32 boot partition with limine.conf not found" errors. Limine activation
-# (omarchy-mac-boot/setup/limine-boot.sh) re-enables the service if the owner
+# (sushi-mac-boot/setup/limine-boot.sh) re-enables the service if the owner
 # later switches from GRUB to Limine.
 
-omarchy-hw-aarch64-apple || exit 0
-backends=$(omarchy-boot-backend --managed 2>/dev/null) || exit 0
+sushi-hw-aarch64-apple || exit 0
+backends=$(sushi-boot-backend --managed 2>/dev/null) || exit 0
 [[ -n $backends ]] || exit 0
 ! grep -qx 'limine' <<<"$backends" || exit 0
 

@@ -5,4 +5,4 @@ ConditionMemory=>=56G
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/bin/omarchy-apply-high-memory
+ExecStart=/usr/local/bin/sushi-apply-high-memory

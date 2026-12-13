@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# omarchy:summary=Retry a system package update that hit a conflict
-# omarchy:hidden=true
+# sushi:summary=Retry a system package update that hit a conflict
+# sushi:hidden=true
 
-# Internal to omarchy-update-system-pkgs. Not a command to run by hand: it acts
+# Internal to sushi-update-system-pkgs. Not a command to run by hand: it acts
 # on a pacman error report, and an old or hand-written one would move live files
 # out of the way for an upgrade that is not happening.
 #
@@ -18,18 +18,18 @@
 
 set -e
 
-[[ ${OMARCHY_UPDATE_CONFLICT:-} == 1 ]] || {
-  echo "omarchy-update-system-pkgs-when-conflicted runs as part of omarchy update" >&2
+[[ ${SUSHI_UPDATE_CONFLICT:-} == 1 ]] || {
+  echo "sushi-update-system-pkgs-when-conflicted runs as part of sushi update" >&2
   exit 1
 }
 
-errors=${1:?usage: omarchy-update-system-pkgs-when-conflicted <pacman-error-report>}
+errors=${1:?usage: sushi-update-system-pkgs-when-conflicted <pacman-error-report>}
 
 # Where a file pacman is taking over gets moved, mirroring its full path. Kept
 # out of the directory it came from: SDDM reads every file in sddm.conf.d
 # whatever its extension, and systemd-sleep runs every executable in
 # system-sleep, so a copy left beside the original would still be live.
-replaced=${OMARCHY_REPLACED_DIR:-/var/lib/omarchy/replaced}
+replaced=${SUSHI_REPLACED_DIR:-/var/lib/sushi/replaced}
 
 # Anything moved that the upgrade didn't end up installing goes back, whether
 # the retry failed or the move loop itself was interrupted partway. Nothing here
@@ -71,13 +71,13 @@ if grep -q 'unresolvable package conflicts detected' "$errors"; then
   # ask; either way pacman would sit on a prompt nobody answers. An upgrade that
   # isn't running --noconfirm puts its questions on stderr and reads the answers
   # from stdin, so those are the two that have to be a terminal.
-  if [[ ${OMARCHY_UPDATE_UNATTENDED:-} == 1 || ! -t 0 || ! -t 2 ]]; then
-    echo -e "\e[33m\nThis upgrade needs an answer. Run omarchy update interactively to give it.\e[0m" >&2
+  if [[ ${SUSHI_UPDATE_UNATTENDED:-} == 1 || ! -t 0 || ! -t 2 ]]; then
+    echo -e "\e[33m\nThis upgrade needs an answer. Run sushi update interactively to give it.\e[0m" >&2
     exit 1
   fi
 
   echo -e "\e[33m\nA package conflict stopped this upgrade. Running it again so you can answer:\e[0m"
-  OMARCHY_UPDATE_INTERACTIVE=1 omarchy-update-system-pkgs
+  SUSHI_UPDATE_INTERACTIVE=1 sushi-update-system-pkgs
   exit 0
 fi
 
@@ -85,7 +85,7 @@ fi
 # of the way is what lets the upgrade through, and works on a leftover directory
 # as well as a file.
 #
-# linux-omarchy-dtbs puts the Snapdragon device trees on /boot, the ESP, a
+# linux-sushi-dtbs puts the Snapdragon device trees on /boot, the ESP, a
 # separate vfat partition outside the snapshot. Restoring a snapshot rolls
 # pacman's database back while the newer trees stay on /boot, so the next
 # upgrade aborts on files the rolled-back package doesn't own. The same takeover
@@ -95,7 +95,7 @@ fi
 # x)" is not, so the end anchor takes only ours. -Qo re-checks the live database
 # before anything moves.
 mapfile -t leftovers < <(
-  grep -oP '^(omarchy(-dev|-settings|-settings-dev)?|linux-omarchy-dtbs): \K.+(?= exists in filesystem$)' "$errors" |
+  grep -oP '^(sushi(-dev|-settings|-settings-dev)?|linux-sushi-dtbs): \K.+(?= exists in filesystem$)' "$errors" |
     while IFS= read -r path; do pacman -Qo "$path" &>/dev/null || echo "$path"; done
 )
 ((${#leftovers[@]})) || exit 1
@@ -108,8 +108,8 @@ mapfile -t leftovers < <(
 # package owns that it can't do without (written by its image or installer).
 # Its boot package vouches for the takeover or refuses it, and the files stay.
 # Where the platform registers none, nothing resolves and nothing asks for root.
-takeover=$(omarchy-lifecycle-dispatch --resolve update-takeover) || exit 1
-if [[ -n $takeover ]] && ! sudo omarchy-lifecycle-dispatch update-takeover "${leftovers[@]}"; then
+takeover=$(sushi-lifecycle-dispatch --resolve update-takeover) || exit 1
+if [[ -n $takeover ]] && ! sudo sushi-lifecycle-dispatch update-takeover "${leftovers[@]}"; then
   echo -e "\e[33m\nThis platform keeps these files, so the upgrade can't take them over:\e[0m" >&2
   printf '  %s\n' "${leftovers[@]}" >&2
   exit 1
@@ -125,7 +125,7 @@ for path in "${leftovers[@]}"; do
 done
 echo
 
-if OMARCHY_UPDATE_RETRY=1 omarchy-update-system-pkgs; then
+if SUSHI_UPDATE_RETRY=1 sushi-update-system-pkgs; then
   moved=()
   exit 0
 fi

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Match a PCI device in sysfs by vendor:device ID and optional class prefix.
-# omarchy:args=[--class <hex[,hex...]>] <vendor:device|vendor:*>...
-# omarchy:hidden=true
+# sushi:summary=Match a PCI device in sysfs by vendor:device ID and optional class prefix.
+# sushi:args=[--class <hex[,hex...]>] <vendor:device|vendor:*>...
+# sushi:hidden=true
 
 # Read the cached sysfs IDs rather than lspci, which reads PCI config space and
 # resumes runtime-suspended devices.
-pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
+pci_devices_path="${SUSHI_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 
 classes=()
 if [[ ${1:-} == "--class" ]]; then

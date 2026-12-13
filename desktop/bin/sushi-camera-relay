@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Run the userland v4l2-relayd webcam relay with Omarchy camera tuning
-# omarchy:hidden=true
+# sushi:summary=Run the userland v4l2-relayd webcam relay with Sushi camera tuning
+# sushi:hidden=true
 
 set -euo pipefail
 
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-env_file="${OMARCHY_CAMERA_RELAY_ENV:-$config_home/omarchy/camera-relay.env}"
-user_ipa_dir="$config_home/omarchy/camera/ipa"
-sys_v4l_dir="${OMARCHY_V4L_VIRTUAL_PATH:-/sys/devices/virtual/video4linux}"
-dev_dir="${OMARCHY_DEV_PATH:-/dev}"
-dma_heap="${OMARCHY_DMA_HEAP_PATH:-$dev_dir/dma_heap/system}"
+env_file="${SUSHI_CAMERA_RELAY_ENV:-$config_home/sushi/camera-relay.env}"
+user_ipa_dir="$config_home/sushi/camera/ipa"
+sys_v4l_dir="${SUSHI_V4L_VIRTUAL_PATH:-/sys/devices/virtual/video4linux}"
+dev_dir="${SUSHI_DEV_PATH:-/dev}"
+dma_heap="${SUSHI_DMA_HEAP_PATH:-$dev_dir/dma_heap/system}"
 
 if [[ ! -r $env_file ]]; then
-  echo "omarchy-camera-relay: missing $env_file" >&2
+  echo "sushi-camera-relay: missing $env_file" >&2
   exit 1
 fi
 
@@ -40,12 +40,12 @@ if [[ ${1:-} == "--wait-ready" ]]; then
     fi
     sleep 0.2
   done
-  echo "omarchy-camera-relay: $card_label never switched to Video Capture" >&2
+  echo "sushi-camera-relay: $card_label never switched to Video Capture" >&2
   exit 1
 fi
 
 if [[ -n ${CAMERA_DT_NODE:-} && ! -e $CAMERA_DT_NODE ]]; then
-  echo "omarchy-camera-relay: camera device-tree node $CAMERA_DT_NODE is absent" >&2
+  echo "sushi-camera-relay: camera device-tree node $CAMERA_DT_NODE is absent" >&2
   exit 0
 fi
 
@@ -62,7 +62,7 @@ for ((i = 0; i < 25; i++)); do
 done
 
 if [[ -z $node ]]; then
-  echo "omarchy-camera-relay: loopback '$card_label' or $dma_heap is not writable" >&2
+  echo "sushi-camera-relay: loopback '$card_label' or $dma_heap is not writable" >&2
   exit 1
 fi
 
@@ -74,7 +74,7 @@ if ((${#ipa_paths[@]})); then
   export LIBCAMERA_IPA_CONFIG_PATH="${LIBCAMERA_IPA_CONFIG_PATH%:}"
 fi
 
-if [[ -n ${OMARCHY_V4L2_RELAYD_BIN:-} ]]; then
+if [[ -n ${SUSHI_V4L2_RELAYD_BIN:-} ]]; then
   src_opts=("camera-name=${CAMERA_NAME}")
   [[ -n ${GAMMA:-} ]] && src_opts+=("gamma=${GAMMA}")
   [[ -n ${CONTRAST:-} ]] && src_opts+=("contrast=${CONTRAST}")
@@ -83,10 +83,10 @@ if [[ -n ${OMARCHY_V4L2_RELAYD_BIN:-} ]]; then
   videosrc="libcamerasrc ${src_opts[*]} ! video/x-raw,width=${WIDTH},height=${HEIGHT} ! videoconvert n-threads=4"
   output="appsrc name=appsrc caps=video/x-raw,format=${FORMAT},width=${WIDTH},height=${HEIGHT},framerate=${FRAMERATE} ! videoconvert ! v4l2sink name=v4l2sink device=${dev_dir}/${node}"
 
-  exec "$OMARCHY_V4L2_RELAYD_BIN" -i "$videosrc" -o "$output"
+  exec "$SUSHI_V4L2_RELAYD_BIN" -i "$videosrc" -o "$output"
 fi
 
 script_dir="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-export OMARCHY_CAMERA_DEVICE="${dev_dir}/${node}"
+export SUSHI_CAMERA_DEVICE="${dev_dir}/${node}"
 export CAMERA_NAME WIDTH HEIGHT FORMAT FRAMERATE BASE_GAMMA GAMMA CONTRAST SATURATION BRIGHTNESS WARMTH TINT
-exec "${OMARCHY_CAMERA_RELAY_DAEMON:-$script_dir/omarchy-camera-relay-daemon}"
+exec "${SUSHI_CAMERA_RELAY_DAEMON:-$script_dir/sushi-camera-relay-daemon}"

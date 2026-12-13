@@ -1,4 +1,4 @@
-# Omarchy core package list pacstrapped by the ISO.
+# Sushi core package list pacstrapped by the ISO.
 # The ISO builder also reads this file when constructing the offline mirror.
 
 adwaita-cursors
@@ -104,17 +104,17 @@ omacalc
 omacut
 omaview
 omawrite
-omarchy-boot-secure
-omarchy-nvim
-omarchy-hyprland-titlebars
+sushi-boot-secure
+sushi-nvim
+sushi-hyprland-titlebars
 # Local model recipes and their engine.
-omarchy-local-ai
+sushi-local-ai
 # Stock power-profiles-daemon has no cppc_cpufreq driver, so profiles do nothing
 # on ARM laptops. Back to stock once upstream merges MR !236 and !239.
-omarchy-power-profiles-daemon
-omarchy-screensaver
-omarchy-themes-intros
-omarchy-themes-loops
+sushi-power-profiles-daemon
+sushi-screensaver
+sushi-themes-intros
+sushi-themes-loops
 omasnap
 # OWE owns desktop video backgrounds and feeds the lock screen its frames.
 owe
@@ -127,7 +127,7 @@ plain
 playwright-cli
 plocate
 # Draws the shutdown splash, and the unlock prompt in a systemd initramfs (Apple
-# Silicon's); omarchy-splash draws it in the busybox one.
+# Silicon's); sushi-splash draws it in the busybox one.
 plymouth
 podman
 postgresql-libs

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the location used for weather reports
+# sushi:summary=Show or set the location used for weather reports
 #
-# State lives in ~/.local/state/omarchy/settings/weather.json as
+# State lives in ~/.local/state/sushi/settings/weather.json as
 # {"name": ..., "latitude": ..., "longitude": ..., "country": ...}. A missing
 # file means the default place, Oslo: there is no IP lookup. Forecasts come from
 # MET Norway (api.met.no, the data behind yr.no) and need coordinates, which
@@ -14,10 +14,10 @@
 #                       store a location
 #   --clear             return to the default place
 
-LOC_FILE="$HOME/.local/state/omarchy/settings/weather.json"
+LOC_FILE="$HOME/.local/state/sushi/settings/weather.json"
 COORDS_PATTERN='^(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?)$'
 COUNTRY_PATTERN='^[A-Z]{2}$'
-USAGE="Usage: omarchy-weather-location [--set <name> [lat,lon] [--country <code>]|--clear]"
+USAGE="Usage: sushi-weather-location [--set <name> [lat,lon] [--country <code>]|--clear]"
 
 case "${1:-}" in
 "")

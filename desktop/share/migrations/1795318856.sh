@@ -2,12 +2,12 @@ echo "Install Pi as a package instead of a mise tool"
 
 # The settings package drops Pi's mise declaration. Until it has, stay pending:
 # the declaration would only install Pi through mise again.
-if omarchy-mise-default-tools list | grep -qx pi; then
-  echo "Waiting for the omarchy-settings package that drops Pi from the default mise tools" >&2
+if sushi-mise-default-tools list | grep -qx pi; then
+  echo "Waiting for the sushi-settings package that drops Pi from the default mise tools" >&2
   exit 75
 fi
 
-omarchy-pkg-add pi-coding-agent
+sushi-pkg-add pi-coding-agent
 
 # mise's shims come before /usr/bin on PATH, and the shim left by the dropped
 # declaration fails rather than falling through to the package. A Pi the user

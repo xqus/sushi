@@ -1,14 +1,14 @@
-echo "Switch machines on linux-omarchy from v4l2loopback-dkms to prebuilt linux-omarchy-v4l2loopback"
+echo "Switch machines on linux-sushi from v4l2loopback-dkms to prebuilt linux-sushi-v4l2loopback"
 
-# linux-omarchy-v4l2loopback ships the v4l2loopback module built and signed
-# with each linux-omarchy kernel, so it loads under Secure Boot without MOK
+# linux-sushi-v4l2loopback ships the v4l2loopback module built and signed
+# with each linux-sushi kernel, so it loads under Secure Boot without MOK
 # enrollment and kernel updates no longer compile it via DKMS. It only covers
-# linux-omarchy, so machines with another kernel installed (including Apple
+# linux-sushi, so machines with another kernel installed (including Apple
 # Silicon Macs on linux-aurora) stay on DKMS.
-omarchy-pkg-present v4l2loopback-dkms linux-omarchy || exit 0
+sushi-pkg-present v4l2loopback-dkms linux-sushi || exit 0
 
 pkgbases=$(cat /usr/lib/modules/*/pkgbase 2>/dev/null | sort -u || true)
-[[ $pkgbases == "linux-omarchy" ]] || exit 0
+[[ $pkgbases == "linux-sushi" ]] || exit 0
 
 # Check whether any installed package still depends on v4l2loopback-dkms by
 # name instead of the virtual V4L2LOOPBACK-MODULE. Check permanent no-ops
@@ -67,19 +67,19 @@ if [[ -n $waiting_support_pkg ]]; then
   exit 75
 fi
 
-# Verify configured repos offer a linux-omarchy-v4l2loopback matching the
-# installed linux-omarchy kernel before touching anything; defer (75) if the
+# Verify configured repos offer a linux-sushi-v4l2loopback matching the
+# installed linux-sushi kernel before touching anything; defer (75) if the
 # package has not landed in this channel yet.
-installed_kernel=$(pacman -Q linux-omarchy 2>/dev/null | awk '{print $2}' || true)
-repo_info=$(LC_ALL=C pacman -Si linux-omarchy-v4l2loopback 2>/dev/null || true)
+installed_kernel=$(pacman -Q linux-sushi 2>/dev/null | awk '{print $2}' || true)
+repo_info=$(LC_ALL=C pacman -Si linux-sushi-v4l2loopback 2>/dev/null || true)
 repo_kernel_dep=$(
   awk '
     /^Depends On[[:space:]]*:/ { sub(/^[^:]*:[[:space:]]*/, ""); in_deps = 1 }
     /^Optional Deps[[:space:]]*:/ { in_deps = 0 }
     in_deps && !found {
       for (i = 1; i <= NF; i++) {
-        if ($i ~ /^linux-omarchy=/) {
-          sub(/^linux-omarchy=/, "", $i)
+        if ($i ~ /^linux-sushi=/) {
+          sub(/^linux-sushi=/, "", $i)
           print $i
           found = 1
           break
@@ -89,7 +89,7 @@ repo_kernel_dep=$(
   ' <<< "$repo_info" || true
 )
 if [[ -z $installed_kernel || -z $repo_info || ( -n $repo_kernel_dep && $repo_kernel_dep != "$installed_kernel" ) ]]; then
-  echo "Waiting for linux-omarchy-v4l2loopback matching linux-omarchy ${installed_kernel:-unknown}"
+  echo "Waiting for linux-sushi-v4l2loopback matching linux-sushi ${installed_kernel:-unknown}"
   exit 75
 fi
 
@@ -99,11 +99,11 @@ else
   reason_flag="--asdeps"
 fi
 
-# linux-omarchy-v4l2loopback does not declare conflicts=(v4l2loopback-dkms),
+# linux-sushi-v4l2loopback does not declare conflicts=(v4l2loopback-dkms),
 # so install the prebuilt module first (keeping V4L2LOOPBACK-MODULE satisfied),
 # then drop the DKMS package so updates/dkms cannot shadow the signed module.
-sudo pacman -S --noconfirm --needed "$reason_flag" linux-omarchy-v4l2loopback
-omarchy-pkg-drop v4l2loopback-dkms
+sudo pacman -S --noconfirm --needed "$reason_flag" linux-sushi-v4l2loopback
+sushi-pkg-drop v4l2loopback-dkms
 
 # Confirm depmod resolves v4l2loopback to extramodules rather than a stale DKMS copy.
 for pkgbase in /usr/lib/modules/*/pkgbase; do

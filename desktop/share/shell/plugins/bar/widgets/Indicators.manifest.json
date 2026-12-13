@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.indicators",
+  "id": "sushi.indicators",
   "name": "Indicators",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Sushi",
   "description": "Manual state indicators",
   "kinds": [
     "bar-widget"
@@ -77,7 +77,7 @@
       }
     ]
   },
-  "omarchy": {
+  "sushi": {
     "clonePaths": [
       {
         "source": "../indicators",

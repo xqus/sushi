@@ -2,4 +2,4 @@
 # panel, so it must not stop for a password. Custom is deliberately absent: it
 # points the machine at servers the caller supplies, and it already runs in a
 # terminal that can ask.
-%wheel ALL=(root) NOPASSWD: /usr/local/bin/omarchy-dns Cloudflare, /usr/local/bin/omarchy-dns Google, /usr/local/bin/omarchy-dns AliDNS, /usr/local/bin/omarchy-dns DHCP
+%wheel ALL=(root) NOPASSWD: /usr/local/bin/sushi-dns Cloudflare, /usr/local/bin/sushi-dns Google, /usr/local/bin/sushi-dns AliDNS, /usr/local/bin/sushi-dns DHCP

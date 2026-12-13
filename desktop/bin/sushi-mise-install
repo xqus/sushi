@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# omarchy:summary=Retire a mise wrapper an older Omarchy release left in ~/.local/bin
-# omarchy:args=<package> [command-name [bin-name]]
-# omarchy:hidden=true
+# sushi:summary=Retire a mise wrapper an older Sushi release left in ~/.local/bin
+# sushi:args=<package> [command-name [bin-name]]
+# sushi:hidden=true
 
 # This once wrote a ~/.local/bin wrapper that installed a tool through mise the
-# first time it ran. Omarchy installs nothing that way anymore, but migrations
+# first time it ran. Sushi installs nothing that way anymore, but migrations
 # from then still call this to create or rewrite such wrappers. So it removes
 # the wrapper it would have written, and writes nothing.
 
 if [[ -z $1 ]]; then
-  echo "Usage: omarchy-mise-install <package> [command-name [bin-name]]"
+  echo "Usage: sushi-mise-install <package> [command-name [bin-name]]"
   exit 1
 fi
 
@@ -22,7 +22,7 @@ bin=${3:-$command}
 # or a leading dash would reach somewhere else.
 case "$command" in
   */* | .* | -* | *[[:cntrl:]]*)
-    echo "omarchy-mise-install: '$command' is not usable as a command name" >&2
+    echo "sushi-mise-install: '$command' is not usable as a command name" >&2
     exit 1
     ;;
 esac

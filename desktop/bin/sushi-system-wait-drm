@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Wait for the DRM device to settle before starting the login screen
-# omarchy:group=system
-# omarchy:hidden=true
+# sushi:summary=Wait for the DRM device to settle before starting the login screen
+# sushi:group=system
+# sushi:hidden=true
 
 set -euo pipefail
 shopt -s nullglob

@@ -1,6 +1,6 @@
 echo "Install intel-lpmd wake-boost sleep hook on laptops with LP-E core confinement"
 
-if ! omarchy-hw-intel || ! omarchy-battery-present; then
+if ! sushi-hw-intel || ! sushi-battery-present; then
   exit 0
 fi
 
@@ -9,10 +9,10 @@ if [[ ! $cpu_model =~ ^(189|197|204|213)$ ]]; then
   exit 0
 fi
 
-omarchy-pkg-present intel-lpmd || exit 0
+sushi-pkg-present intel-lpmd || exit 0
 
-src="$OMARCHY_PATH/default/systemd/system-sleep/omarchy-intel-lpmd-wake-boost"
-dst=/usr/lib/systemd/system-sleep/omarchy-intel-lpmd-wake-boost
+src="$SUSHI_PATH/default/systemd/system-sleep/sushi-intel-lpmd-wake-boost"
+dst=/usr/lib/systemd/system-sleep/sushi-intel-lpmd-wake-boost
 
 if [[ -f $dst && -x $dst ]] && cmp -s "$src" "$dst"; then
   exit 0

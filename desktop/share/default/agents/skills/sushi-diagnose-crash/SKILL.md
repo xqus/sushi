@@ -1,12 +1,12 @@
 ---
-name: omarchy-diagnose-crash
+name: sushi-diagnose-crash
 description: >
   Diagnose why a program crashed on this machine, from a systemd-coredump core dump.
   Use when a process has segfaulted, aborted, or otherwise dumped core, when asked
   why an application crashed or disappeared, or when a "Process crashed:" desktop
   notification is acted on. Triggers: crash, segfault, SIGSEGV, SIGABRT, core dump,
   coredumpctl, "why did X crash", "X keeps crashing", backtrace symbolization.
-  Reporting a confirmed Omarchy bug upstream follows the omarchy-contribute skill.
+  Reporting a confirmed Sushi bug upstream follows the sushi-contribute skill.
 ---
 
 # Diagnosing a Crash
@@ -97,14 +97,14 @@ silence notifications for **that one program**, and never run it unprompted. Say
 how to lift it in the same breath, so it is not a one-way door.
 
 ```bash
-omarchy-crash-mute '<program>'        # silence it
-omarchy-crash-mute '<program>' off    # let it speak again
-omarchy-crash-mute                    # list what is muted
+sushi-crash-mute '<program>'        # silence it
+sushi-crash-mute '<program>' off    # let it speak again
+sushi-crash-mute                    # list what is muted
 ```
 
 Pass the `binary:` path from the crash facts, or the `process:` name where no
 binary was recorded; the command reduces either to the name the watcher keys on.
-A diagnosis run by hand from `omarchy agent crash <pid>` has neither, so take
+A diagnosis run by hand from `sushi agent crash <pid>` has neither, so take
 them from `coredumpctl info`. Prefer the binary: a process name is truncated to
 15 characters and a basename is not, so muting the truncated form matches
 nothing, forever, while looking like it worked.
@@ -120,10 +120,10 @@ None of this fixes anything, and a mute offered in place of a fix that was withi
 reach is the wrong answer. For every program rather than one, the switch is
 _Trigger > Toggle > Crash Capture_.
 
-## If it is an Omarchy bug
+## If it is a Sushi bug
 
-Most application crashes are upstream bugs in those applications, not Omarchy's
-doing. In the minority of cases where the cause really does sit within Omarchy's
-sphere of control, follow the omarchy-contribute skill
-(`$OMARCHY_PATH/default/agents/skills/omarchy-contribute/SKILL.md`) before
+Most application crashes are upstream bugs in those applications, not Sushi's
+doing. In the minority of cases where the cause really does sit within Sushi's
+sphere of control, follow the sushi-contribute skill
+(`$SUSHI_PATH/default/agents/skills/sushi-contribute/SKILL.md`) before
 offering to file anything.

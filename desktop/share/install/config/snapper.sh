@@ -1,13 +1,13 @@
-SNAPPER_CONFIG_PATH="${OMARCHY_SNAPPER_CONFIG_PATH:-/etc/snapper/configs/root}"
-SNAPPER_CONF_PATH="${OMARCHY_SNAPPER_CONF_PATH:-/etc/conf.d/snapper}"
-template="${OMARCHY_SNAPPER_TEMPLATE:-${OMARCHY_PATH:-/usr/local/share/desktop}/default/snapper/root}"
+SNAPPER_CONFIG_PATH="${SUSHI_SNAPPER_CONFIG_PATH:-/etc/snapper/configs/root}"
+SNAPPER_CONF_PATH="${SUSHI_SNAPPER_CONF_PATH:-/etc/conf.d/snapper}"
+template="${SUSHI_SNAPPER_TEMPLATE:-${SUSHI_PATH:-/usr/local/share/desktop}/default/snapper/root}"
 
-echo "Configuring Omarchy Snapper snapshot retention"
+echo "Configuring Sushi Snapper snapshot retention"
 
 if [[ ! -f $SNAPPER_CONFIG_PATH ]]; then
   mkdir -p "$(dirname "$SNAPPER_CONFIG_PATH")"
 
-  if [[ ${OMARCHY_SNAPPER_CONFIGURE_TEST:-0} == "1" ]]; then
+  if [[ ${SUSHI_SNAPPER_CONFIGURE_TEST:-0} == "1" ]]; then
     : >"$SNAPPER_CONFIG_PATH"
   else
     snapper --no-dbus -c root create-config / >/dev/null 2>&1 || snapper -c root create-config / >/dev/null
@@ -22,9 +22,9 @@ chmod 0644 "$SNAPPER_CONF_PATH"
 
 systemctl disable --now snapper-timeline.timer >/dev/null 2>&1 || true
 # Limine lists snapshots through limine-snapper-sync. systemd-boot's snapshot
-# entries come from omarchy-boot-sync instead.
+# entries come from sushi-boot-sync instead.
 units=(snapper-cleanup.timer)
-if [[ $(omarchy-boot-backend) == "limine" ]]; then
+if [[ $(sushi-boot-backend) == "limine" ]]; then
   units+=(limine-snapper-sync.service)
 fi
 systemctl enable --now "${units[@]}" >/dev/null 2>&1 || true

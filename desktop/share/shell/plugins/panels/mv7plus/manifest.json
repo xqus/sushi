@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "omarchy.mv7plus",
+  "id": "sushi.mv7plus",
   "name": "Shure MV7+",
   "version": "1.0.0",
-  "author": "Omarchy",
+  "author": "Sushi",
   "license": "MIT",
-  "description": "Control Shure MV7+ onboard DSP, gain, tone, reverb, and headphone monitor mix from the Omarchy bar.",
+  "description": "Control Shure MV7+ onboard DSP, gain, tone, reverb, and headphone monitor mix from the Sushi bar.",
   "kinds": [
     "bar-widget"
   ],

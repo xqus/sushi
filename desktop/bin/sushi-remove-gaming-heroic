@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Remove Heroic Games Launcher and its game libraries, configs, and caches.
-# omarchy:requires-sudo=true
+# sushi:summary=Remove Heroic Games Launcher and its game libraries, configs, and caches.
+# sushi:requires-sudo=true
 
 set -e
 
 echo "Removing Heroic Games Launcher..."
-omarchy-pkg-drop heroic-games-launcher-bin
+sushi-pkg-drop heroic-games-launcher-bin
 
 rm -rf \
   "$HOME/.config/heroic" \

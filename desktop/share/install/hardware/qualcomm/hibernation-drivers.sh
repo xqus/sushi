@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Run by omarchy-qualcomm-hibernate.service on the Snapdragon X1 laptops: "pre"
+# Run by sushi-qualcomm-hibernate.service on the Snapdragon X1 laptops: "pre"
 # before the hibernation (user processes still run, so PipeWire can let go of the
 # sound card), "post" when the unit stops after the resume.
 #
@@ -12,12 +12,12 @@
 # drivers are loaded again, which boots both DSPs afresh, and what the sound
 # chain had is bound again where it didn't come back by itself.
 
-state=${OMARCHY_QUALCOMM_HIBERNATE_STATE:-/run/omarchy-qualcomm-hibernate}
-pm_async=${OMARCHY_QUALCOMM_PM_ASYNC:-/sys/power/pm_async}
-sys=${OMARCHY_QUALCOMM_SYS_ROOT:-/sys}
-asound=${OMARCHY_QUALCOMM_ASOUND_ROOT:-/proc/asound}
-watchdog=${OMARCHY_QUALCOMM_WATCHDOG:-/dev/watchdog0}
-tick=${OMARCHY_QUALCOMM_HIBERNATE_TICK:-1}
+state=${SUSHI_QUALCOMM_HIBERNATE_STATE:-/run/sushi-qualcomm-hibernate}
+pm_async=${SUSHI_QUALCOMM_PM_ASYNC:-/sys/power/pm_async}
+sys=${SUSHI_QUALCOMM_SYS_ROOT:-/sys}
+asound=${SUSHI_QUALCOMM_ASOUND_ROOT:-/proc/asound}
+watchdog=${SUSHI_QUALCOMM_WATCHDOG:-/dev/watchdog0}
+tick=${SUSHI_QUALCOMM_HIBERNATE_TICK:-1}
 drivers=$sys/bus/platform/drivers
 modules=$sys/module
 
@@ -26,7 +26,7 @@ modules=$sys/module
 macro_drivers=(rx_macro tx_macro va_macro wsa_macro)
 
 log() {
-  echo "omarchy-qualcomm-hibernate: $*"
+  echo "sushi-qualcomm-hibernate: $*"
 }
 
 # The devices a platform driver has bound, one per line.

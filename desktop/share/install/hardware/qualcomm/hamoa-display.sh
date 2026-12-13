@@ -2,9 +2,9 @@
 # Plus) and Purwa (the 8-core X Plus and X). Every one of their device trees
 # ends in one of the two SoC names.
 
-mkinitcpio_dir=${OMARCHY_QUALCOMM_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
+mkinitcpio_dir=${SUSHI_QUALCOMM_MKINITCPIO_DIR:-/etc/mkinitcpio.conf.d}
 
-if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree qcom,x1e80100 qcom,x1p42100; then
+if sushi-hw-aarch64-qualcomm && sushi-hw-match-device-tree qcom,x1e80100 qcom,x1p42100; then
   # The display driver binds only when every output's chain is there, and those
   # drivers load from the real root, so the screen stays black at the unlock
   # prompt. Model after model needed the same set named, so it is named once:
@@ -31,8 +31,8 @@ MODULES+=(msm? dispcc_x1e80100? gpucc_x1e80100? gpucc_x1p42100? phy_qcom_edp?
 # directory, then the next.
 for firmware in qcom/gen70500_sqe.fw qcom/gen70500_gmu.bin qcom/gen71500_sqe.fw qcom/gen71500_gmu.bin; do
   for suffix in '' .zst .xz; do
-    for directory in "${OMARCHY_QUALCOMM_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
-      "${OMARCHY_QUALCOMM_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
+    for directory in "${SUSHI_QUALCOMM_FIRMWARE_ROOT:-/usr/lib/firmware}/updates" \
+      "${SUSHI_QUALCOMM_FIRMWARE_ROOT:-/usr/lib/firmware}"; do
       if [[ -f $directory/$firmware$suffix ]]; then
         FILES+=("$directory/$firmware$suffix")
         break 2

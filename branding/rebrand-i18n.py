@@ -12,8 +12,8 @@ for d, _, fs in os.walk(root):
         p = os.path.join(d, f); out = []; changed = False
         for line in open(p, encoding="utf-8"):
             m = kv.match(line.rstrip("\n")) or bare.match(line.rstrip("\n"))
-            if m and "Omarchy" in m.group(2):
-                line = m.group(1) + m.group(2).replace("Omarchy", new) + m.group(3) + "\n"; changed = True; n += 1
+            if m and "Sushi" in m.group(2):
+                line = m.group(1) + m.group(2).replace("Sushi", new) + m.group(3) + "\n"; changed = True; n += 1
             out.append(line)
         if changed:
             txt = "".join(out); json.loads(txt)  # must stay valid JSON

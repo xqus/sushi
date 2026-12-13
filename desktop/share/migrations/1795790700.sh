@@ -1,14 +1,14 @@
 echo "Protect desktop session file cache and tighten OOM pressure response"
 
 # Gate only on the newly shipped non-backup drop-ins so customized pacman
-# backup files (like /etc/systemd/oomd.conf.d/10-omarchy.conf) never trap the
+# backup files (like /etc/systemd/oomd.conf.d/10-sushi.conf) never trap the
 # migration queue in exit 75.
 for req in \
-  /etc/systemd/system/user.slice.d/10-omarchy-memory.conf \
-  /etc/systemd/system/user-.slice.d/10-omarchy-memory.conf \
-  /etc/systemd/system/user@.service.d/20-omarchy-memory.conf; do
+  /etc/systemd/system/user.slice.d/10-sushi-memory.conf \
+  /etc/systemd/system/user-.slice.d/10-sushi-memory.conf \
+  /etc/systemd/system/user@.service.d/20-sushi-memory.conf; do
   if [[ ! -f $req ]]; then
-    echo "Waiting for the omarchy-settings package that ships $req" >&2
+    echo "Waiting for the sushi-settings package that ships $req" >&2
     exit 75
   fi
 done
@@ -25,8 +25,8 @@ done
 
 oomd_restart_needed=0
 if systemctl is-active --quiet systemd-oomd.service 2>/dev/null &&
-  grep -Fqx 'DefaultMemoryPressureLimit=60%' /etc/systemd/oomd.conf.d/10-omarchy.conf 2>/dev/null &&
-  grep -Fqx 'DefaultMemoryPressureDurationSec=10s' /etc/systemd/oomd.conf.d/10-omarchy.conf 2>/dev/null; then
+  grep -Fqx 'DefaultMemoryPressureLimit=60%' /etc/systemd/oomd.conf.d/10-sushi.conf 2>/dev/null &&
+  grep -Fqx 'DefaultMemoryPressureDurationSec=10s' /etc/systemd/oomd.conf.d/10-sushi.conf 2>/dev/null; then
   oomd_status=$(oomctl 2>/dev/null || true)
   if [[ $oomd_status != *"Default Memory Pressure Limit: 60.00%"* ||
     $oomd_status != *"Default Memory Pressure Duration: 10s"* ]]; then

@@ -1,5 +1,5 @@
 [Unit]
-Description=Omarchy speaker tuning filter-chain
+Description=Sushi speaker tuning filter-chain
 Documentation=https://github.com/omacom/omarchy/blob/master/docs/audio-tuning.md
 # WirePlumber does the linking, so starting before it is up risks the output being
 # linked before the speaker device has been discovered.
@@ -24,7 +24,7 @@ Type=simple
 # The config name is deliberately not PipeWire's stock filter-chain.conf, which
 # merges every fragment in ~/.config/pipewire/filter-chain.conf.d/ and would make
 # this service host unrelated user filters too.
-ExecStart=/usr/bin/pipewire -c omarchy-speaker-tuning.conf
+ExecStart=/usr/bin/pipewire -c sushi-speaker-tuning.conf
 Restart=on-failure
 RestartSec=2
 

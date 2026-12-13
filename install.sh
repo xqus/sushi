@@ -30,9 +30,9 @@ if [ -z "${DRY:-}" ] && command -v claude >/dev/null; then
   claude plugin install subagent-sidebar@sushi-mods >/dev/null 2>&1 || true
 fi
 
-# 4. Packages (skips Omarchy's own and anything not in the repos, e.g. AUR).
+# 4. Packages (skips the removed upstream packages and anything not in the repos, e.g. AUR).
 if [ -z "${DRY:-}" ] && [ "${PACKAGES:-1}" = 1 ]; then
-  grep -vE '^(omarchy|linux-omarchy|systemd-boot-omarchy)' packages.txt | sort -u > /tmp/sushi-pkgs
+  grep -vE '^(omarchy|linux-omarchy|systemd-boot-omarchy)' packages.txt | sort -u > /tmp/sushi-pkgs  # rename:keep (upstream package names)
   pacman -Slq | sort -u | comm -12 - /tmp/sushi-pkgs | sudo pacman -S --needed -
   echo "Not in the repos (install by hand / from AUR):"; pacman -Slq | sort -u | comm -13 - /tmp/sushi-pkgs
 fi

@@ -1,15 +1,15 @@
 echo "Give Snapdragon power profiles a CPU frequency floor for bursty work"
 
-# See bin/omarchy-powerprofiles-floor. Another user's run has already enabled
+# See bin/sushi-powerprofiles-floor. Another user's run has already enabled
 # the service, so it is only started.
-if ! omarchy-hw-aarch64-qualcomm; then
+if ! sushi-hw-aarch64-qualcomm; then
   exit 0
 fi
 
-if [[ ! -e /etc/systemd/system/omarchy-powerprofiles-floor.service ]]; then
-  sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" bash -euo pipefail -c '
-    source "$OMARCHY_PATH/install/hardware/qualcomm/powerprofiles-floor.sh"
+if [[ ! -e /etc/systemd/system/sushi-powerprofiles-floor.service ]]; then
+  sudo env PATH="$PATH" SUSHI_PATH="$SUSHI_PATH" bash -euo pipefail -c '
+    source "$SUSHI_PATH/install/hardware/qualcomm/powerprofiles-floor.sh"
   '
 fi
 
-sudo systemctl start omarchy-powerprofiles-floor.service
+sudo systemctl start sushi-powerprofiles-floor.service
