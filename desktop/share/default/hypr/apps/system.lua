@@ -27,8 +27,6 @@ o.window("org.sushi.about", { float = true })
 o.window("org.sushi.about", { center = true })
 o.window("org.sushi.about", { size = { 920, 480 } })
 
-o.window("omacalc", { float = true })
-
 -- Omaview sizes its window to the picture or video it opens, so it floats and
 -- centers without the standard float's fixed size.
 o.window("omaview", { float = true })

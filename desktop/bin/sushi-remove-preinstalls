@@ -17,13 +17,5 @@ if gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n
     cliamp \
     libreoffice-fresh \
     pinta \
-    obsidian \
-    omacut \
-    monologue \
-    omacalc \
-    omawrite \
-    hype \
-    signed \
-    fantasi \
-    flowtunes
+    obsidian
 fi

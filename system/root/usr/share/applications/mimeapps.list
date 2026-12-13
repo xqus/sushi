@@ -55,8 +55,6 @@ audio/opus=omaview.desktop
 audio/x-vorbis+ogg=omaview.desktop
 audio/x-matroska=omaview.desktop
 
-text/markdown=omawrite.desktop
-text/x-markdown=omawrite.desktop
 
 text/plain=sushi-launch-editor.desktop
 text/english=sushi-launch-editor.desktop

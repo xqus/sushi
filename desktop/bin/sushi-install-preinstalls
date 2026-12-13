@@ -15,15 +15,7 @@ if gum confirm --affirmative "$(sushi-i18n common.yes)" --negative "$(sushi-i18n
     cliamp \
     libreoffice-fresh \
     pinta \
-    obsidian \
-    omacut \
-    monologue \
-    omacalc \
-    omawrite \
-    hype \
-    signed \
-    fantasi \
-    flowtunes; then
+    obsidian; then
     echo -e "\nPreinstalls are still marked as removed. Fix the errors above and try again."
     exit 1
   fi

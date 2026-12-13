@@ -1,7 +1,6 @@
 7zip
 aether
 alsa-utils
-asdcontrol
 base
 base-devel
 bash-completion
@@ -27,7 +26,6 @@ cups
 cups-filters
 cups-pk-helper
 ddcutil
-disktree-bin
 docker
 docker-buildx
 docker-compose
@@ -38,7 +36,6 @@ ex-vi-compat
 exfatprogs
 expac
 eza
-fantasi
 fastfetch
 fcitx5
 fcitx5-chewing
@@ -49,7 +46,6 @@ fcitx5-mozc
 fcitx5-qt
 fd
 ffmpegthumbnailer
-flowtunes
 foot
 fzf
 ghostscript
@@ -69,7 +65,6 @@ gvfs-mtp
 gvfs-nfs
 gvfs-smb
 herdr
-hype
 hyprland
 hyprland-guiutils
 hyprland-preview-share-picker
@@ -112,9 +107,8 @@ man-db
 mariadb-libs
 mediainfo
 minecraft-launcher
-mise-bin
+mise
 mkinitcpio
-monologue
 moonlight-qt
 mpv
 neovim
@@ -128,11 +122,8 @@ nvidia-utils
 obs-studio
 obsidian
 ollama-cuda
-omacalc
-omacut
 omasnap
 omaview
-omawrite
 openai-codex
 opencode
 owe
@@ -169,7 +160,6 @@ ripgrep
 rtkit
 ruby
 sddm
-signed
 slurp
 snapper
 socat
@@ -184,11 +174,8 @@ tesseract-data-eng
 thermald
 tldr
 tmux
-tobi-try
 tree-sitter-cli
-ttf-ia-writer
-ttf-jetbrains-mono-nerd-basic
-ttfx
+ttf-jetbrains-mono-nerd
 tzupdate
 udiskie
 ufw

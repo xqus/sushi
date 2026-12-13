@@ -13,14 +13,13 @@ if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Sushi applications, TUIs, and web apps.
   o.bind("SUPER + ALT + RETURN", "Tmux", { sushi = "terminal-tmux" })
   o.bind("SUPER + CTRL + RETURN", "Herdr", { sushi = "terminal-herdr" })
-  o.bind("SUPER + SHIFT + Q", "Calculator", "omacalc")
-  o.bind("XF86Calculator", "Calculator", "omacalc")
+  -- No calculator is preinstalled (Omacalc removed); SUPER + SHIFT + Q and
+  -- XF86Calculator are free to rebind.
   o.bind("SUPER + SHIFT + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
   if o.cmd_present("lazydocker") then
     o.bind("SUPER + SHIFT + D", "Docker", { tui = "sushi-launch-docker-tui" })
   end
   o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
-  o.bind("SUPER + SHIFT + W", "Omawrite", { launch = "omawrite" })
   o.bind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Passwords", { sushi = "1password" })
 
   -- Hotkeys for apps and web apps whose services depend on the region

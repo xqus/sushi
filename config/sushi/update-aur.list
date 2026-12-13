@@ -1,11 +1,11 @@
 # AUR packages the update check watches (one per line). Only list packages you
-# really take from the AUR: some installed names, like hype, belong to
+# really take from the AUR: some installed names, like hype, would belong to
 # unrelated AUR software and would show false updates.
 claude-code
 claude-desktop
 visual-studio-code-bin
 playwright-cli
 brave-origin-bin
-mise-bin
+mise
 localsend
 aether
