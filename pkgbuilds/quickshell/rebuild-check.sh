@@ -11,7 +11,7 @@ built=$(objdump -p /usr/bin/quickshell 2>/dev/null | grep -oE 'Qt_6\.[0-9]+' | s
 mm() { echo "$1" | cut -d- -f1 | cut -d. -f1,2; }
 if [ "$(mm "$qt_now")" != "$(mm "$built")" ]; then
   echo "quickshell was built against Qt $built, installed qt6-declarative is $qt_now: rebuild it:"
-  echo "  cd ~/code/sushi/pkgbuilds/quickshell && makepkg -sCf   (then sudo pacman -U, sushi-restart-shell)"
+  echo "  cd ~/sushi/pkgbuilds/quickshell && makepkg -sCf   (then sudo pacman -U, sushi-restart-shell)"
   exit 1
 fi
 echo "quickshell matches Qt $(mm "$qt_now") (built against $built, installed $qt_now)"

@@ -2,7 +2,7 @@
 
 # sushi:summary=Print the Sushi version: repo commit and date, else the shipped version file
 
-repo=${SUSHI_REPO:-$HOME/code/sushi}
+repo=${SUSHI_REPO:-$HOME/sushi}
 if info=$(git -C "$repo" log -1 --format='%h (%cs)' 2>/dev/null) && [[ -n $info ]]; then
   echo "$info"
 elif [[ -r ${SUSHI_PATH:-/usr/local/share/desktop}/version ]]; then
