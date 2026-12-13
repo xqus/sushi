@@ -1,0 +1,10 @@
+# Packages built from local PKGBUILDs in this directory (not AUR, not packages.txt).
+# One per line; install order does not matter.
+omasnap
+omaview
+gliff
+hyprland-preview-share-picker
+owe
+owe-lockfeed
+# aether: staged only. 5.0.0 needs an `omarchy` command printing >= 4.5.0 (absent on Sushi).
+# aether
