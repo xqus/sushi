@@ -1008,11 +1008,6 @@ configure_region() {
   fi
   # The region's Node and npm mirrors, as an install would have set them.
   PATH="$SUSHI_PATH/bin:$PATH" bash "$SUSHI_PATH/install/config/region.sh" 2>&1 || true
-  # Re-render pacman for the region with the channel this machine installed.
-  channel=$(sed -n 's|^Server = https://pkgs\.sushi\.[a-z]*/\([a-z]*\)/.*|\1|p' "$pacman_conf" | head -1)
-  if [[ -n $channel && -x $SUSHI_PATH/bin/sushi-apply-pacman ]]; then
-    "$SUSHI_PATH/bin/sushi-apply-pacman" "$channel" "${SUSHI_REGION_TARGET:-/}" 2>&1 || true
-  fi
 }
 
 # The install's hardware step found only the UTC placeholder, which names no

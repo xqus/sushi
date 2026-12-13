@@ -20,8 +20,7 @@ region=$1
 environment="$SUSHI_PATH/default/regions/$region/environment.conf"
 
 # sudo remembers a password per terminal and script(1) opens a new one, so
-# start the update's log here, as sushi-channel-set does: the update this
-# hands off to then asks no second time.
+# start the log here, before the first sudo.
 if [[ -z ${SUSHI_UPDATE_LOGGED:-} ]]; then
   if [[ ${SHELL@a} == *x* ]]; then
     printf -v script_command 'export SHELL=%q; ' "$SHELL"
@@ -81,9 +80,3 @@ sushi-refresh-applications
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   hyprctl reload >/dev/null || true
 fi
-
-sushi-refresh-pacman
-# The update runs the migrations and shell restart the refreshed packages need.
-# The switch is done by now, so a failure there gives only the update's advice.
-trap - ERR
-SUSHI_UPDATE_UNATTENDED=0 sushi-update -y

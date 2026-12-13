@@ -49,7 +49,7 @@
 
   // Learn
   "learn.keybindings": {"icon":"","label":"Keybindings","action":"sushi-shell shell summon sushi.menu '{\"mode\":\"keybindings\"}'"},
-  "learn.sushi": {"icon":"","label":"Sushi","action":"sushi-launch-manual"},
+  "learn.arch": {"icon":"","label":"Arch Wiki","action":"sushi-launch-webapp 'https://wiki.archlinux.org/'"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"sushi-launch-webapp 'https://wiki.hypr.land/'"},
   "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"sushi-menu-herdr-keybindings"},
   "learn.community": {"icon":"󰙯","label":"Community","when":"sushi-region-global","action":"sushi-launch-discord-community"},
@@ -184,7 +184,6 @@
   "trigger.share.file": {"icon":"","label":"File","action":"sushi-menu-share file"},
   "trigger.share.folder": {"icon":"","label":"Folder","action":"sushi-menu-share folder"},
   "trigger.share.receive": {"icon":"󰥦","label":"Receive","action":"uwsm-app -- localsend"},
-  "trigger.tests.network-speedtest": {"icon":"󰓅","label":"Network Speed Test","action":"sushi-shell shell summon sushi.speedtest"},
   "trigger.tests.disk-speedtest": {"icon":"󰋊","label":"Disk Speed Test","action":"sushi-shell shell summon sushi.disk-speedtest"},
 
   // Setup
@@ -347,7 +346,6 @@
   "install.ai.cli.ori": {"icon":"","iconFont":"sushi","label":"Ori","disabled":"sushi-pkg-present openrouter-ori","action":"sushi-launch-floating-terminal-with-presentation 'sushi-install-ai-cli ori'"},
   "install.ai.cli.qwen": {"icon":"","iconFont":"sushi","label":"Qwen Code","disabled":"sushi-pkg-present qwen-code","action":"sushi-launch-floating-terminal-with-presentation 'sushi-install-ai-cli qwen'"},
   "install.ai.cli.ollama": {"icon":"","iconFont":"sushi","label":"Ollama","disabled":"sushi-cmd-present ollama","action":"if sushi-cmd-present nvidia-smi; then ollama_pkg=ollama-cuda; elif sushi-cmd-present rocminfo; then ollama_pkg=ollama-rocm; else ollama_pkg=ollama; fi; sushi-install-app Ollama \"$ollama_pkg\""},
-  "install.cli.basecamp": {"icon":"","iconFont":"sushi","label":"Basecamp","disabled":"sushi-pkg-present basecamp-cli","action":"sushi-launch-floating-terminal-with-presentation sushi-install-cli-basecamp"},
   "install.cli.cloudflare": {"icon":"󰅟","label":"Cloudflare","disabled":"sushi-pkg-present cloudflare-cli","action":"sushi-launch-floating-terminal-with-presentation sushi-pkg-add-curated cloudflare-cli"},
   "install.cli.github": {"icon":"","label":"GitHub","disabled":"sushi-pkg-present github-cli","action":"sushi-launch-floating-terminal-with-presentation sushi-pkg-add-curated github-cli"},
   "install.cli.hey": {"icon":"","iconFont":"sushi","label":"HEY","disabled":"sushi-pkg-present hey-cli","action":"sushi-launch-floating-terminal-with-presentation sushi-install-cli-hey"},
@@ -459,7 +457,6 @@
   "remove.ai.cli.ori": {"icon":"","iconFont":"sushi","label":"Ori","when":"sushi-pkg-present openrouter-ori","action":"sushi-launch-floating-terminal-with-presentation 'sushi-remove-ai-cli ori'"},
   "remove.ai.cli.qwen": {"icon":"","iconFont":"sushi","label":"Qwen Code","when":"sushi-pkg-present qwen-code","action":"sushi-launch-floating-terminal-with-presentation 'sushi-remove-ai-cli qwen'"},
   "remove.ai.cli.ollama": {"icon":"","iconFont":"sushi","label":"Ollama","when":"sushi-pkg-present ollama","action":"sushi-launch-floating-terminal-with-presentation sushi-remove-ai-ollama"},
-  "remove.cli.basecamp": {"icon":"","iconFont":"sushi","label":"Basecamp","when":"sushi-pkg-present basecamp-cli","action":"sushi-launch-floating-terminal-with-presentation 'echo \"Removing Basecamp CLI...\"; sushi-pkg-drop basecamp-cli'"},
   "remove.cli.cloudflare": {"icon":"󰅟","label":"Cloudflare","when":"sushi-pkg-present cloudflare-cli","action":"sushi-launch-floating-terminal-with-presentation 'echo \"Removing Cloudflare CLI...\"; sushi-pkg-drop cloudflare-cli'"},
   "remove.cli.github": {"icon":"","label":"GitHub","when":"sushi-pkg-present github-cli","action":"sushi-launch-floating-terminal-with-presentation 'echo \"Removing GitHub CLI...\"; sushi-pkg-drop github-cli'"},
   "remove.cli.hey": {"icon":"","iconFont":"sushi","label":"HEY","when":"sushi-pkg-present hey-cli","action":"sushi-launch-floating-terminal-with-presentation 'echo \"Removing HEY CLI...\"; sushi-pkg-drop hey-cli'"},
@@ -505,7 +502,6 @@
 
   // Update
   "update.sushi": {"icon":"","iconFont":"sushi","label":"Sushi","action":"sushi-launch-floating-terminal-with-presentation sushi-update"},
-  "update.channel": {"icon":"󰔫","label":"Channel"},
   "update.kernel": {"icon":"","label":"Kernel","when":"(( $(sushi-kernel list | wc -l) > 1 ))","provider":"kernels"},
   "update.config": {"icon":"","label":"Config","title":"Reset to default"},
   "update.themes": {"icon":"󰸌","label":"Extra Themes","when":"sushi-theme-extras","action":"sushi-launch-floating-terminal-with-presentation sushi-theme-update"},
@@ -516,10 +512,6 @@
   "update.firmware": {"icon":"","label":"Firmware","action":"sushi-launch-floating-terminal-with-presentation sushi-update-firmware"},
   "update.password": {"icon":"","label":"Password","action":"sushi-launch-floating-terminal-with-presentation 'sushi-drive-password --login'"},
   "update.time": {"icon":"","label":"Time","action":"sushi-launch-floating-terminal-with-presentation sushi-update-time"},
-  "update.channel.stable": {"icon":"🟢","label":"Stable","checked":"[[ \"$(sushi-channel-current)\" == \"stable\" ]]","action":"sushi-launch-floating-terminal-with-presentation 'sushi-channel-set stable'"},
-  "update.channel.rc": {"icon":"🟡","label":"RC","checked":"[[ \"$(sushi-channel-current)\" == \"rc\" ]]","action":"sushi-launch-floating-terminal-with-presentation 'sushi-channel-set rc'"},
-  "update.channel.edge": {"icon":"🟠","label":"Edge","checked":"[[ \"$(sushi-channel-current)\" == \"edge\" ]]","action":"sushi-launch-floating-terminal-with-presentation 'sushi-channel-set edge'"},
-  "update.channel.dev": {"icon":"🔴","label":"Dev","checked":"[[ \"$(sushi-channel-current)\" == \"dev\" ]]","action":"sushi-launch-floating-terminal-with-presentation 'sushi-channel-set dev'"},
   "update.process.browser": {"icon":"󰖟","label":"Browser","action":"sushi-restart-browser"},
   "update.process.hyprsunset": {"icon":"","label":"Hyprsunset","action":"sushi-restart-hyprsunset"},
   "update.process.shell": {"icon":"󰍜","label":"Shell","action":"sushi-restart-shell"},

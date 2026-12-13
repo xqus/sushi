@@ -1,21 +1,9 @@
 #!/bin/bash
 
-# sushi:summary=Reinstall all default Sushi packages from the stable channel, or on Apple Silicon the edge channel
+# sushi:summary=Reinstall all default Sushi packages
 # sushi:requires-sudo=true
 
 set -e
-
-# Reinstall all default Sushi packages from the platform's default channel
-# (stable, or edge on Apple Silicon) and downgrade any packages that are too new.
-
-# Set the package repository to the platform's default channel
-source "$SUSHI_PATH/install/helpers/pacman.sh"
-platform=$(sushi-hw-platform)
-channel=$(sushi_pacman_default_channel "$platform")
-sushi-refresh-pacman "$channel"
-
-# Downgrade any packages to that channel's setup
-sushi-update-pacman -Suu --noconfirm
 
 # Ensure this platform's default packages are installed
 default_packages=$(sushi-pkg-defaults)

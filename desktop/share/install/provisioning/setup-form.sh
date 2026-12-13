@@ -410,11 +410,9 @@ sushi_generate_hostname() {
 # At limit 1, --selected prints that entry even after another one was picked.
 sushi_prompt_timezone() {
   local guess status zones
-  # A preset install media names its timezone; otherwise ask geo.omarchy.org,
-  # Sushi's own lookup of where this network is, and failing that take the
-  # caller's fallback, like the language's capital.
+  # A preset install media names its timezone; otherwise take the caller's
+  # fallback, like the language's capital. No network lookup is made.
   guess=${SUSHI_FORM_TIMEZONE_DEFAULT:-}
-  [[ -n $guess ]] || guess=$(curl -fsS --max-time 5 https://geo.omarchy.org/ 2>/dev/null | jq -r '.timezone // empty' 2>/dev/null) || guess=""
   [[ -n $guess ]] || guess=${SUSHI_FORM_TIMEZONE_FALLBACK:-}
 
   zones=$(timedatectl list-timezones)

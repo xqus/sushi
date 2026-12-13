@@ -1,6 +1,0 @@
-#!/bin/bash
-
-# sushi:summary=Compatibility wrapper for sushi-migrate-notify.
-# sushi:hidden=true
-
-exec sushi-migrate-notify "$@"

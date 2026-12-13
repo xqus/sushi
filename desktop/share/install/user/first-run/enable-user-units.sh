@@ -20,7 +20,6 @@ units=(
   owed.service
   sushi-recover-internal-monitor.service
   sushi-sleep-lock.service
-  sushi-migrate-notify.service
   sushi-boot-notify.service
   sushi-fcitx5.service
   sushi-crash-watch.service

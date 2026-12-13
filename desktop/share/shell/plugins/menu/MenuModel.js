@@ -477,7 +477,6 @@ var GUARD_READERS = [
   "sushi-bar get sushi.clock verticalFormat",
   "sushi-bar position",
   "sushi-boot-backend",
-  "sushi-channel-current",
   "sushi-default-agent",
   "sushi-default-browser",
   "sushi-default-editor",
