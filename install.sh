@@ -12,6 +12,11 @@ run() { echo "+ $*"; "$@"; }
 run sudo "${RS[@]}" desktop/share/ /usr/local/share/desktop/
 run sudo "${RS[@]}" desktop/bin/ /usr/local/bin/
 
+# 1b. Compatibility layer: installed third-party apps (aether, voxtype, owe, ...) still call
+#     omarchy-* commands, read OMARCHY_PATH and ~/.config|.local/state|.cache/omarchy.
+#     compat/commands.txt lists the commands; docs/compat.md says which app needs what.  # rename:keep
+[ -n "${DRY:-}" ] || run sudo compat/install-compat.sh system
+
 # 2. System files: captured layer, then hand-made overlay (wins on conflict).
 run sudo "${RS[@]}" system/root/ /
 run sudo "${RS[@]}" system/overlay/ /
@@ -29,6 +34,9 @@ if [ -z "${DRY:-}" ] && command -v claude >/dev/null; then
   claude plugin marketplace add "$PWD/config/claude/mods" >/dev/null 2>&1 || true
   claude plugin install subagent-sidebar@sushi-mods >/dev/null 2>&1 || true
 fi
+
+# 3c. Old-name links for the user directories (~/.config/omarchy -> sushi etc., see docs/compat.md).  # rename:keep
+[ -n "${DRY:-}" ] || run compat/install-compat.sh user
 
 # 4. Packages (skips the removed upstream packages and anything not in the repos, e.g. AUR).
 if [ -z "${DRY:-}" ] && [ "${PACKAGES:-1}" = 1 ]; then

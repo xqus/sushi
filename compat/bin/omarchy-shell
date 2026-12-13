@@ -1,0 +1,10 @@
+#!/bin/bash
+# Compat shim: installed third-party apps (owed, voxtype, ...) still call
+# "omarchy-shell" and still name first-party shell plugins "omarchy.<x>"
+# (owed: `omarchy-shell shell setPluginEnabled omarchy.background ...`).
+# The shell's own ids are "sushi.<x>" now, so translate and hand over.
+# See docs/compat.md.
+args=()
+for a in "$@"; do args+=("${a//omarchy./sushi.}"); done
+export SUSHI_PATH="${SUSHI_PATH:-${OMARCHY_PATH:-/usr/local/share/desktop}}"
+exec sushi-shell "${args[@]}"

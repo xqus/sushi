@@ -1,0 +1,17 @@
+# Commands that installed third-party apps still call by their old omarchy-* name.
+# One name per line, WITHOUT the prefix: "shell" means omarchy-shell -> sushi-shell.
+# compat/install-compat.sh creates /usr/local/bin/omarchy-<name> (a symlink to
+# sushi-<name>, or a copy of compat/bin/omarchy-<name> when that file exists) and
+# the same names under the tree's bin/ (the apps also call $OMARCHY_PATH/bin/...).
+# Which app calls what is in docs/compat.md. No other omarchy-* name may exist.
+shell
+restart-shell
+reminder
+models
+theme-bg-next
+theme-bg-boot-intro
+launch-editor
+launch-or-focus
+default-agent
+launch-floating-terminal-with-presentation
+install-dictation-voxtype

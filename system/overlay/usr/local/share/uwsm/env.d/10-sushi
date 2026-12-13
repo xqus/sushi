@@ -2,6 +2,9 @@
 
 # UWSM doesn't source /etc/profile.d, so pull the env bootstrap in directly.
 [ -r /usr/local/share/desktop/default/bash/env-bootstrap ] && . /usr/local/share/desktop/default/bash/env-bootstrap
+# Compat: installed third-party apps (aether, voxtype, owe, ...) have the old
+# variable name compiled in. Same value, kept until they are rebuilt (docs/compat.md).
+export OMARCHY_PATH="$SUSHI_PATH"  # rename:keep
 
 # Sushi session defaults. Users can override these in ~/.config/uwsm/default
 # or, preferably, ~/.config/uwsm/env.d/*.
