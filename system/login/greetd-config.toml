@@ -1,0 +1,16 @@
+# greetd: autologin once per boot (the disk is already unlocked by LUKS), plain
+# text login (agreety) after a logout. No graphical greeter.
+[terminal]
+vt = 1
+
+[general]
+service = "sushi-login"
+
+[default_session]
+command = "agreety --cmd '/usr/local/share/desktop/default/splash/login-session'"
+user = "greeter"
+service = "sushi-greeter"
+
+[initial_session]
+command = "/usr/local/share/desktop/default/splash/login-session"
+user = "xqus"
