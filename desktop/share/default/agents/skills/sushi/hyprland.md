@@ -62,7 +62,7 @@ Example - rebinding SUPER+F (which is bound to fullscreen by default):
 o.rebind("SUPER + F", "File manager", { sushi = "files" })
 ```
 
-Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) go away with `sushi remove preinstalls`. To drop only those bindings, uncomment `sushi_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.sushi")` line, or it's read too late); `sushi_default_bindings = false` there drops every Sushi binding.
+Tell the user which action was replaced. Use `hl.unbind(...)` to remove a binding without replacing it. The bindings for preinstalled apps (Obsidian, Signal, Spotify, the HEY and ChatGPT web apps, and so on) are on by default. To drop them, uncomment `sushi_preinstalled_bindings = false` in `~/.config/hypr/hyprland.lua` (above the `require("default.hypr.sushi")` line, or it's read too late); `sushi_default_bindings = false` there drops every Sushi binding.
 
 ## Look and Feel
 

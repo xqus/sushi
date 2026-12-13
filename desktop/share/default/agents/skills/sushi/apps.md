@@ -44,17 +44,11 @@ sushi pkg drop <pkg...>         # Remove packages
 sushi pkg install / pkg remove  # Fuzzy pickers for browsing what to add or remove
 ```
 
-Curated installers set an app up the Sushi way (theme, defaults, launcher), and most have a matching `sushi remove ...`:
+Curated installers set an app up the Sushi way (theme, defaults, launcher):
 
 ```bash
 sushi install browser firefox
 sushi install editor vscode          # Also helix, zed, emacs
-sushi install dev-env ruby           # node, python, go, rust, elixir, ... (via mise)
-sushi install service tailscale      # Also 1password, dropbox, signal, nordvpn, sunshine, ...
-sushi install gaming steam           # Also epic, lutris, heroic, retroarch, geforce-now, xbox-cloud, ...
-sushi install docker dbs             # A database in Docker
-sushi remove preinstalls             # Drop the preinstalled web apps, TUIs and apps, with their hotkeys
-sushi install preinstalls            # Bring them back
 ```
 
-`sushi install --help` and `sushi remove --help` list them all; the menu's Install and Remove sections hold the same.
+`sushi install --help` and `sushi remove --help` list them all.

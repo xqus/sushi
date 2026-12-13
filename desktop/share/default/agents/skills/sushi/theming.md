@@ -60,7 +60,7 @@ sushi font set <name>         # Change the monospace font used everywhere
 sushi font cjk [jp|kr|sc|tc|hk|default]  # Glyph forms for Chinese, Japanese, and Korean text
 ```
 
-`sushi font list` shows installed Nerd Fonts; a new one comes from the menu's Install > Style > Font, or `sushi install font <display-name> <package> <family>`.
+`sushi font list` shows installed Nerd Fonts; a new one is a Nerd Font package added with `sushi pkg add`, then picked from the menu's Appearance > Font.
 
 ## App Icons
 

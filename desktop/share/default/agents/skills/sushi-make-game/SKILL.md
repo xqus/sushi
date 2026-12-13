@@ -135,11 +135,7 @@ Do this once, at the end, not while checking (skip it when `SUSHI_GAME_VIBES_STU
 
 ## Sharing a game
 
-A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `sushi-<name>-game` so it installs as `<name>`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Sushi then installs it from the menu (Install > Gaming > Game Vibes) or with:
-
-```bash
-sushi games vibes install <git-repo-url>
-```
+A game is shared as a git repository with its `index.html` and `icon.svg` at the root, named `sushi-<name>-game`. When the user asks to share one, run `git init` in `~/Games/vibes/<name>`, commit those files, and push to the remote they give. Anyone on Sushi then clones it into `~/Games/vibes/<name>`, where Game Vibes picks it up.
 
 ## three.js and the page
 
