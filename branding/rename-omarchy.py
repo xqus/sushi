@@ -19,7 +19,8 @@ Left alone on purpose (see docs/compat.md):
     VOXTYPE_OMARCHY_*;
   * the compatibility layer itself (compat/, docs/compat.md) and this script;
   * config/claude/mods/ (belongs to another piece of work);
-  * system/capture.sh (historical: lists the removed upstream package names);
+  * system/capture.sh (historical: lists the removed upstream package names) and
+    system/deploy-sushi-rename.sh (one-shot live deployment, talks about the old names);
   * lines carrying the marker `# rename:keep`.
 
 Modes
@@ -62,7 +63,8 @@ ATTRIB = re.compile(r'^(LICENSE|COPYING|NOTICE|AUTHORS|CREDITS|ATTRIBUTION)', re
 # repo paths never touched (content and name)
 SKIP_PREFIX = ('assets/', 'compat/', 'docs/compat.md', 'config/claude/mods/', '.git/')
 SKIP_EXACT = {'README.md', 'LICENSE-omarchy', 'branding/rename-omarchy.py',
-              'system/capture.sh'}   # historical: names the removed upstream packages
+              'system/capture.sh',    # historical: names the removed upstream packages
+              'system/deploy-sushi-rename.sh'}   # one-shot deployment, talks about the old names
 
 def map_name(s):
     return s.replace('OMARCHY', 'SUSHI').replace('Omarchy', 'Sushi').replace('omarchy', 'sushi')
@@ -148,7 +150,8 @@ def merge_font():
     both.  The mark is rescaled to the icon font's 1024 em and shifted so that
     it sits in the same line box as before (brand font: ascent .85, descent .15;
     icon font: ascent 1.0, descent 0).  Idempotent: skipped once the family is
-    already sushi."""
+    already sushi.  The separate brand font file is removed from the repo by the
+    maintainer after the merge (two fonts of one family would shadow each other)."""
     try:
         from fontTools.ttLib import TTFont
         from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -160,14 +163,15 @@ def merge_font():
              if p.endswith('/sushi.ttf') and p != brand_path and
              ('fonts/sushi/' in p)]
     if not icons: return
-    if not os.path.exists(brand_path):
-        print('brand font missing: icon font NOT merged'); return
-    brand = TTFont(brand_path)
-    bg = brand.getBestCmap()[0xE900]
+    brand = bg = None
     for p in icons:
         f = TTFont(p)
         if all(str(n) != 'omarchy' for n in f['name'].names):
             continue
+        if brand is None:
+            if not os.path.exists(brand_path):
+                print('brand font missing: icon font NOT merged'); return
+            brand = TTFont(brand_path); bg = brand.getBestCmap()[0xE900]
         for n in f['name'].names:
             if n.nameID in (1, 3, 4, 6, 16):
                 s = str(n)
