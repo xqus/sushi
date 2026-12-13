@@ -1,0 +1,9 @@
+NAME="sushi"
+PRETTY_NAME="sushi"
+ID=sushi
+ID_LIKE=arch
+BUILD_ID="rolling"
+ANSI_COLOR="38;2;158;206;106"
+HOME_URL="https://github.com/xqus/sushi"
+BUG_REPORT_URL="https://github.com/xqus/sushi/issues"
+LOGO=sushi

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// The Omarchy wordmark from logo.svg, shaded into five horizontal bands from
+// The sushi wordmark from logo.svg, shaded into five horizontal bands from
 // the theme's accent to match the shutdown icon (omarchy-theme-set-splash-icon).
 // Two thirds of the SVG's size puts its 15-unit pixels on a 10px grid (81x19),
 // about the 800px width of Plymouth's logo.png.
@@ -10,10 +10,10 @@ Item {
 
   property color color
 
-  width: 810
-  height: 190
+  width: 750
+  height: 210
 
-  readonly property string wordmarkPath: "M720 120h-15v15h-14.998v14.999l-60.002.001v15.002l90-.002v.002h.002l-.002 89.998h-15v15h-13v15h-17v-89.998h-45v90l-45-.002v-89.998h-14.998v-30h14.998v-15.002h-14.998v-30.001h14.998v-75h15v-14.997h15v-15.002h105.002zm-90-.001h45v-74.997h-45z M105 30.002h15v14.997h15v180.001h-15v15h-15v15.002h-75v-15.002h-15v-15h-15v-180.001h15v-14.997h15v-15.002h75zm-60 194.998h45v-179.998h-45z M300 15h60v15h15v14.999h15v180.001h-15v15h-15v15h-15l-.004-209.998h-44.994v-.002h-.002v210.002h-45v-210h-44.998v179.997h-.002v30.003h-15v-15.002h-15v-15h-14.998v-180.001h14.998v-14.999h15v-15h60v-15h45z M555 225h-15v15h-15v15h-15v-105.001l-44.998.001v105.002h-45.002v-105.002h-15v-30.001h15v-75h15.002v-14.997h15v-15.002h105zm-89.998-105.001h44.998v-74.997h-44.998z M885 75h-15v15h-15v15h-15v-59.998h-45v179.998h45v-59.998h15v14.997h15v15.001h15v30h-15v15h-15v15.002l-105-.002v-210.001h14.998v-14.997h15.002v-15.002h105z M960 119.999h45v-104.999h15v15h15v14.999h15v75.001h15v15h-15v90h-15v15h-15v15h-15v-105h-45v105.002l-45-.002v-105h-30v-15h15v-15.001h15v-75h15v-14.997h15v-15.002h15z M1125 119.999h45v-104.999h15v15h15v15h15v180h-15v15h-15v15.002l-75-.002v-15h-15v-15h-15v-45.001h15v-14.997-.002h30v60h45v-75h-90v-105.001h15v-14.997h15v-15.002h15z"
+  readonly property string wordmarkPath: "M30 0h120v10h-120zM180 0h30v10h-30zM300 0h30v10h-30zM390 0h120v10h-120zM540 0h30v10h-30zM720 0h30v10h-30zM30 10h120v10h-120zM180 10h30v10h-30zM300 10h30v10h-30zM390 10h120v10h-120zM540 10h30v10h-30zM720 10h30v10h-30zM30 20h120v10h-120zM180 20h30v10h-30zM300 20h30v10h-30zM390 20h120v10h-120zM540 20h30v10h-30zM720 20h30v10h-30zM0 30h30v10h-30zM180 30h30v10h-30zM300 30h30v10h-30zM360 30h30v10h-30zM540 30h30v10h-30zM0 40h30v10h-30zM180 40h30v10h-30zM300 40h30v10h-30zM360 40h30v10h-30zM540 40h30v10h-30zM0 50h30v10h-30zM180 50h30v10h-30zM300 50h30v10h-30zM360 50h30v10h-30zM540 50h30v10h-30zM0 60h30v10h-30zM180 60h30v10h-30zM300 60h30v10h-30zM360 60h30v10h-30zM540 60h30v10h-30zM600 60h60v10h-60zM720 60h30v10h-30zM0 70h30v10h-30zM180 70h30v10h-30zM300 70h30v10h-30zM360 70h30v10h-30zM540 70h30v10h-30zM600 70h60v10h-60zM720 70h30v10h-30zM0 80h30v10h-30zM180 80h30v10h-30zM300 80h30v10h-30zM360 80h30v10h-30zM540 80h30v10h-30zM600 80h60v10h-60zM720 80h30v10h-30zM30 90h90v10h-90zM180 90h30v10h-30zM300 90h30v10h-30zM390 90h90v10h-90zM540 90h60v10h-60zM660 90h30v10h-30zM720 90h30v10h-30zM30 100h90v10h-90zM180 100h30v10h-30zM300 100h30v10h-30zM390 100h90v10h-90zM540 100h60v10h-60zM660 100h30v10h-30zM720 100h30v10h-30zM30 110h90v10h-90zM180 110h30v10h-30zM300 110h30v10h-30zM390 110h90v10h-90zM540 110h60v10h-60zM660 110h30v10h-30zM720 110h30v10h-30zM120 120h30v10h-30zM180 120h30v10h-30zM300 120h30v10h-30zM480 120h30v10h-30zM540 120h30v10h-30zM660 120h30v10h-30zM720 120h30v10h-30zM120 130h30v10h-30zM180 130h30v10h-30zM300 130h30v10h-30zM480 130h30v10h-30zM540 130h30v10h-30zM660 130h30v10h-30zM720 130h30v10h-30zM120 140h30v10h-30zM180 140h30v10h-30zM300 140h30v10h-30zM480 140h30v10h-30zM540 140h30v10h-30zM660 140h30v10h-30zM720 140h30v10h-30zM120 150h30v10h-30zM180 150h30v10h-30zM270 150h60v10h-60zM480 150h30v10h-30zM540 150h30v10h-30zM660 150h30v10h-30zM720 150h30v10h-30zM120 160h30v10h-30zM180 160h30v10h-30zM270 160h60v10h-60zM480 160h30v10h-30zM540 160h30v10h-30zM660 160h30v10h-30zM720 160h30v10h-30zM120 170h30v10h-30zM180 170h30v10h-30zM270 170h60v10h-60zM480 170h30v10h-30zM540 170h30v10h-30zM660 170h30v10h-30zM720 170h30v10h-30zM0 180h120v10h-120zM210 180h60v10h-60zM300 180h30v10h-30zM360 180h120v10h-120zM540 180h30v10h-30zM660 180h30v10h-30zM720 180h30v10h-30zM0 190h120v10h-120zM210 190h60v10h-60zM300 190h30v10h-30zM360 190h120v10h-120zM540 190h30v10h-30zM660 190h30v10h-30zM720 190h30v10h-30zM0 200h120v10h-120zM210 200h60v10h-60zM300 200h30v10h-30zM360 200h120v10h-120zM540 200h30v10h-30zM660 200h30v10h-30zM720 200h30v10h-30z"
 
   // Same five-step lightness and saturation curve as omarchy-theme-set-splash-icon,
   // mapped onto the wordmark's 19-row pixel grid (rows 0..4, 5..6, 7..10, 11..13, 14..18).
@@ -23,11 +23,11 @@ Item {
     const s = color.hslSaturation
     const mid = Math.max(0.45, Math.min(0.72, l))
     return [
-      { start: 0, end: 5, color: Qt.hsla(h, s, Math.min(0.92, mid + (1 - mid) * 0.62), 1) },
-      { start: 5, end: 7, color: Qt.hsla(h, s, Math.min(0.84, mid + (1 - mid) * 0.30), 1) },
-      { start: 7, end: 11, color: Qt.hsla(h, s, mid, 1) },
-      { start: 11, end: 14, color: Qt.hsla(h, s * 0.65, Math.max(0.28, mid * 0.66), 1) },
-      { start: 14, end: 19, color: Qt.hsla(h, s * 0.50, Math.max(0.18, mid * 0.38), 1) }
+      { start: 0, end: 6, color: Qt.hsla(h, s, Math.min(0.92, mid + (1 - mid) * 0.62), 1) },
+      { start: 6, end: 8, color: Qt.hsla(h, s, Math.min(0.84, mid + (1 - mid) * 0.30), 1) },
+      { start: 8, end: 12, color: Qt.hsla(h, s, mid, 1) },
+      { start: 12, end: 16, color: Qt.hsla(h, s * 0.65, Math.max(0.28, mid * 0.66), 1) },
+      { start: 16, end: 21, color: Qt.hsla(h, s * 0.50, Math.max(0.18, mid * 0.38), 1) }
     ]
   }
 
@@ -38,9 +38,9 @@ Item {
       required property var modelData
 
       x: 0
-      y: logo.height * modelData.start / 19
+      y: logo.height * modelData.start / 21
       width: logo.width
-      height: logo.height * modelData.end / 19 - y
+      height: logo.height * modelData.end / 21 - y
       clip: true
 
       Shape {
@@ -52,7 +52,7 @@ Item {
           fillColor: modelData.color
           strokeColor: "transparent"
           fillRule: ShapePath.OddEvenFill
-          scale: Qt.size(logo.width / 1215, logo.height / 285)
+          scale: Qt.size(logo.width / 750, logo.height / 210)
 
           PathSvg {
             path: logo.wordmarkPath

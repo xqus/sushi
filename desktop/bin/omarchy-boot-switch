@@ -311,7 +311,7 @@ preflight() {
     else
       note "\"$entry\" won't be in systemd-boot's menu; start it from the firmware's boot menu instead."
     fi
-  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Omarchy|Snapshots|EFI fallback' || true)
+  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Omarchy|sushi|Snapshots|EFI fallback' || true)
 
   check_cmdline
 }

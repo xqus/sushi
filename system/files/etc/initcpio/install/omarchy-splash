@@ -8,7 +8,7 @@
 # ash, as mkinitcpio's own runtime hooks do.
 
 build() {
-  local source=/usr/share/omarchy/default/splash
+  local source=/usr/local/share/desktop/default/splash
   local qt=/usr/lib/qt6 module plugin file script keyboard
   local font=/usr/share/fonts/noto/NotoSansMono-Regular.ttf
   local arrow=/usr/share/icons/Adwaita/cursors/default
