@@ -225,6 +225,23 @@ set_theme_background_link() {
   ln -nsf "$CHOSEN_THEME_BACKGROUND" "$CURRENT_BACKGROUND_LINK"
 }
 
+# --keep-background: the link names a file in the theme directory just replaced.
+# Keep it on the same file name; only when that file is gone fall back to the
+# theme's first background, so the link never dangles.
+keep_theme_background_link() {
+  local target name
+
+  [[ -L $CURRENT_BACKGROUND_LINK ]] || return 0
+  target=$(readlink "$CURRENT_BACKGROUND_LINK")
+  [[ -e $target ]] && return 0
+  name=${target##*/}
+  if [[ ${target%/*} == "$CURRENT_THEME_PATH/backgrounds" && -f $CURRENT_THEME_PATH/backgrounds/$name ]]; then
+    ln -nsf "$CURRENT_THEME_PATH/backgrounds/$name" "$CURRENT_BACKGROUND_LINK"
+  else
+    set_theme_background_link || true
+  fi
+}
+
 set_theme_background() {
   local new_background new_background_snapshot theme_id intro_prepared=false
 
@@ -547,6 +564,7 @@ if [[ $THEME_HEADLESS == "1" ]]; then
   # show Sushi's app icons in the theme's colors.
   sushi-theme-set-icons || true
 elif [[ ${SUSHI_THEME_SKIP_BACKGROUND:-} == "1" ]]; then
+  keep_theme_background_link
   shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
 else
   set_theme_background
