@@ -134,7 +134,6 @@ Panel {
   readonly property string reportLocation:  configuredLocation || locationState.name
   readonly property string reportTempNum:   current ? displayNumber(useImperial ? current.temp_F : current.temp_C) : ""
   readonly property string tempUnit:        "°" + (useImperial ? "F" : "C")
-  readonly property string reportFeels:     current ? formatTemp(useImperial ? current.FeelsLikeF : current.FeelsLikeC) : ""
   readonly property string reportWind:      current ? (useImperial ? (displayNumber(current.windspeedMiles) + " mph") : (displayNumber(current.windspeedKmph) + " km/h")) : ""
   readonly property string reportHumidity:  current ? (displayNumber(current.humidity) + "%") : ""
 
@@ -607,25 +606,6 @@ Panel {
             id: weatherStats
             visible: !!root.current
             spacing: Style.space(36)
-
-            Column {
-              spacing: Style.space(5)
-              Text {
-                text: Commons.I18n.t("weather.feels")
-                textFormat: Text.PlainText
-                color: Qt.darker(root.bar.foreground, 1.5)
-                font.family: root.bar.fontFamily
-                font.pixelSize: Style.font.bodySmall
-                font.letterSpacing: 1
-              }
-              Text {
-                textFormat: Text.PlainText
-                text: root.reportFeels
-                color: root.bar.foreground
-                font.family: root.bar.fontFamily
-                font.pixelSize: Style.font.title
-              }
-            }
 
             Column {
               spacing: Style.space(5)

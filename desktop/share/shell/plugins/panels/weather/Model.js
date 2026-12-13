@@ -200,17 +200,6 @@ function metTimeseries(report) {
   return props && props.timeseries ? props.timeseries : []
 }
 
-// "Feels like": wind chill (Environment Canada formula, the one yr.no style
-// reports use) in cold wind; the air temperature otherwise.
-function feelsLike(tempC, windMs) {
-  var t = Number(tempC)
-  var v = Number(windMs) * 3.6
-  if (isNaN(t) || isNaN(v)) return t
-  if (t > 10 || v <= 4.8) return t
-  var p = Math.pow(v, 0.16)
-  return 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p
-}
-
 function metSymbolOf(data) {
   if (!data) return ""
   var block = data.next_1_hours || data.next_6_hours || data.next_12_hours
@@ -232,13 +221,10 @@ function metCurrentCondition(report, nowMs) {
   if (!d || d.air_temperature === undefined) return null
 
   var windMs = d.wind_speed === undefined ? 0 : d.wind_speed
-  var feels = feelsLike(d.air_temperature, windMs)
   var symbol = metSymbolOf(entry.data)
   return {
     temp_C: roundedTemp(d.air_temperature),
     temp_F: roundedTemp(celsiusToFahrenheit(d.air_temperature)),
-    FeelsLikeC: roundedTemp(feels),
-    FeelsLikeF: roundedTemp(celsiusToFahrenheit(feels)),
     windspeedKmph: roundedTemp(windMs * 3.6),
     windspeedMiles: roundedTemp(windMs * 2.236936),
     humidity: roundedTemp(d.relative_humidity),
@@ -372,7 +358,6 @@ if (typeof module !== "undefined") {
     measurementLocale: measurementLocale,
     shouldUseImperial: shouldUseImperial,
     dayName: dayName,
-    feelsLike: feelsLike,
     metCurrentCondition: metCurrentCondition,
     metForecastDays: metForecastDays,
     currentIcon: currentIcon,
