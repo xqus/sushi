@@ -1,0 +1,4 @@
+{
+  "tooltip.off": "Passwordless sudo is off. Click to request a grant",
+  "tooltip.on": "Passwordless sudo is on. Click to revoke it"
+}

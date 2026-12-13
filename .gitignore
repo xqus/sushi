@@ -1,0 +1,13 @@
+*.log
+*.sock
+*.so
+*.mp4
+*.bak*
+# never commit runtime state, caches, credentials
+state/
+cache/
+.env*
+*token*
+*secret*
+*.key
+*.pem

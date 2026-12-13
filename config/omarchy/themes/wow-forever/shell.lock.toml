@@ -1,0 +1,6 @@
+text             = "#d8d5da"
+placeholder      = "#8a8690"
+text-error       = "#d68a9a"
+border           = "#8a93d1"
+border-active    = "#808cba"
+border-error     = "#bc7180"

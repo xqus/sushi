@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "xqus.sudo-grant",
+  "name": "Sudo Grant",
+  "version": "1.0.0",
+  "author": "xqus",
+  "description": "Always-visible passwordless sudo button: click to request a grant, click again to revoke it",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Sudo Grant", "description": "Request or revoke passwordless sudo", "category": "System", "allowMultiple": false, "defaultSection": "right" }
+}

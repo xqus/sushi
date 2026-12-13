@@ -1,0 +1,13 @@
+# sushi
+
+Self-contained Arch + Hyprland desktop, converted from Omarchy 4.6.0 (Dec 2026).
+No dependency on Omarchy's packages, repo or servers.
+
+- `desktop/share`  frozen desktop tree -> `/usr/local/share/desktop`
+- `desktop/bin`    commands -> `/usr/local/bin`
+- `desktop/systemd-user` user units
+- `config/`        files for `~/.config` (and `bashrc`)
+- `system/`        `/etc` files (`desktop.conf` -> `/etc/omarchy.conf`)
+- `packages.txt`   explicitly installed packages at conversion time
+
+Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
