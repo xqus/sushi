@@ -72,7 +72,10 @@ ans=$(field '.answers|join(",")' <<<"$r")
 if [ "$(field .ok <<<"$r")" != true ]; then fail "AdGuard did not answer the block test query"
 elif [ "$(field .rcode <<<"$r")" = NXDOMAIN ] || [ "$ans" = 0.0.0.0 ] || [ -z "$ans" ]; then pass "AdGuard answers the block response for $BLOCKED_NAME (${ans:-NXDOMAIN})"
 else warn "AdGuard resolved $BLOCKED_NAME to $ans (protection paused or lists still loading)"; fi
-r=$(probe 127.0.0.1 "$AGH_PORT" archlinux.org A)
+for _ in 1 2 3 4 5 6; do   # a cold recursive cache can SERVFAIL the first lookups after (re)start
+    r=$(probe 127.0.0.1 "$AGH_PORT" archlinux.org A)
+    [ "$(field '.answers|length' <<<"$r")" -gt 0 ] && break; sleep 3
+done
 [ "$(field '.answers|length' <<<"$r")" -gt 0 ] && pass "normal domain (archlinux.org) resolves through the filter" || fail "archlinux.org does not resolve: $r"
 
 echo "5. system path (the real bypass test: apps use resolved)"
@@ -82,7 +85,10 @@ if command -v resolvectl >/dev/null; then
     elif [ "${PROT:-true}" = false ]; then warn "protection is paused, so $BLOCKED_NAME was not blocked"
     else fail "system lookup of $BLOCKED_NAME was NOT blocked (bypass?): $(tr '\n' ' ' <<<"$out" | cut -c1-160)"; fi
     resolvectl query --cache=no -4 archlinux.org >/dev/null 2>&1 && pass "system lookup of a normal domain works" || fail "system lookup of archlinux.org failed"
-    leaks=$(resolvectl status 2>/dev/null | awk '/^Link /{l=$0;gsub(/^Link [0-9]+ \(|\)$/,"",l)} /Default Route: yes/{print l}' | grep -vE '^(tailscale|docker|br-|veth|lo$)' || true)
+    for _ in $(seq 20); do   # NetworkManager re-pushes the flag asynchronously after a resolved restart; enforce reapplies within seconds
+        leaks=$(resolvectl status 2>/dev/null | awk '/^Link /{l=$0;gsub(/^Link [0-9]+ \(|\)$/,"",l)} /Default Route: yes/{print l}' | grep -vE '^(tailscale|docker|br-|veth|lo$)' || true)
+        [ -z "$leaks" ] && break; [ $WAIT = 1 ] || break; sleep 2
+    done
     [ -z "$leaks" ] && pass "no link is a DNS default route (nothing bypasses the filter)" || fail "link(s) with Default Route yes: $(tr '\n' ' ' <<<"$leaks"): run sudo sushi-dns-enforce apply"
     cur=$(resolvectl status 2>/dev/null | awk '/^Global/{g=1;next} /^Link /{g=0} g&&/Current DNS Server:/{print $4;exit}')
     case "$cur" in 127.0.0.1*|"") pass "resolved is using the filter (${cur:-no query yet})";; *) warn "resolved is on fail-open server $cur (the watch timer moves it back)";; esac
@@ -98,6 +104,11 @@ if grep -qE '\blan\b' <<<"$doms"; then
         [ "$(field .ok <<<"$r")" = true ] && pass "domain 'lan' is routed to the router resolver on $lnk (it answers)" || warn "router resolver $srv does not answer on $lnk"
     else warn "'lan' routing domain on $lnk but no DNS server"; fi
 else info "no 'lan' domain on any link (not on a DHCP network with that domain): skipped"; fi
+if command -v nmcli >/dev/null; then
+    nmcli networking connectivity check >/dev/null 2>&1 || true
+    c=$(nmcli -g CONNECTIVITY general 2>/dev/null || true)
+    case "$c" in full) pass "NetworkManager connectivity: full";; "") info "NetworkManager connectivity unknown";; *) warn "NetworkManager connectivity is '$c' (its check host must be routable on the link: sudo sushi-dns-enforce apply)";; esac
+fi
 if command -v tailscale >/dev/null && ts=$(tailscale status --json 2>/dev/null) && [ "$(field .BackendState <<<"$ts")" = Running ]; then
     me=$(field '.Self.DNSName' <<<"$ts" | sed 's/\.$//')
     if [ -n "$me" ] && resolvectl query --cache=no "$me" >/dev/null 2>&1; then pass "tailnet name resolves (MagicDNS via tailscale0)"; else warn "tailnet name '$me' did not resolve"; fi

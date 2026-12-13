@@ -52,4 +52,8 @@ if [ -z "${DRY:-}" ]; then
   sudo systemctl daemon-reload; systemctl --user daemon-reload
   sudo limine-update   # rebuild boot images with the splash
 fi
+# 6. Optional: system-wide DNS filter (AdGuard Home + unbound). Off by default; opt in with DNS_FILTER=1.
+if [ -z "${DRY:-}" ] && [ "${DNS_FILTER:-0}" = 1 ]; then
+  system/dns-filter/bin/sushi-dns-install
+fi
 echo "done${DRY:+ (dry run)}"

@@ -36,8 +36,22 @@ set_default_route() { # link yes|no
     resolvectl default-route "$1" "$2" 2>/dev/null || log "could not set default-route $2 on $1"
 }
 
+# NetworkManager's connectivity check resolves its host through resolved *on the link* (ifindex),
+# and with the link's default route off that fails (NoNameServers -> state "limited"). A routing
+# domain for exactly that host on the link fixes it; it makes the check host's parent domain (archlinux.org) unfiltered.
+check_host() {
+    local u
+    u=$(grep -hs '^uri=' /etc/NetworkManager/conf.d/*.conf /usr/lib/NetworkManager/conf.d/*.conf 2>/dev/null | tail -1 | cut -d= -f2-)
+    u=${u#*://}; u=${u%%/*}; u=${u%%:*}
+    u=${u:-ping.archlinux.org}
+    # the check host is a CNAME (ping -> redirect.archlinux.org): route the whole parent domain
+    case "$u" in *.*.*) u=${u#*.} ;; esac
+    echo "$u"
+}
+
 apply() {
-    local l
+    local l h doms
+    h=$(check_host)
     for l in $(links); do
         link_has_dns "$l" || continue
         if link_has_root_domain "$l"; then
@@ -45,6 +59,9 @@ apply() {
             continue
         fi
         set_default_route "$l" no
+        doms=$(resolvectl domain "$l" 2>/dev/null | sed 's/^[^:]*: *//')
+        case " $doms " in *" ~$h "*) ;; *) # shellcheck disable=SC2086
+            resolvectl domain "$l" $doms "~$h" 2>/dev/null || log "could not add routing domain ~$h on $l" ;; esac
     done
 }
 

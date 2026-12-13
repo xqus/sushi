@@ -1,8 +1,6 @@
 # System-wide DNS filter (AdGuard Home + unbound + systemd-resolved)
 
-Status: built and validated offline only (syntax, template rendering, mock API). Nothing here has been
-installed or run against real services yet: `unbound`, `adguardhome`, `shellcheck` and the checkers
-`unbound-checkconf` / `adguardhome --check-config` were not installed when this was written.
+Status: installed and verified on the author machine (2026-12-13); opt-in on a fresh machine with `DNS_FILTER=1 ./install.sh`.
 Everything below that says "verify" is verified by `sushi-dns-check` after the install, not before.
 
 ## Decisions
@@ -90,7 +88,7 @@ bin/sushi-dns-{install,rollback,check,status,pause,profile,enforce,probe}
 tests/run-tests.sh, mock-agh.py, fixtures/*.json   offline tests and mock API for the widget
 ```
 
-Install locations (the repo is the source, nothing is edited in place): `/usr/local/bin/sushi-dns-*`, `/etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf`, `/etc/systemd/system/{adguardhome,unbound}.service.d/10-sushi.conf`, `/etc/systemd/system/sushi-dns-watch.*`, `/etc/NetworkManager/dispatcher.d/90-sushi-dns-filter`, `/etc/unbound/{unbound.conf,root.key,root.hints,unbound.conf.d/}`, `/var/lib/adguardhome/AdGuardHome.yaml` (0600, owner adguardhome), `/var/lib/sushi-dns-filter/` (backups), `~/.config/sushi/dns-filter.env` (0600), optional `~/.config/sushi/dns-allowlist.txt`.
+Install locations (the repo is the source, nothing is edited in place): `/usr/local/bin/sushi-dns-*`, `/etc/systemd/resolved.conf.d/30-sushi-dns-filter.conf`, `/etc/systemd/system/{adguardhome,unbound}.service.d/10-sushi.conf`, `/etc/systemd/system/sushi-dns-watch.*`, `/etc/NetworkManager/dispatcher.d/90-sushi-dns-filter`, `/etc/unbound/{unbound.conf,root.hints,unbound.conf.d/}`, trust anchor `/var/lib/sushi-dns-filter/unbound/root.key`, `/var/lib/adguardhome/AdGuardHome.yaml` (0600, owner adguardhome), `/var/lib/sushi-dns-filter/` (backups), `~/.config/sushi/dns-filter.env` (0600), optional `~/.config/sushi/dns-allowlist.txt`.
 
 ## Lists
 
@@ -135,7 +133,7 @@ Allowlist: `adguardhome/allowlist.txt` is rendered into `user_rules` at first in
 `sushi-dns-install --dry-run` prints the exact list. In order:
 1. `snapper -c root create` (pre-change snapshot);
 2. `pacman -S --needed adguardhome unbound python-bcrypt`;
-3. write `/etc/unbound/{unbound.conf,root.key,root.hints,unbound.conf.d/10-root-hints.conf}` (original unbound.conf backed up in `/var/lib/sushi-dns-filter/`; `unbound-anchor -a /etc/unbound/root.key`);
+3. write `/etc/unbound/{unbound.conf,root.hints,unbound.conf.d/10-root-hints.conf}` (original unbound.conf backed up in `/var/lib/sushi-dns-filter/`; `unbound-anchor -a /var/lib/sushi-dns-filter/unbound/root.key`);
 4. create credentials: `~/.config/sushi/dns-filter.env` (0600, random password; only a bcrypt hash goes into the live `/var/lib/adguardhome/AdGuardHome.yaml`, 0600);
 5. install drop-ins, dispatcher script, watch timer, the scripts in `/usr/local/bin`, `systemctl daemon-reload`, enable `NetworkManager-dispatcher`;
 6. `systemctl enable --now unbound adguardhome`, wait until both answer, **then** activate the resolved drop-in and `systemctl restart systemd-resolved`, `sushi-dns-enforce apply`, enable `sushi-dns-watch.timer`;
@@ -171,7 +169,7 @@ Before step 6's switch nothing changes DNS behaviour, so a failure earlier leave
 - **mDNS / port 5353**: unrelated to this chain; resolved has LLMNR/mDNS off.
 - **Config drift**: AdGuard rewrites its own YAML; the template is applied once. `--reset-config` re-renders (old file backed up).
 - **Schema**: template targets AdGuardHome schema_version 35 (master config structs, 2026-12). If the packaged 1.0.2 differs, AdGuard migrates it on first start; if it refuses, run `adguardhome --check-config` and adjust.
-- **Unverified here**: unbound/AdGuard syntax against the real binaries; resolved's exact failover timing with a dead 127.0.0.1:5300 (the failover test measures it); whether NetworkManager 1.58 re-pushes the default-route flag before or after the dispatcher event (that is why the watch timer exists); `snapper -c root` config name.
+- **Verified on the first install (2026-12-13)**: unbound and AdGuard syntax (schema accepted by AdGuardHome 1.0.2), snapper config `root`, python-bcrypt; resolved failover; NetworkManager does re-push `Default Route: yes` after a resolved restart (enforce loop re-applies within seconds). Fixes found: trust anchor must live in a directory the unbound user can write; `harden-referral-path` breaks TLD DNSKEY validation; NetworkManager's connectivity check resolves per link and needs a routing domain for its host (enforce adds it).
 
 ## Sources
 
