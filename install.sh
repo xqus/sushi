@@ -4,7 +4,8 @@
 # Needs: sudo, rsync, and the packages in packages.txt (see PACKAGES below).
 set -euo pipefail
 cd "$(dirname "$0")"
-RS=(rsync -a --itemize-changes); [ -n "${DRY:-}" ] && RS+=(--dry-run)
+# -rlpt, not -a: never copy the repo checkout's owner/group onto the system.
+RS=(rsync -rlpt --itemize-changes); [ -n "${DRY:-}" ] && RS+=(--dry-run)
 run() { echo "+ $*"; "$@"; }
 
 # 1. Frozen desktop tree and commands.
@@ -14,6 +15,7 @@ run sudo "${RS[@]}" desktop/bin/ /usr/local/bin/
 # 2. System files: captured layer, then hand-made overlay (wins on conflict).
 run sudo "${RS[@]}" system/root/ /
 run sudo "${RS[@]}" system/overlay/ /
+run sudo bash -c 'chown root:root / /usr 2>/dev/null; chmod 0440 /etc/sudoers.d/desktop-* && chmod 0755 /etc/sudoers.d'
 
 # 3. User config. ~/.bashrc is kept apart from ~/.config.
 run "${RS[@]}" --exclude=bashrc config/ "$HOME/.config/"
