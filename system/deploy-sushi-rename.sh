@@ -97,7 +97,7 @@ for g in $old_grant; do
 done
 # its expiry timer (transient, old name): same deadline under the new name
 for t in $(systemctl list-units --all --no-legend 'omarchy-nopasswd-expire-*.timer' | awk '{print $1}'); do
-  at=$(systemctl show "$t" -p TimersCalendar --value | sed -n 's/.*OnCalendar=\(@[0-9]*\).*/\1/p')
+  at=$(systemctl show "$t" -p TimersCalendar --value | sed -n 's/.*OnCalendar=\(.*\) ; next_elapse.*/\1/p')
   nt=$(map "${t%.timer}")
   if [ -n "$at" ]; then
     systemd-run --quiet --collect --on-calendar="$at" --timer-property=AccuracySec=1s --unit="$nt" \
@@ -121,6 +121,20 @@ for f in /etc/sddm.conf.d/99-omarchy-login.conf /etc/sddm.conf.d/autologin.conf 
   rewrite "$f" >/dev/null
 done
 chown root:root /usr/local/lib/desktop/screensaver/* 2>/dev/null || true
+
+# 3d leftovers of the old name that no repo file accounts for: superseded by a new-name file
+# (removed), or renamed with the same mapping. Empty directories go.
+find /usr/local/share/desktop /usr/local/lib /etc /usr/share /usr/lib -xdev -iname '*omarchy*' 2>/dev/null \
+  | grep -v '^/usr/share/voxtype/' | sort -r > "$BK/plan/left-after-delete.txt" || true
+while IFS= read -r p; do
+  [ -e "$p" ] || [ -L "$p" ] || continue
+  if [ -d "$p" ] && [ ! -L "$p" ]; then find "$p" -depth -empty -delete 2>/dev/null || true; continue; fi
+  n=$(dirname "$p")/$(map "$(basename "$p")")
+  if [ -e "$n" ] || [ -L "$n" ]; then rm -f -- "$p"; else rewrite "$p" >/dev/null; fi
+done < "$BK/plan/left-after-delete.txt"
+find /usr/local/share/desktop /etc /usr/share /usr/lib -xdev -iname '*omarchy*' 2>/dev/null | grep -v '^/usr/share/voxtype/' \
+  > "$BK/plan/left-final.txt" || true
+echo "old-named paths left after 3d: $(wc -l < "$BK/plan/left-final.txt")"
 
 # ---- 4. compat layer (system) -------------------------------------------------
 "$REPO/compat/install-compat.sh" system
