@@ -601,9 +601,6 @@
   "install.service.slack": {
     "label": "Slack"
   },
-  "install.service.tailscale": {
-    "label": "Tailscale"
-  },
   "install.service.nordvpn": {
     "label": "NordVPN"
   },
@@ -822,9 +819,6 @@
   },
   "remove.service.dropbox": {
     "label": "Dropbox"
-  },
-  "remove.service.tailscale": {
-    "label": "Tailscale"
   },
   "remove.service.microsoft": {
     "label": "Microsoft"
@@ -1220,17 +1214,11 @@
   "install.ai.cli.ollama": {
     "label": "Ollama"
   },
-  "install.cli.basecamp": {
-    "label": "Basecamp"
-  },
   "install.cli.cloudflare": {
     "label": "Cloudflare"
   },
   "install.cli.github": {
     "label": "GitHub"
-  },
-  "install.cli.hey": {
-    "label": "HEY"
   },
   "install.cli.hunk": {
     "label": "Hunk"
@@ -1400,17 +1388,11 @@
   "remove.ai.cli.ollama": {
     "label": "Ollama"
   },
-  "remove.cli.basecamp": {
-    "label": "Basecamp"
-  },
   "remove.cli.cloudflare": {
     "label": "Cloudflare"
   },
   "remove.cli.github": {
     "label": "GitHub"
-  },
-  "remove.cli.hey": {
-    "label": "HEY"
   },
   "remove.cli.hunk": {
     "label": "Hunk"
