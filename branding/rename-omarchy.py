@@ -29,10 +29,12 @@ Modes
       second run finds nothing to do.
       --only renames   just the `git mv` step (commit it on its own so git sees
                        pure renames), then run again with --only contents
-  rename-omarchy.py --tree DIR [--exclude NAME]... [--dry-run]
+  rename-omarchy.py --tree PATH... [--exclude NAME]... [--names-only] [--dry-run]
       Live mode for files that are not in the repo (user config): the same
-      mapping applied in place with os.rename / os.symlink.  Directory names in
-      --exclude (matched against every path component) are skipped.
+      mapping applied in place with os.rename / os.symlink.  PATH is a directory
+      (walked, symlinks not followed; the directory itself is not renamed) or a
+      single file (rewritten and renamed).  Names in --exclude (matched against
+      every path component; .git is always excluded) are skipped.
 
 The brand glyph is merged into the icon font (see merge_font()): the icon font
 used to be family "omarchy"; after the rename its family is "sushi", so it must
@@ -185,48 +187,60 @@ def merge_font():
         print('icon font merged:', p)
 
 # ------------------------------------------------------------------- tree ----
-def tree_mode(top, excludes, dry):
+def tree_mode(tops, excludes, dry, names_only=False):
+    """In-place rename/rewrite of live files that are not in the repo."""
+    excludes = set(excludes) | {'.git'}
     n = 0
-    for d, dirs, fs in os.walk(top, topdown=False, followlinks=False):
-        parts = set(os.path.relpath(d, top).split(os.sep))
-        if parts & set(excludes):
-            continue
-        for name in fs + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
-            p = os.path.join(d, name)
-            if name in excludes: continue
-            if os.path.islink(p):
-                t = os.readlink(p); nt = map_bytes(t.encode()).decode()
-                if nt != t:
-                    n += 1
-                    if not dry: os.unlink(p); os.symlink(nt, p)
-            elif os.path.isfile(p):
-                try: b = open(p, 'rb').read()
-                except OSError: continue
-                if not is_binary(b):
-                    nb = map_bytes(b)
-                    if nb != b:
-                        n += 1
-                        if not dry:
-                            with open(p, 'r+b') as fh:
-                                fh.seek(0); fh.write(nb); fh.truncate()
-        for name in fs + dirs:
-            if name in excludes: continue
-            nn = map_name(name)
-            if nn != name:
-                src, dst = os.path.join(d, name), os.path.join(d, nn)
-                if os.path.lexists(dst):
-                    print('collision, left in place: %s' % src); continue
+    def rewrite_file(p):
+        nonlocal n
+        if os.path.islink(p):
+            t = os.readlink(p); nt = map_bytes(t.encode()).decode()
+            if nt != t:
                 n += 1
-                if not dry: os.rename(src, dst)
+                if not dry: os.unlink(p); os.symlink(nt, p)
+        elif os.path.isfile(p) and not names_only:
+            try: b = open(p, 'rb').read()
+            except OSError: return
+            if not is_binary(b):
+                nb = map_bytes(b)
+                if nb != b:
+                    n += 1
+                    if not dry:
+                        with open(p, 'r+b') as fh:
+                            fh.seek(0); fh.write(nb); fh.truncate()
+    def rename(d, name):
+        nonlocal n
+        nn = map_name(name)
+        if nn != name:
+            src, dst = os.path.join(d, name), os.path.join(d, nn)
+            if os.path.lexists(dst):
+                print('collision, left in place: %s' % src); return
+            n += 1
+            if not dry: os.rename(src, dst)
+    for top in tops:
+        top = top.rstrip('/') or '/'
+        if os.path.isdir(top) and not os.path.islink(top):
+            for d, dirs, fs in os.walk(top, topdown=False, followlinks=False):
+                if set(os.path.relpath(d, top).split(os.sep)) & excludes:
+                    continue
+                for name in fs + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
+                    if name not in excludes: rewrite_file(os.path.join(d, name))
+                for name in fs + dirs:
+                    if name not in excludes: rename(d, name)
+            # the top itself is renamed by the caller (it may be a link)
+        else:
+            rewrite_file(top)
+            rename(os.path.dirname(top) or '.', os.path.basename(top))
     print('tree changes: %d' % n)
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-    ap.add_argument('--tree'); ap.add_argument('--exclude', action='append', default=[])
+    ap.add_argument('--tree', action='append'); ap.add_argument('--exclude', action='append', default=[])
+    ap.add_argument('--names-only', action='store_true', help='tree mode: rename and fix symlinks, leave contents')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--only', choices=('renames', 'contents'),
                     help='do just the git mv step (commit it) or just the content step')
     a = ap.parse_args()
-    if a.tree: tree_mode(a.tree, a.exclude, a.dry_run)
+    if a.tree: tree_mode(a.tree, a.exclude, a.dry_run, a.names_only)
     else: repo_mode(os.path.abspath(a.root), a.dry_run, a.only)
