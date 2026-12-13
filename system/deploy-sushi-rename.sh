@@ -153,7 +153,11 @@ done < "$BK/enabled-system.before"
 # ---- 6. user files ------------------------------------------------------------
 as_user systemctl --user set-environment SUSHI_PATH=/usr/local/share/desktop
 as_user dbus-update-activation-environment SUSHI_PATH=/usr/local/share/desktop 2>/dev/null || true
-mvdir() { [ -d "$1" ] && [ ! -L "$1" ] && { [ ! -e "$2" ] || { echo "$2 exists" >&2; exit 1; }; as_user mv "$1" "$2"; } || true; }
+mvdir() {  # a new-name dir already created by a script that ran meanwhile is merged in (old files win)
+  [ -d "$1" ] && [ ! -L "$1" ] || return 0
+  if [ -e "$2" ]; then as_user cp -an "$2/." "$1/" && as_user rm -rf "$2"; fi
+  as_user mv "$1" "$2"
+}
 mvdir "$UHOME/.config/omarchy" "$UHOME/.config/sushi"
 mvdir "$UHOME/.local/state/omarchy" "$UHOME/.local/state/sushi"
 mvdir "$UHOME/.cache/omarchy" "$UHOME/.cache/sushi"
