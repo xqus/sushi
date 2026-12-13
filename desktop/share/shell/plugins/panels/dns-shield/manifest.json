@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sushi.dns-shield",
+  "name": "DNS shield",
+  "version": "1.0.0",
+  "author": "Sushi",
+  "license": "MIT",
+  "description": "Status and control of the system DNS filter (AdGuard Home + unbound): blocked counters, hourly chart, top blocked domains, pause, profile switch, list updates and one-click allow.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "DNS shield",
+    "description": "Shield icon with filter state; panel with counters, charts, pause, profile and allow actions.",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "pollIntervalSec": 60,
+      "showPercent": false
+    },
+    "schema": [
+      {
+        "key": "pollIntervalSec",
+        "type": "integer",
+        "label": "Poll interval while idle (seconds)",
+        "min": 10,
+        "max": 3600,
+        "step": 10,
+        "defaultValue": 60
+      },
+      {
+        "key": "showPercent",
+        "type": "boolean",
+        "label": "Show blocked percentage in the bar",
+        "defaultValue": false
+      }
+    ]
+  }
+}

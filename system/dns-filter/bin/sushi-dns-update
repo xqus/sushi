@@ -1,0 +1,9 @@
+#!/bin/bash
+# sushi-dns-update: refresh (re-download) the enabled filter lists now. Used by the sushi.dns-shield widget.
+set -euo pipefail
+ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
+[ -r "$ENV_FILE" ] && [ "$(stat -c %a "$ENV_FILE")" = 600 ] || { echo "credentials file missing or not 0600: $ENV_FILE" >&2; exit 3; }
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+curl -fsS --max-time 60 -K <(printf 'user = "%s:%s"\n' "$SUSHI_DNS_USER" "$SUSHI_DNS_PASS") -H 'Content-Type: application/json' \
+    -X POST -d '{"whitelist":false}' "$SUSHI_DNS_API/control/filtering/refresh" | jq -c '{updated: (.updated // 0)}'

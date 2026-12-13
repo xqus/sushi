@@ -1,0 +1,122 @@
+{
+  "state": "protected",
+  "service_active": true,
+  "protection_enabled": true,
+  "paused_until": null,
+  "pause_remaining_s": 0,
+  "queries_today": 9876,
+  "blocked_today": 1234,
+  "blocked_percent": 12.4,
+  "avg_processing_ms": 12.3,
+  "upstream": {
+    "unbound": true,
+    "filter": true
+  },
+  "lists": [
+    {
+      "id": 1001,
+      "name": "HaGeZi Pro",
+      "rules": 233709,
+      "last_updated": "2026-12-13T07:50:12+01:00",
+      "age_h": 7
+    },
+    {
+      "id": 1002,
+      "name": "HaGeZi Threat Intelligence Feeds (Medium)",
+      "rules": 264208,
+      "last_updated": "2026-12-13T07:50:14+01:00",
+      "age_h": 7
+    },
+    {
+      "id": 1003,
+      "name": "HaGeZi Encrypted DNS/DoH servers (bypass prevention)",
+      "rules": 3592,
+      "last_updated": "2026-12-13T07:50:15+01:00",
+      "age_h": 7
+    }
+  ],
+  "lists_oldest_age_h": 7,
+  "leak": false,
+  "fail_open": false,
+  "list_interval_h": 12,
+  "profile": "custom",
+  "hourly": {
+    "queries": [
+      310,
+      402,
+      388,
+      120,
+      96,
+      80,
+      60,
+      75,
+      140,
+      300,
+      520,
+      610,
+      700,
+      650,
+      580,
+      540,
+      500,
+      480,
+      430,
+      390,
+      350,
+      330,
+      300,
+      295
+    ],
+    "blocked": [
+      40,
+      52,
+      48,
+      15,
+      10,
+      9,
+      6,
+      8,
+      18,
+      38,
+      66,
+      80,
+      91,
+      84,
+      75,
+      70,
+      66,
+      62,
+      55,
+      50,
+      45,
+      42,
+      38,
+      37
+    ]
+  },
+  "top_blocked": [
+    {
+      "domain": "app-measurement.com",
+      "count": 210
+    },
+    {
+      "domain": "ad.ar.doubleclick.net",
+      "count": 97
+    }
+  ],
+  "top_lists": [
+    {
+      "id": 1001,
+      "count": 1,
+      "name": "HaGeZi Pro"
+    }
+  ],
+  "recent_blocks": [
+    {
+      "domain": "app-measurement.com",
+      "time": "2026-12-13T09:14:02.5+01:00",
+      "list": "HaGeZi Pro"
+    }
+  ],
+  "version": "v1.0.2"
+}

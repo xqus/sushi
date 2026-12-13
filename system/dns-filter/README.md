@@ -14,7 +14,7 @@ Everything below that says "verify" is verified by `sushi-dns-check` after the i
 | Default profile | Balanced (Strict is a switchable variant) |
 | AdGuard DNS port | **127.0.0.1:5300**, not 5353: UDP 5353 is already bound on `0.0.0.0` by an mDNS listener on this laptop, so a second socket on 127.0.0.1:5353 would be ambiguous |
 | AdGuard web UI/API | **127.0.0.1:3053**, loopback only, basic auth (3000 is the usual dev-server port) |
-| Old network-panel "DNS provider" row | to be hidden later (not part of this change): two writers for the upstream would fight |
+| Old network-panel "DNS provider" row | hidden (`dnsRowVisible: false` in the network panel): two writers for the upstream would fight |
 
 ## Architecture
 
@@ -127,6 +127,16 @@ Allowlist: `adguardhome/allowlist.txt` is rendered into `user_rules` at first in
 ## Profiles
 
 `sushi-dns-profile balanced|strict|show` flips the enabled lists through `filtering/set_url` and triggers a refresh (no root). `sushi-dns-pause <seconds|off|on>` uses `POST /control/protection {enabled, duration(ms)}`; resolution keeps working while paused. `sushi-dns-status` prints one JSON object (fields: state protected|paused|degraded|off, service_active, protection_enabled, paused_until, pause_remaining_s, queries_today, blocked_today, blocked_percent, avg_processing_ms, upstream{unbound,filter}, lists[{id,name,rules,last_updated,age_h}], lists_oldest_age_h, leak, version); when AdGuard is down it answers `state: off` instead of failing. Real field names follow AdGuard's openapi.yaml; sample payloads are in `tests/fixtures/` and `tests/mock-agh.py` serves them (`python3 tests/mock-agh.py 3999`, basic auth `mock:mock`).
+
+## Widget (`sushi.dns-shield`)
+
+Bar widget + popout in `desktop/share/shell/plugins/panels/dns-shield/` (manifest, `Service.qml`, `Panel.qml`, `Model.js`, `tests/model.test.js`; run `node tests/model.test.js`). Placed next to the network widget in the default `shell.json`; it hides itself when `sushi-dns-status` is missing or there is no credentials file (a machine without the filter).
+
+- Data flow: QML only runs helper scripts (`sushi-dns-status` polled every 60 s idle / 10 s while the panel is open, setting `pollIntervalSec`; actions `sushi-dns-pause`, `sushi-dns-profile`, `sushi-dns-update`, `sushi-dns-allow <domain>`). The scripts read `~/.config/sushi/dns-filter.env` themselves; no credentials, URLs or client addresses reach QML. No extra daemon.
+- Bar states: protected (theme green, shield-check), paused (theme yellow, half shield + minutes left), degraded (yellow toward red, shield-alert: unbound down, fail-open in use, link leak, lists older than 3 days, or AdGuard unreachable while names still resolve), off (red, shield-off). The icon pulses when the blocked counter rises. Tooltip `blocked N / total M (P%)`; setting `showPercent` adds the percentage next to the icon. Middle click: pause 5 min / resume; right click: refresh.
+- Panel: counters, 24 h chart, top 8 blocked domains, blocked-by-list (from the RAM-only query log), pause 5 min / 1 h / turn off, Balanced/Strict (Strict asks for confirmation), filter list ages with "Update now", recent blocks with "Allow", and the resolution path line. Keys: `o` toggle, `p`/`P` pause 5 min/1 h, `u` update lists, `b`/`s` profile, `r` refresh, `esc` close.
+- Privacy: nothing is stored by the widget; recent blocks and top lists come from AdGuard's in-memory log and carry domain, list name and age only.
+- Installed with the DNS filter step (`sushi-dns-install` puts the helpers in `/usr/local/bin`); the plugin ships with the shell tree.
 
 ## Root steps (what the user approves)
 

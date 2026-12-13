@@ -162,7 +162,11 @@ Panel {
   // China offers Alibaba's resolver in place of Cloudflare's and Google's
   // (docs/regions.md); the region comes with the DNS reading.
   property string region: "global"
-  readonly property var dnsProviders: region === "cn" ? ["DHCP", "AliDNS", "Custom"] : ["DHCP", "Cloudflare", "Google", "Custom"]
+  // The DNS provider row is retired while the system DNS filter (sushi-dns-filter,
+  // widget sushi.dns-shield) owns the upstream: `sushi-dns` would write an NM drop-in
+  // that fights it. Flip back to the commented list to restore the row.
+  readonly property bool dnsRowVisible: false
+  readonly property var dnsProviders: dnsRowVisible ? (region === "cn" ? ["DHCP", "AliDNS", "Custom"] : ["DHCP", "Cloudflare", "Google", "Custom"]) : []
   property int dnsIndex: 0
   // ["2.4", "5", ...], or empty when there is nothing to choose between.
   // Wi-Fi only: on Ethernet the band of a secondary radio is not what the
@@ -634,7 +638,7 @@ Panel {
     if (scanWifi === undefined) scanWifi = false
     if (!detailsProc.running) detailsProc.running = true
     if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("") + "; sushi-region"]
+      dnsProc.command = ["bash", "-c", (root.dnsRowVisible ? root.dnsCommand("") : "echo DHCP") + "; sushi-region"]
       dnsProc.running = true
     }
     if (!bandProc.running) {
@@ -1780,12 +1784,14 @@ Panel {
 
       }
 
-      // DNS provider selection.
+      // DNS provider selection (hidden, see dnsRowVisible).
       PanelSeparator {
+        visible: root.dnsRowVisible
         foreground: root.bar.foreground
       }
 
       Column {
+        visible: root.dnsRowVisible
         width: parent.width
         spacing: Style.space(10)
 

@@ -64,6 +64,9 @@
           "id": "sushi.network"
         },
         {
+          "id": "sushi.dns-shield"
+        },
+        {
           "id": "sushi.mv7plus"
         },
         {

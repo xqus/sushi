@@ -22,6 +22,7 @@ QtObject {
     accent: "#cacccc",
     urgent: "#a55555",
     warning: "#c4a35a",
+    success: "#6f9f6a",
     muted: "#707880"
   })
 
@@ -34,6 +35,8 @@ QtObject {
   property color urgent: _paletteDefaults.urgent
   // A caution short of urgent: the theme's yellow.
   property color warning: _paletteDefaults.warning
+  // A healthy state (protected, connected): the theme's green.
+  property color success: _paletteDefaults.success
   property color muted: _paletteDefaults.muted
 
   // Flat dictionary of "section.key" -> raw string from shell.toml.
@@ -155,6 +158,7 @@ QtObject {
     var named = Object.create(null)
     var nextUrgent = _paletteDefaults.urgent
     var nextWarning = _paletteDefaults.warning
+    var nextSuccess = _paletteDefaults.success
     for (var i = 0; i < lines.length; i++) {
       var match = lines[i].match(/^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"(#[0-9A-Fa-f]{6})"|'(#[0-9A-Fa-f]{6})'|(#[0-9A-Fa-f]{6}))(?:\s*(?:#.*)?$)/)
       if (!match) continue
@@ -163,6 +167,7 @@ QtObject {
       named[key] = value
       if (key === "red" || key === "color1") nextUrgent = value
       else if (key === "yellow" || key === "color3") nextWarning = value
+      else if (key === "green" || key === "color2") nextSuccess = value
     }
     // Resolve every stop from this file so a missing key cannot retain a color
     // from the previous theme. Explicit foreground, background, and accent
@@ -175,6 +180,7 @@ QtObject {
     splashAccent = named.splash_accent || accent
     urgent = nextUrgent
     warning = nextWarning
+    success = nextSuccess
     muted = named.muted || named.color8 || foreground
   }
 

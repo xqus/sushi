@@ -31,6 +31,9 @@ out=$(SUSHI_DNS_ENV="$T/env" "$ROOT/bin/sushi-dns-status")
 jq -e '.state=="protected" or .state=="degraded"' <<<"$out" >/dev/null; jq -e '.queries_today==9876 and .blocked_today==1234 and .blocked_percent==12.4 and (.lists|length)==3' <<<"$out" >/dev/null
 ok "status JSON: $(jq -c '{state,queries_today,blocked_today,blocked_percent}' <<<"$out")"
 SUSHI_DNS_ENV="$T/env" "$ROOT/bin/sushi-dns-pause" 300 >/dev/null; ok "pause call accepted by mock"
+SUSHI_DNS_ENV="$T/env" "$ROOT/bin/sushi-dns-allow" example.org >/dev/null; ! SUSHI_DNS_ENV="$T/env" "$ROOT/bin/sushi-dns-allow" 'x;y' 2>/dev/null; ok "allow helper (valid domain ok, junk refused)"
+jq -e '(.hourly.queries|length)==24 and (.top_blocked|length)>=1 and (.recent_blocks[0]|has("client")|not) and (.lists[0].age_h>=0)' <<<"$out" >/dev/null; ok "widget fields present, no client addresses"
+command -v node >/dev/null && { node "$ROOT/../../desktop/share/shell/plugins/panels/dns-shield/tests/model.test.js"; } || echo "skip node tests"
 kill $MOCK; wait $MOCK 2>/dev/null || true; MOCK=
 out=$(SUSHI_DNS_ENV="$T/env" "$ROOT/bin/sushi-dns-status"); jq -e '.state=="off"' <<<"$out" >/dev/null; ok "API down -> state off"
 echo ALL OK

@@ -3,13 +3,19 @@
 # or unreachable the state is "off" (resolution then runs on the fail-open servers).
 # State: protected | paused | degraded | off
 #   degraded = AdGuard up but unbound not answering (fallback DoT in use), lists failed to
-#              update for > 3 days, or a link leaks ordinary queries around the filter.
+#              update for > 3 days, a link leaks ordinary queries around the filter, or
+#              resolved has failed over to the fail-open servers (fail_open).
+# Besides the counters the object carries the panel data of the sushi.dns-shield widget:
+# hourly{queries,blocked}[24], top_blocked[{domain,count}] (8), top_lists[{id,name,count}] and
+# recent_blocks[{domain,time,list}] (both from AdGuard's RAM-only query log; client addresses
+# are never copied out), profile (balanced|strict|custom), list_interval_h, fail_open.
 set -uo pipefail
 ENV_FILE=${SUSHI_DNS_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/sushi/dns-filter.env}
 PROBE="$(dirname "$(readlink -f "$0")")/sushi-dns-probe"
 [ -x "$PROBE" ] || PROBE=$(command -v sushi-dns-probe || true)
 
-off() { jq -cn --arg why "$1" '{state:"off",service_active:false,protection_enabled:false,paused_until:null,pause_remaining_s:0,
+off() { local res=false; timeout 3 getent hosts archlinux.org >/dev/null 2>&1 && res=true
+    jq -cn --arg why "$1" --argjson res "$res" '{state:"off",resolving:$res,service_active:false,protection_enabled:false,paused_until:null,pause_remaining_s:0,
     queries_today:0,blocked_today:0,blocked_percent:0,upstream:{unbound:null,filter:false},lists:[],lists_oldest_age_h:null,leak:null,reason:$why}'; exit 0; }
 
 command -v jq >/dev/null || { echo '{"state":"off","reason":"jq missing"}'; exit 0; }
@@ -22,6 +28,15 @@ active=$(systemctl is-active adguardhome 2>/dev/null || true)
 status=$(api /control/status 2>/dev/null) || off "api unreachable (unit: ${active:-unknown})"
 stats=$(api /control/stats 2>/dev/null || echo '{}')
 filt=$(api /control/filtering/status 2>/dev/null || echo '{}')
+qlog=$(api '/control/querylog?limit=300&response_status=blocked' 2>/dev/null || echo '{}')
+HERE=$(dirname "$(readlink -f "$0")")
+PROFILES=${SUSHI_DNS_PROFILES:-/usr/local/share/sushi-dns-filter/profiles.json}
+[ -r "$PROFILES" ] || PROFILES="$HERE/../adguardhome/profiles.json"
+profiles=$(cat "$PROFILES" 2>/dev/null || echo '{}')
+# resolved's current global server: not the filter = fail-open servers in use
+fail_open=false
+cur=$(resolvectl status 2>/dev/null | awk '/^Global/{g=1;next} /^Link /{g=0} g && /Current DNS Server:/{print $4; exit}')
+[ -n "$cur" ] && [ "${cur%%:*}" != 127.0.0.1 ] && fail_open=true
 
 unbound=null
 if [ -n "$PROBE" ]; then
@@ -32,16 +47,21 @@ leak=false
 if resolvectl status 2>/dev/null | awk '/^Link /{l=$0} /Default Route: yes/{print l}' | grep -vqE 'tailscale|docker|br-|veth|lo\)'; then leak=true; fi
 
 jq -cn --argjson st "$status" --argjson stats "$stats" --argjson f "$filt" \
+    --argjson ql "$qlog" --argjson prof "$profiles" --argjson fo "$fail_open" \
     --argjson unbound "$unbound" --argjson leak "$leak" --arg active "$active" --argjson now "$(date +%s)" '
+  # RFC3339 with fraction and zone offset (fromdateiso8601 only takes Z) -> epoch seconds
+  def ts: sub("\\.[0-9]+";"") | capture("^(?<d>.{19})(?<z>Z|[+-][0-9]{2}:[0-9]{2})$")
+          | ((.d + "Z" | fromdateiso8601)
+             - (if .z == "Z" then 0 else ((if .z[0:1] == "-" then -1 else 1 end) * ((.z[1:3] | tonumber) * 3600 + (.z[4:6] | tonumber) * 60)) end));
   ($st.protection_enabled // false) as $on
   | (($st.protection_disabled_duration // 0) / 1000 | floor) as $rem
   | ($stats.num_dns_queries // 0) as $q
   | ($stats.num_blocked_filtering // 0) as $b
   | [($f.filters // [])[] | select(.enabled) | {id, name, rules: .rules_count, last_updated,
-        age_h: (if .last_updated then (($now - (.last_updated | sub("\\.[0-9]+";"") | fromdateiso8601? // $now)) / 3600 | floor) else null end)}] as $lists
+        age_h: (if .last_updated then ((($now - (.last_updated | ts)) / 3600 | floor) | if . < 0 then 0 else . end) else null end)}] as $lists
   | ([$lists[].age_h | select(. != null)] | max) as $oldest
   | { state: (if $on | not then (if $rem > 0 then "paused" else "off" end)
-              elif ($unbound == false) or $leak or (($oldest // 0) > 72) then "degraded"
+              elif ($unbound == false) or $leak or $fo or (($oldest // 0) > 72) then "degraded"
               else "protected" end),
       service_active: ($active == "active"),
       protection_enabled: $on,
@@ -51,5 +71,20 @@ jq -cn --argjson st "$status" --argjson stats "$stats" --argjson f "$filt" \
       blocked_percent: (if $q > 0 then (($b * 1000 / $q | floor) / 10) else 0 end),
       avg_processing_ms: ((($stats.avg_processing_time // 0) * 1000 * 10 | floor) / 10),
       upstream: { unbound: $unbound, filter: true },
-      lists: $lists, lists_oldest_age_h: $oldest, leak: $leak,
+      lists: $lists, lists_oldest_age_h: $oldest, leak: $leak, fail_open: $fo,
+      list_interval_h: ($f.interval // null),
+      profile: (([$lists[].id] | sort) as $en
+                | if $en == (($prof.balanced // []) | sort) then "balanced"
+                  elif $en == (($prof.strict // []) | sort) then "strict" else "custom" end),
+      hourly: { queries: ($stats.dns_queries // []), blocked: ($stats.blocked_filtering // []) },
+      top_blocked: [($stats.top_blocked_domains // [])[:8][] | to_entries[0] | {domain: .key, count: .value}],
+      top_lists: ([($ql.data // [])[] | select((.reason // "") | startswith("Filtered")) | (.rules[0].filter_list_id // 0)]
+                  | group_by(.) | map({id: .[0], count: length}) | sort_by(-.count)[:5]
+                  | map(. as $g | {id: $g.id, count: $g.count,
+                        name: (([$f.filters[]? | select(.id == $g.id) | .name][0]) // "custom rule")})),
+      recent_blocks: ([($ql.data // [])[] | select((.reason // "") | startswith("Filtered"))
+                       | {domain: .question.name, time, list_id: (.rules[0].filter_list_id // 0)}]
+                      | unique_by(.domain) | sort_by(.time) | reverse | .[:12]
+                      | map(. as $r | {domain: $r.domain, time: $r.time,
+                            list: (([$f.filters[]? | select(.id == $r.list_id) | .name][0]) // "custom rule")})),
       version: ($st.version // null) }'

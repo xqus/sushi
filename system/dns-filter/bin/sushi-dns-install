@@ -176,7 +176,7 @@ put 644 root:root "$SRC/systemd/system/sushi-dns-watch.service" /etc/systemd/sys
 put 644 root:root "$SRC/systemd/system/sushi-dns-watch.timer" /etc/systemd/system/sushi-dns-watch.timer
 put 755 root:root "$SRC/networkmanager/dispatcher.d/90-sushi-dns-filter" /etc/NetworkManager/dispatcher.d/90-sushi-dns-filter
 put 644 root:root "$SRC/adguardhome/profiles.json" "$SHARE/profiles.json"
-for s in sushi-dns-install sushi-dns-rollback sushi-dns-check sushi-dns-pause sushi-dns-status sushi-dns-profile sushi-dns-enforce sushi-dns-probe; do
+for s in sushi-dns-install sushi-dns-rollback sushi-dns-check sushi-dns-pause sushi-dns-status sushi-dns-profile sushi-dns-enforce sushi-dns-probe sushi-dns-allow sushi-dns-update; do
     put 755 root:root "$SRC/bin/$s" "/usr/local/bin/$s"
 done
 run systemctl daemon-reload
