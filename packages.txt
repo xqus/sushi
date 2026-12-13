@@ -63,7 +63,7 @@ gum
 gvfs-mtp
 gvfs-nfs
 gvfs-smb
-herdr
+herdr-bin
 hyprland
 hyprland-guiutils
 hyprland-preview-share-picker
@@ -73,14 +73,12 @@ imagemagick
 inetutils
 inkscape
 inotify-tools
-intel-lpmd
 intel-media-driver
 intel-ucode
 inxi
 jq
 kdenlive
 kernel-modules-hook
-kmscon
 lazydocker
 lazygit
 less
@@ -93,8 +91,6 @@ libva-nvidia-driver
 libvips
 libyaml
 limine
-limine-mkinitcpio-hook
-limine-snapper-sync
 linux
 linux-firmware
 linux-headers
