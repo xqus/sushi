@@ -9,7 +9,6 @@ are the projects' own GitHub release tags, pinned by sha256.
 |---|---|
 | omasnap, omaview, gliff, owe, owe-lockfeed | omacom tags; cargo/cmake/meson builds |
 | hyprland-preview-share-picker | upstream commit pin (WhySoBad) |
-| aether | prebuilt release binary; **do not install 5.0.0 yet** (see below) |
 
 ## Rebuild / update
 
@@ -30,9 +29,6 @@ build-time network use. Do not commit `*.pkg.tar.*`, `src/` or `pkg/` (ignored).
 - omasnap: the upstream `check()` smoke suite fails in this environment, so it
   is built with `--nocheck`.
 - owe: upgrading it runs a pacman hook that `try-restart`s `owed.service`.
-- aether 5.0.0 refuses to start unless an `omarchy` command prints a version
-  >= 4.5.0. Sushi has none, so it stays at 4.33.0 until a shim exists. The AUR
-  `aether` PKGBUILD is the same plus an `aether-install-omarchy-plugins` helper.
 - gliff: keep the remote machines' gliff-server on a matching release (0.5 vs 0.4).
   The shell's remote-session plugin only looks for a running `gliff-server`
   process and its SSH_CONNECTION, so it is unaffected by the version.

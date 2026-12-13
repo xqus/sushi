@@ -3,4 +3,3 @@ src/
 pkg/
 *.tar.gz
 *.log
-aether/aether-linux-*

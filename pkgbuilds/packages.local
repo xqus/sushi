@@ -6,5 +6,3 @@ gliff
 hyprland-preview-share-picker
 owe
 owe-lockfeed
-# aether: staged only. 5.0.0 needs an `omarchy` command printing >= 4.5.0 (absent on Sushi).
-# aether

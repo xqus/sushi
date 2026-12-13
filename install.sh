@@ -12,7 +12,7 @@ run() { echo "+ $*"; "$@"; }
 run sudo "${RS[@]}" desktop/share/ /usr/local/share/desktop/
 run sudo "${RS[@]}" desktop/bin/ /usr/local/bin/
 
-# 1b. Compatibility layer: installed third-party apps (aether, voxtype, owe, ...) still call
+# 1b. Compatibility layer: installed third-party apps (voxtype, owe, ...) still call
 #     omarchy-* commands, read OMARCHY_PATH and ~/.config|.local/state|.cache/omarchy.  # rename:keep
 #     compat/commands.txt lists the commands; docs/compat.md says which app needs what.  # rename:keep
 [ -n "${DRY:-}" ] || run sudo compat/install-compat.sh system

@@ -1,5 +1,4 @@
 7zip
-aether
 alsa-utils
 base
 base-devel

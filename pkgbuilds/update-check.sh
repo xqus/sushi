@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")"
 declare -A repo=(
   [omasnap]=omacom/omasnap [omaview]=omacom/omaview [gliff]=omacom/gliff
-  [owe]=omacom/owe [owe-lockfeed]=omacom/owe [aether]=omacom/aether
+  [owe]=omacom/owe [owe-lockfeed]=omacom/owe
   [hyprland-preview-share-picker]=WhySoBad/hyprland-preview-share-picker
 )
 # Uses gh when logged in (unauthenticated API calls are rate limited), else curl.
