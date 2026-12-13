@@ -15,4 +15,4 @@ Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
 ## Credits
 
 The desktop tree under `desktop/` is derived from [Omarchy](https://github.com/omacom/omarchy)
-(MIT, (c) 37signals). Frozen at 4.6.0 and modified; no longer connected to Omarchy's packages or servers.
+(MIT, (c) 2026 Omacom Foundation; see LICENSE-omarchy). Frozen at 4.6.0 and modified; no longer connected to Omarchy's packages or servers.
