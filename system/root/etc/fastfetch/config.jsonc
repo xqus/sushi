@@ -75,18 +75,6 @@
       "text": "version=$(sushi-version) && echo \"Sushi $version\""
     },
     {
-      "type": "command",
-      "key": "│ ├󰘬",
-      "keyColor": "blue",
-      "text": "sushi-version-branch"
-    },
-    {
-      "type": "command",
-      "key": "│ ├󰔫",
-      "keyColor": "blue",
-      "text": "channel=$(sushi-version-channel); echo \"$channel\""
-    },
-    {
       "type": "title",
       "key": "│ ├󰟀",
       "keyColor": "blue",
@@ -153,7 +141,7 @@
       "type": "command",
       "key": " Update",
       "keyColor": "magenta",
-      "text": "updated=$(sushi-version-pkgs); echo \"$updated\""
+      "text": "t=$(grep ' upgraded ' /var/log/pacman.log | tail -1 | sed -E 's/^\\[([^]]+)\\].*/\\1/'); [ -n \"$t\" ] && date -d \"$t\" '+%a %d %b %Y %H:%M'"
     },
     {
       "type": "custom",

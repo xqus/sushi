@@ -1,28 +1,12 @@
 #!/bin/bash
 
-# sushi:summary=Print the installed Sushi version
+# sushi:summary=Print the Sushi version: repo commit and date, else the shipped version file
 
-sushi_path=${SUSHI_PATH:-/usr/local/share/desktop}
-sushi_path=${sushi_path%/}
-
-if [[ $sushi_path != "/usr/local/share/desktop" ]]; then
-  hash=$(git -C "$sushi_path" rev-parse --short HEAD 2>/dev/null || true)
-
-  if [[ -n $hash ]]; then
-    echo "dev ($hash)"
-  else
-    echo "dev"
-  fi
-
-  exit 0
+repo=${SUSHI_REPO:-$HOME/code/sushi}
+if info=$(git -C "$repo" log -1 --format='%h (%cs)' 2>/dev/null) && [[ -n $info ]]; then
+  echo "$info"
+elif [[ -r ${SUSHI_PATH:-/usr/local/share/desktop}/version ]]; then
+  head -n1 "${SUSHI_PATH:-/usr/local/share/desktop}/version"
+else
+  echo sushi
 fi
-
-# The edge channel installs sushi-dev instead of sushi, so check both.
-for package in sushi-dev sushi; do
-  version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')
-  [[ -n $version ]] && break
-done
-
-[[ -n $version ]] || exit 1
-
-echo "$version"

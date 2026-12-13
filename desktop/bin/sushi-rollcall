@@ -769,7 +769,7 @@ render_text() {
     line("GPU"; (.machine.gpus // []) | join(", ")),
     line("Platform"; .platform),
     line("Kernel"; .kernel),
-    line("Sushi"; if .sushi == "" then "" elif .channel == "" then .sushi else "\(.sushi) (\(.channel))" end),
+    line("Sushi"; .sushi),
     "",
     (.checks[] | "  \(.result | mark) \(.id | . + " " * (14 - length))\(if .result == "skip" then "skipped: " else "" end)\(.detail)"),
     "",
@@ -825,12 +825,11 @@ else
 
   report=$(jq -n \
     --arg sushi "$(sushi-version 2>/dev/null)" \
-    --arg channel "$(sushi-version-channel 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
     --arg platform "$(sushi-hw-platform 2>/dev/null)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
-    '{version: 1, sushi: $sushi, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
+    '{version: 1, sushi: $sushi, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
   report=$(redact <<<"$report")
 
   if [[ $json == "true" ]]; then

@@ -1,7 +1,0 @@
-#!/bin/bash
-
-# sushi:summary=Open the Sushi manual in the current language
-
-# Each language's manual lives on that language's own site (locales.json).
-site=$(jq -r --arg code "$(sushi-language)" '.[$code].site // empty' "$SUSHI_PATH/default/i18n/locales.json")
-exec sushi-launch-webapp "${site:-https://omarchy.org/}manual/"

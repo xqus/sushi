@@ -43,9 +43,8 @@ sushi version
 # Generate the diagnostic log (also written to /tmp/sushi-debug.log)
 sushi-debug --no-sudo --print
 
-# Interactive variant: `sushi-debug` offers to upload the log to
-# logs.omarchy.org (expires after 24h) and prints a shareable URL to
-# include in the issue.
+# Interactive variant: `sushi-debug` offers to view the log or save it in the
+# current directory; attach the saved file to the issue.
 ```
 
 **Capture the problem on screen.** A screenshot or short recording of the bug is often worth more than the description: `sushi capture screenshot region`, or `sushi screenrecord --fullscreen` and `sushi screenrecord --stop-recording`. Keep recordings short and focused on the misbehavior. When the bug or feature is visual, attach the capture with `gh --attach` wherever you file, comment, or open a PR (below).
