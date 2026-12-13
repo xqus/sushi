@@ -7,7 +7,7 @@ No dependency on Omarchy's packages, repo or servers.
 - `desktop/bin`    commands -> `/usr/local/bin`
 - `desktop/systemd-user` user units
 - `config/`        files for `~/.config` (and `bashrc`)
-- `system/`        `/etc` files (`desktop.conf` -> `/etc/omarchy.conf`)
+- `system/root` captured system files, `system/overlay` hand-made ones, `system/capture.sh` regenerates root
 - `packages.txt`   explicitly installed packages at conversion time
 
 Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.

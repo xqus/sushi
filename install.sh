@@ -1,0 +1,39 @@
+#!/bin/bash
+# sushi installer: put the frozen desktop, system files and user config in place.
+# Idempotent. DRY=1 ./install.sh  shows what would change without touching anything.
+# Needs: sudo, rsync, and the packages in packages.txt (see PACKAGES below).
+set -euo pipefail
+cd "$(dirname "$0")"
+RS=(rsync -a --itemize-changes); [ -n "${DRY:-}" ] && RS+=(--dry-run)
+run() { echo "+ $*"; "$@"; }
+
+# 1. Frozen desktop tree and commands.
+run sudo "${RS[@]}" desktop/share/ /usr/local/share/desktop/
+run sudo "${RS[@]}" desktop/bin/ /usr/local/bin/
+
+# 2. System files: captured layer, then hand-made overlay (wins on conflict).
+run sudo "${RS[@]}" system/root/ /
+run sudo "${RS[@]}" system/overlay/ /
+
+# 3. User config. ~/.bashrc is kept apart from ~/.config.
+run "${RS[@]}" --exclude=bashrc config/ "$HOME/.config/"
+if [ -z "${DRY:-}" ]; then
+  [ -e "$HOME/.bashrc" ] && cp -n "$HOME/.bashrc" "$HOME/.bashrc.pre-sushi"
+  cp config/bashrc "$HOME/.bashrc"
+fi
+
+# 4. Packages (skips Omarchy's own and anything not in the repos, e.g. AUR).
+if [ -z "${DRY:-}" ] && [ "${PACKAGES:-1}" = 1 ]; then
+  grep -vE '^(omarchy|linux-omarchy|systemd-boot-omarchy)' packages.txt | sort -u > /tmp/sushi-pkgs
+  pacman -Slq | sort -u | comm -12 - /tmp/sushi-pkgs | sudo pacman -S --needed -
+  echo "Not in the repos (install by hand / from AUR):"; pacman -Slq | sort -u | comm -13 - /tmp/sushi-pkgs
+fi
+
+# 5. Activate.
+if [ -z "${DRY:-}" ]; then
+  sudo fc-cache -f /usr/local/share/fonts
+  sudo plymouth-set-default-theme sushi
+  sudo systemctl daemon-reload; systemctl --user daemon-reload
+  sudo limine-update   # rebuild boot images with the splash
+fi
+echo "done${DRY:+ (dry run)}"
