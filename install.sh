@@ -24,6 +24,12 @@ if [ -z "${DRY:-}" ]; then
   cp config/bashrc "$HOME/.bashrc"
 fi
 
+# 3b. Claude Code mods (local marketplace read in place; no-op without the claude CLI).
+if [ -z "${DRY:-}" ] && command -v claude >/dev/null; then
+  claude plugin marketplace add "$PWD/config/claude/mods" >/dev/null 2>&1 || true
+  claude plugin install subagent-sidebar@sushi-mods >/dev/null 2>&1 || true
+fi
+
 # 4. Packages (skips Omarchy's own and anything not in the repos, e.g. AUR).
 if [ -z "${DRY:-}" ] && [ "${PACKAGES:-1}" = 1 ]; then
   grep -vE '^(omarchy|linux-omarchy|systemd-boot-omarchy)' packages.txt | sort -u > /tmp/sushi-pkgs

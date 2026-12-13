@@ -1,0 +1,1 @@
+{ "name": "sushi-mods", "owner": { "name": "sushi" }, "plugins": [ { "name": "subagent-sidebar", "source": "./subagent-sidebar", "description": "Sidebar of running subagents" } ] }

@@ -1,0 +1,1 @@
+{ "name": "subagent-sidebar", "version": "0.1.0", "description": "Right-hand pane listing running subagents with live elapsed time, plus the last few finished.", "types": "./types/index.d.ts" }
