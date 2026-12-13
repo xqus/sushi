@@ -1,0 +1,11 @@
+greetd
+greetd-agreety
+sway
+wlroots0.20
+libliftoff
+plymouth
+gum
+snapper
+limine-snapper-sync
+limine-mkinitcpio-hook
+neovim
