@@ -100,7 +100,7 @@ linux
 linux-firmware
 linux-headers
 llvm
-localsend
+localsend-bin
 lua51
 luarocks
 man-db
@@ -135,7 +135,7 @@ pcmanfm-qt
 php
 php-gd
 php-sqlite
-pi-coding-agent
+pi-coding-agent-bin
 pinta
 pipewire
 pipewire-alsa
