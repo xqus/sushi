@@ -1,0 +1,10 @@
+# Yazi. Colors come from theme.toml, generated for the current Sushi theme.
+# Keymap stays at Yazi's defaults.
+
+[mgr]
+# Parent, current and preview, as the file manager's column view had them.
+ratio = [1, 4, 3]
+sort_by = "natural"
+sort_dir_first = true
+show_hidden = false
+show_symlink = true

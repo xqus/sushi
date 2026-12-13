@@ -1,5 +1,6 @@
 #!/bin/bash
 
-# sushi:summary=Launch Files
+# sushi:summary=Launch Files (Yazi in the default terminal)
+# sushi:args=[path]
 
-exec setsid uwsm-app -- folio
+exec setsid sushi-launch-tui --app-id=org.sushi.files --title=Files yazi "$@"

@@ -2,4 +2,4 @@
 
 # sushi:summary=Launch Files in the active terminal's current directory
 
-exec setsid uwsm-app -- folio "$(sushi-cmd-terminal-cwd)"
+exec setsid sushi-launch-tui --app-id=org.sushi.files --title=Files yazi "$(sushi-cmd-terminal-cwd)"

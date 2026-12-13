@@ -1,3 +1,4 @@
+7zip
 aether
 alsa-utils
 asdcontrol
@@ -13,6 +14,7 @@ brave-origin-bin
 brightnessctl
 btop
 btrfs-progs
+chafa
 chromium
 clang
 claude-code
@@ -48,7 +50,6 @@ fcitx5-qt
 fd
 ffmpegthumbnailer
 flowtunes
-folio
 foot
 fzf
 ghostscript
@@ -109,6 +110,7 @@ lua51
 luarocks
 man-db
 mariadb-libs
+mediainfo
 minecraft-launcher
 mise-bin
 mkinitcpio
@@ -138,6 +140,7 @@ owe-lockfeed
 pacman-contrib
 pamixer
 papers
+pcmanfm-qt
 php
 php-gd
 php-sqlite
@@ -161,6 +164,7 @@ qt6-imageformats
 qtengine
 quickshell
 reflector
+resvg
 ripgrep
 rtkit
 ruby
@@ -214,6 +218,7 @@ xdg-user-dirs
 xorg-xsetroot
 xournalpp
 yay
+yazi
 yt-dlp
 zbar
 zoxide

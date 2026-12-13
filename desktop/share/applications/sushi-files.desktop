@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Files
+Comment=Browse files with Yazi
+Exec=sushi-launch-files
+Icon=system-file-manager
+Terminal=false
+Type=Application
+Categories=System;FileManager;
+StartupWMClass=org.sushi.files
