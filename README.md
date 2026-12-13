@@ -12,7 +12,7 @@ No dependency on Omarchy's packages, repo or servers.
 - `system/root` captured system files, `system/overlay` hand-made ones, `system/capture.sh` regenerates root
 - `packages.txt`   explicitly installed packages at conversion time
 
-Status: work in progress. Theme: tokyo-night. Rules: no secrets in this repo.
+Status: work in progress. Theme: sushi (the default, derived from tokyo-night). Rules: no secrets in this repo.
 
 ## Themes
 
@@ -34,7 +34,7 @@ It works on both light and dark backgrounds.
 - `assets/logo/sushi-lockup.svg`  icon + wordmark
 - `assets/logo/sushi-mark.svg`    icon only
 - `assets/logo/png/`              PNG exports: icon at 16–1024 px, wordmark at 128/256/512 px high
-- Tokyo Night wallpapers with the logo: `desktop/share/themes/tokyo-night/backgrounds/2-sushi-logo.webp` (flat), `1-sushi-alley.webp` and `0-sushi-blossom.webp` (default) (illustrated, generated with Higgsfield), plus the same two scenes without the logo: `3-alley.webp` and `4-blossom.webp`
+- Sushi (default theme, same palette as Tokyo Night) wallpapers with the logo: `desktop/share/themes/sushi/backgrounds/2-sushi-logo.webp` (flat), `1-sushi-alley.webp` and `0-sushi-blossom.webp` (default; also kept in `themes/tokyo-night/backgrounds/`) (illustrated, generated with Higgsfield), plus the same two scenes without the logo: `3-alley.webp` and `4-blossom.webp`
 - `assets/logo/concepts/`         the other four concepts that were considered
 
 ## Credits

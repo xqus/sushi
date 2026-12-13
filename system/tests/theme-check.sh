@@ -19,4 +19,7 @@ t 1 "unknown theme fails" sushi-theme-check no-such-theme-xyz
 HOME="$tmp" t 0 "theme new --from copies and validates" sushi-theme-new smoke --from tokyo-night
 [[ -f $tmp/.config/sushi/themes/smoke/colors.toml ]] && echo "ok   scaffold has colors.toml" || { echo "FAIL scaffold colors.toml"; fail=1; }
 HOME="$tmp" t 1 "theme new refuses an existing name" sushi-theme-new smoke --from tokyo-night
+t 0 "sushi passes" sushi-theme-check sushi
+[[ $(sushi-theme-default) == "Sushi" ]] && echo "ok   sushi is the default theme" || { echo "FAIL default theme is not sushi"; fail=1; }
+cmp -s "$SUSHI_PATH/themes/sushi/colors.toml" "$good" && echo "ok   sushi palette equals tokyo-night" || { echo "FAIL sushi palette differs from tokyo-night"; fail=1; }
 exit $fail

@@ -18,6 +18,10 @@ sushi theme new <name> [--from <theme>] [--palette <file>] [--switch]  # scaffol
 sushi theme check <name|colors.toml>  # validate a palette against every template
 ```
 
+The default theme is `sushi` (a copy of `tokyo-night`'s palette under its own name,
+with the sushi wallpapers). A new install starts on the theme `sushi-theme-default`
+prints: the region's choice in `default/regions/<region>/theme`.
+
 `sushi theme switch` with no arguments opens an fzf list (gum or a numbered list
 as fallbacks) with a truecolor swatch per theme and the current one marked `*`.
 `--keep-background` (also `sushi-theme-set --keep-background` or
