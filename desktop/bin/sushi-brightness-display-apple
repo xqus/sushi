@@ -11,6 +11,10 @@ device_cache=""
 if [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
   device_cache="$XDG_RUNTIME_DIR/sushi-brightness-display-apple.device"
 fi
+if ! command -v asdcontrol >/dev/null 2>&1; then
+  echo "asdcontrol is not installed; skipping Apple display brightness" >&2
+  exit 0
+fi
 no_osd=0
 if [[ ${1:-} == "--no-osd" ]]; then
   no_osd=1

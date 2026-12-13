@@ -497,6 +497,8 @@ greeter_screen() {
     #
     # kmscon draws 256-colour codes as xterm's own colours, not the palette's,
     # and draws 24-bit ones as given: there the stops are the palette's colours.
+    # ttfx is optional: without it the static logo simply stays.
+    command -v ttfx >/dev/null 2>&1 || return 0
     local stops=("${BRAND_SHIMMER[@]}" "$BRAND_LOGO_COLOR") indexed=(--xterm-colors) i
     if [[ ${SUSHI_KMSCON:-} == 1 ]]; then
       indexed=()
