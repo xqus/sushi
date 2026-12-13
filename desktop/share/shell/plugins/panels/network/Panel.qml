@@ -189,7 +189,9 @@ Panel {
   readonly property string dnsEffective: pendingDnsProvider !== "" ? pendingDnsProvider : dnsProvider
   // The speed test needs an interface to test, so its hero action only
   // appears once there is one.
-  readonly property bool canRunSpeedTest: !!info.iface
+  // Off: the bundled speed test client only talks to a speed.omarchy.org default,
+  // so the button stays hidden unless a server of our own is configured.
+  readonly property bool canRunSpeedTest: false
   property int bandIndex: 0
   // The band section has up to two cursor rows: the Automatic switch on the
   // header line, then the pills. Same shape as wifiActionFocused.
