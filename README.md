@@ -22,7 +22,7 @@ It works on both light and dark backgrounds.
 - `assets/logo/sushi-lockup.svg`  icon + wordmark
 - `assets/logo/sushi-mark.svg`    icon only
 - `assets/logo/png/`              PNG exports: icon at 16–1024 px, wordmark at 128/256/512 px high
-- Tokyo Night wallpapers with the logo: `desktop/share/themes/tokyo-night/backgrounds/2-sushi-logo.webp` (flat), `1-sushi-alley.webp` and `0-sushi-blossom.webp` (default) (illustrated, generated with Higgsfield)
+- Tokyo Night wallpapers with the logo: `desktop/share/themes/tokyo-night/backgrounds/2-sushi-logo.webp` (flat), `1-sushi-alley.webp` and `0-sushi-blossom.webp` (default) (illustrated, generated with Higgsfield), plus the same two scenes without the logo: `3-alley.webp` and `4-blossom.webp`
 - `assets/logo/concepts/`         the other four concepts that were considered
 
 ## Credits
