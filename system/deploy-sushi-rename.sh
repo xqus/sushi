@@ -168,7 +168,13 @@ as_user python3 -I "$RENAME" --tree "$cfg/sushi" "$cfg/alacritty" "$cfg/fcitx5" 
   "$cfg/herdr" "$cfg/hypr" "$cfg/hyprland-mimeapps.list" "$cfg/hyprland-preview-share-picker" "$cfg/kitty" \
   "$cfg/mimeapps.list" "$cfg/tmux" "$cfg/qtengine" "$cfg/cliamp/config.toml" "$cfg/systemd" \
   "$UHOME/.local/share/applications" "$UHOME/.bashrc"
-as_user python3 -I "$RENAME" --names-only --tree "$UHOME/.local/state/sushi" "$UHOME/.local/share/fcitx5/themes"
+# state: generated wrappers/themes are rewritten (agent-accounts/bin/claude called omarchy-agent-account-exec),
+# user data (clipboard, notifications, protondrive state, migration markers) only gets new names
+as_user python3 -I "$RENAME" --tree "$UHOME/.local/state/sushi" --exclude clipboard-images --exclude notifications \
+  --exclude protondrive-sync --exclude migrations --exclude done --exclude clipboard-history.json
+as_user python3 -I "$RENAME" --names-only --tree "$UHOME/.local/share/fcitx5/themes"
+# stale untracked copy of units next to the tree
+python3 -I "$RENAME" --tree /usr/local/share/desktop-extra; chown -R root:root /usr/local/share/desktop-extra
 # browser native-messaging hosts: new com.sushi.* next to the old com.omarchy.* names (installed extensions may
 # still ask for com.omarchy.*), both pointing at the renamed host scripts
 for f in "$cfg"/*/NativeMessagingHosts/com.omarchy.*.json "$cfg"/BraveSoftware/*/NativeMessagingHosts/com.omarchy.*.json; do
