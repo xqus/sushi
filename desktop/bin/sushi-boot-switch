@@ -935,6 +935,8 @@ run_preflight() {
 # going: in the queue of the user who asked for it, through sudo too.
 queue_report() {
   local as_user=()
+  # The Secure Boot setup that showed this report is gone; nothing to reopen.
+  command -v sushi-setup-security-secure-boot-resume >/dev/null 2>&1 || return 0
   [[ -z ${SUDO_USER:-} ]] || as_user=(runuser -u "$SUDO_USER" --)
   "${as_user[@]}" sushi-provision-next-boot add sushi-setup-security-secure-boot-resume
 }

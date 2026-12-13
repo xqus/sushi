@@ -1054,7 +1054,7 @@ main() {
     fail "$(sushi-i18n reset.restorePending)"
   fi
   if [[ $(boot_state secure_boot) == "enabled" ]]; then
-    fail "Sushi Secure Boot is enabled. Disable Secure Boot in firmware and run sushi-boot-secure disable before factory resetting."
+    fail "Secure Boot is enabled. Disable Secure Boot in firmware before factory resetting."
   fi
 
   sushi-cmd-present btrfs || { echo "Error: btrfs-progs is required" >&2; exit 1; }

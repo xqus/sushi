@@ -232,7 +232,6 @@
   "setup.security.sudoless-docker": {"icon":"󰡨","label":"Sudoless Docker","when":"sushi-sudo-docker --configured","action":"sushi-launch-floating-terminal-with-presentation sushi-setup-security-sudoless-docker"},
   "setup.security.passwordless-sudo": {"icon":"󰟵","label":"Passwordless Sudo","action":"sushi-launch-floating-terminal-with-presentation sushi-sudo-passwordless"},
   "setup.security.passwordless-login": {"icon":"","label":"Passwordless Login","action":"sushi-launch-floating-terminal-with-presentation sushi-setup-security-passwordless-login"},
-  "setup.security.secure-boot": {"icon":"󰒃","label":"Secure Boot","when":"sushi-pkg-present sushi-boot-secure && { [[ $(sushi-boot-backend) == \"systemd-boot\" ]] || sushi-boot-switch --available; }","action":"sushi-launch-floating-terminal-with-presentation sushi-setup-security-secure-boot"},
   "setup.config.hyprland": {"icon":"","label":"Hyprland","action":"sushi-launch-editor \"$HOME/.config/hypr/hyprland.lua\""},
   "setup.config.hyprsunset": {"icon":"","label":"Hyprsunset","action":"sushi-launch-editor ~/.config/hypr/hyprsunset.conf && sushi-restart-hyprsunset"},
   "setup.config.xcompose": {"icon":"󰞅","label":"XCompose","action":"sushi-launch-editor ~/.XCompose && sushi-restart-xcompose"},

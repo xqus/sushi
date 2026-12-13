@@ -1,3 +1,2 @@
 # Base packages with no aarch64 build in any repository Sushi configures.
 # sushi-pkg-defaults leaves them out of every aarch64 platform's set.
-sushi-boot-secure
