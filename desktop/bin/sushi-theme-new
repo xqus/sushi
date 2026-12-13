@@ -1,0 +1,98 @@
+#!/bin/bash
+
+# sushi:summary=Scaffold a new theme in ~/.config/sushi/themes from an existing one
+# sushi:args=<name> [--from <theme>] [--palette <colors.toml>] [--switch]
+# sushi:examples=sushi theme new mytheme --from tokyo-night | sushi theme new mytheme --palette ~/palette.toml --switch
+
+# Copies a colors.toml (from --palette, else --from, else the current theme),
+# links the source theme's backgrounds (no image is downloaded or drawn),
+# validates the result with sushi-theme-check, and optionally switches to it.
+# Edit ~/.config/sushi/themes/<name>/colors.toml, then `sushi theme switch <name>`.
+
+USER_THEMES_PATH="$HOME/.config/sushi/themes"
+
+usage() {
+  echo "Usage: sushi-theme-new <name> [--from <theme>] [--palette <colors.toml>] [--switch]"
+}
+
+NAME=""
+FROM=""
+PALETTE=""
+SWITCH=false
+while (( $# > 0 )); do
+  case "$1" in
+    --from) FROM="${2:-}"; shift ;;
+    --palette) PALETTE="${2:-}"; shift ;;
+    --switch) SWITCH=true ;;
+    -h | --help) usage; exit 0 ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
+    *) [[ -z $NAME ]] && NAME="$1" || { usage >&2; exit 1; } ;;
+  esac
+  shift
+done
+
+if [[ -z $NAME ]]; then
+  usage >&2
+  exit 1
+fi
+
+# The name becomes a directory the rest of Sushi passes around by name.
+if ! (LC_ALL=C; [[ $NAME =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]); then
+  echo "Error: '$NAME' is not a usable theme name (lowercase letters, digits, - _ . +)." >&2
+  exit 1
+fi
+if [[ -d $USER_THEMES_PATH/$NAME || -L $USER_THEMES_PATH/$NAME || -d $SUSHI_PATH/themes/$NAME ]]; then
+  echo "Error: a theme called '$NAME' already exists." >&2
+  exit 1
+fi
+
+source_colors=""
+source_dirs=()
+if [[ -n $PALETTE ]]; then
+  [[ -f $PALETTE ]] || { echo "Error: palette file not found: $PALETTE" >&2; exit 1; }
+  source_colors="$PALETTE"
+else
+  if [[ -z $FROM ]]; then
+    FROM=$(cat "$HOME/.local/state/sushi/current/theme.name" 2>/dev/null || true)
+    [[ -n $FROM ]] || { echo "Error: no current theme; pass --from <theme> or --palette <file>." >&2; exit 1; }
+  fi
+  FROM_FOLDER="${FROM,,}"; FROM_FOLDER="${FROM_FOLDER// /-}"
+  [[ -d $USER_THEMES_PATH/$FROM || -d $SUSHI_PATH/themes/$FROM ]] && FROM_FOLDER="$FROM"
+  for dir in "$USER_THEMES_PATH/$FROM_FOLDER" "$SUSHI_PATH/themes/$FROM_FOLDER"; do
+    [[ -d $dir ]] || continue
+    source_dirs+=("$dir")
+    [[ -z $source_colors && -f $dir/colors.toml ]] && source_colors="$dir/colors.toml"
+  done
+  [[ -n $source_colors ]] || { echo "Error: theme '$FROM' not found or has no colors.toml." >&2; exit 1; }
+fi
+
+dest="$USER_THEMES_PATH/$NAME"
+mkdir -p "$dest/backgrounds"
+cp "$source_colors" "$dest/colors.toml"
+
+# Link the source theme's backgrounds, so the wallpaper keeps working while the
+# new palette is being tuned; replace the links with your own images any time.
+linked=0
+for dir in "${source_dirs[@]}"; do
+  for image in "$dir"/backgrounds/*; do
+    [[ -f $image && ! -e $dest/backgrounds/${image##*/} ]] || continue
+    ln -s "$(readlink -f "$image")" "$dest/backgrounds/${image##*/}"
+    linked=$((linked + 1))
+  done
+done
+
+echo "Created $dest"
+echo "  colors.toml  <- $source_colors"
+echo "  backgrounds/ ${linked} linked from ${FROM:-the source theme} (never downloaded or drawn)"
+
+if sushi-theme-check "$dest/colors.toml"; then
+  :
+else
+  echo "Fix the problems above in $dest/colors.toml; 'sushi theme check $NAME' re-checks it." >&2
+  exit 1
+fi
+
+if [[ $SWITCH == true ]]; then
+  exec sushi-theme-switch "$NAME" --keep-background
+fi
+echo "Edit the palette, then: sushi theme switch $NAME"

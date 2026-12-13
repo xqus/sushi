@@ -1,0 +1,170 @@
+#!/bin/bash
+
+# sushi:summary=Switch theme from a terminal: pick from a list, by name, or next/previous
+# sushi:args=[<name> | --next | --prev | --list] [--keep-background] [--force]
+# sushi:examples=sushi theme switch | sushi theme switch tokyo-night --keep-background | sushi theme switch --next
+
+# Works offline. Themes come from sushi-theme-list (built-in and
+# ~/.config/sushi/themes); the switch itself is sushi-theme-set.
+
+CURRENT_NAME_PATH="$HOME/.local/state/sushi/current/theme.name"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/sushi/current/background"
+USER_THEMES_PATH="$HOME/.config/sushi/themes"
+
+usage() {
+  cat <<USAGE
+Usage: sushi-theme-switch [<name> | --next | --prev | --list] [--keep-background] [--force]
+
+  (no args)          pick a theme from a list with colour swatches (fzf, gum, or a numbered list)
+  <name>             switch to a theme ("Tokyo Night" and "tokyo-night" both work)
+  --next / --prev    cycle through the available themes
+  --list             print the themes with swatches, the current one marked *
+  --keep-background  keep the current wallpaper instead of cycling to the theme's next one
+  --force            switch even when sushi-theme-check fails
+USAGE
+}
+
+ACTION="pick"
+TARGET=""
+KEEP=false
+FORCE=false
+while (( $# > 0 )); do
+  case "$1" in
+    --next) ACTION="next" ;;
+    --prev) ACTION="prev" ;;
+    --list) ACTION="list" ;;
+    --keep-background | --keep) KEEP=true ;;
+    --force) FORCE=true ;;
+    -h | --help) usage; exit 0 ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
+    *) TARGET="$1"; ACTION="name" ;;
+  esac
+  shift
+done
+
+current=$(cat "$CURRENT_NAME_PATH" 2>/dev/null || true)
+mapfile -t themes < <(sushi-theme-list --folders)
+if (( ${#themes[@]} == 0 )); then
+  echo "No themes available." >&2
+  exit 1
+fi
+
+# A truecolor block line from a theme's palette: background, foreground,
+# accent, then the six hues.
+swatch() {
+  local theme="$1" file key hex line="" r g b
+  for dir in "$USER_THEMES_PATH/$theme" "$SUSHI_PATH/themes/$theme"; do
+    [[ -f $dir/colors.toml ]] && { file="$dir/colors.toml"; break; }
+  done
+  [[ -n ${file:-} ]] || return 0
+  declare -A c=()
+  while IFS=$'\t' read -r key hex; do c[$key]="$hex"; done < <(sushi-theme-color --file "$file" --all)
+  for key in background lighter_background foreground accent red orange yellow green cyan blue magenta; do
+    hex="${c[$key]:-}"
+    [[ $hex =~ ^#[0-9A-Fa-f]{6}$ ]] || continue
+    hex="${hex#\#}"
+    printf -v r '%d' "0x${hex:0:2}"; printf -v g '%d' "0x${hex:2:2}"; printf -v b '%d' "0x${hex:4:2}"
+    line+=$'\e'"[48;2;${r};${g};${b}m  "$'\e'"[0m"
+  done
+  printf '%s' "$line"
+}
+
+rows() {
+  local theme mark
+  for theme in "${themes[@]}"; do
+    mark=" "
+    [[ $theme == "$current" ]] && mark="*"
+    printf '%s %s\t%s\n' "$mark" "$theme" "$(swatch "$theme")"
+  done
+}
+
+# Resolve a name typed by hand to a folder name from the list.
+resolve() {
+  local want="$1" theme lowered
+  lowered="${want,,}"
+  lowered="${lowered// /-}"
+  for theme in "${themes[@]}"; do
+    [[ $theme == "$want" ]] && { echo "$theme"; return 0; }
+  done
+  for theme in "${themes[@]}"; do
+    [[ $theme == "$lowered" ]] && { echo "$theme"; return 0; }
+  done
+  return 1
+}
+
+case "$ACTION" in
+  list)
+    rows | awk -F'\t' '{printf "%s  %s\n", $1, $2}'
+    exit 0
+    ;;
+  next | prev)
+    index=-1
+    for i in "${!themes[@]}"; do
+      [[ ${themes[$i]} == "$current" ]] && index=$i
+    done
+    count=${#themes[@]}
+    if [[ $ACTION == next ]]; then
+      TARGET="${themes[$(((index + 1) % count))]}"
+    else
+      (( index < 0 )) && index=0
+      TARGET="${themes[$(((index - 1 + count) % count))]}"
+    fi
+    ;;
+  name)
+    resolved=$(resolve "$TARGET") || {
+      echo "Theme '$TARGET' not found. Available: ${themes[*]}" >&2
+      exit 1
+    }
+    TARGET="$resolved"
+    ;;
+  pick)
+    if [[ ! -t 0 || ! -t 1 ]]; then
+      rows | awk -F'\t' '{printf "%s  %s\n", $1, $2}'
+      exit 0
+    fi
+    if command -v fzf >/dev/null; then
+      choice=$(rows | fzf --ansi --delimiter=$'\t' --with-nth=1,2 --tabstop=24 --height=~60% --reverse \
+        --prompt="theme> " --header="* = current, enter to switch" --no-sort | awk -F'\t' '{print $1}')
+    elif command -v gum >/dev/null; then
+      choice=$(printf '%s\n' "${themes[@]}" | gum choose --header="Theme")
+    else
+      select choice in "${themes[@]}"; do break; done
+    fi
+    choice="${choice#[* ] }"
+    choice="${choice## }"
+    [[ -n $choice ]] || exit 1
+    TARGET=$(resolve "$choice") || exit 1
+    ;;
+esac
+
+if [[ $TARGET == "$current" && $KEEP == false ]]; then
+  echo "Note: '$TARGET' is already current; without --keep-background this cycles its background." >&2
+fi
+
+if ! sushi-theme-check "$TARGET" --quiet >/dev/null; then
+  sushi-theme-check "$TARGET" >&2
+  if [[ $FORCE == false ]]; then
+    echo "Not switching: '$TARGET' fails sushi-theme-check (use --force to switch anyway)." >&2
+    exit 1
+  fi
+fi
+
+before_bg=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+args=()
+[[ $KEEP == true ]] && args+=(--keep-background)
+SUSHI_THEME_WAIT=1 SUSHI_THEME_REPORT=1 sushi-theme-set "${args[@]}" "$TARGET" 2>"$log"
+status=$?
+
+reloaded=$(sed -n 's/^reloaded: //p' "$log" | sed 's/^sushi-//' | paste -sd' ')
+failed=$(sed -n 's/^Theme retint failed: //p' "$log" | sed 's/sushi-//g')
+others=$(grep -v '^reloaded: \|^Theme retint failed: ' "$log")
+
+echo "Theme: ${current:-none} -> $(cat "$CURRENT_NAME_PATH" 2>/dev/null)"
+echo "Background: $(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null | sed 's|.*/||') $([[ $KEEP == true ]] && echo '(kept)')"
+echo "Reloaded: ${reloaded:-nothing}"
+[[ -z $failed ]] || echo "Could not reload: $failed" >&2
+[[ -z $others ]] || printf '%s\n' "$others" >&2
+exit "$status"

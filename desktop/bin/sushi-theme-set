@@ -1,11 +1,18 @@
 #!/bin/bash
 
 # sushi:summary=Apply a Sushi theme
-# sushi:args=<theme-name>
+# sushi:args=[--keep-background] <theme-name>
 # sushi:examples=sushi theme list | sushi theme set "Tokyo Night"
 
-if [[ -z $1 ]]; then
-  echo "Usage: sushi-theme-set <theme-name>"
+# --keep-background (or SUSHI_THEME_SKIP_BACKGROUND=1) leaves the wallpaper alone,
+# so reapplying the current theme does not cycle to the next background.
+if [[ ${1:-} == "--keep-background" ]]; then
+  export SUSHI_THEME_SKIP_BACKGROUND=1
+  shift
+fi
+
+if [[ -z ${1:-} ]]; then
+  echo "Usage: sushi-theme-set [--keep-background] <theme-name>"
   exit 1
 fi
 
@@ -51,8 +58,13 @@ run_parallel() {
     pids+=("$!")
   done
 
+  # SUSHI_THEME_REPORT=1 (sushi-theme-switch) names every retint that finished.
   for index in "${!pids[@]}"; do
-    wait "${pids[$index]}" || FAILED_THEME_COMMANDS+=("${commands[$index]}")
+    if wait "${pids[$index]}"; then
+      [[ ${SUSHI_THEME_REPORT:-} != "1" ]] || echo "reloaded: ${commands[$index]}" >&2
+    else
+      FAILED_THEME_COMMANDS+=("${commands[$index]}")
+    fi
   done
 }
 
@@ -406,7 +418,7 @@ flock 9
 
 # A current video frame only represents the screen after its opening fade.
 # Finish that short reveal before capturing the next outgoing cover.
-if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
+if [[ $THEME_HEADLESS != "1" && ${SUSHI_THEME_SKIP_BACKGROUND:-} != "1" ]]; then
   wait_for_theme_intro pending themeIntroBusy
 fi
 
@@ -458,7 +470,7 @@ THEME_BACKGROUND_INTRO=""
 THEME_BACKGROUND_COVER=false
 INTRO_PREPARE_PID=""
 THEME_INTRO_TOKEN=""
-if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
+if [[ $THEME_HEADLESS != "1" && ${SUSHI_THEME_SKIP_BACKGROUND:-} != "1" ]]; then
   # Resolve the staged choice while the old theme still exists. Video changes
   # switch directly to the durable path in QML, so neither side needs a copy.
   if choose_staged_theme_background; then
@@ -530,11 +542,11 @@ if [[ $THEME_HEADLESS == "1" ]]; then
   # No shell/session bus exists during ISO chroot finalization, but the first
   # real login still needs a current background symlink for sushi-shell to
   # render.
-  [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]] || set_theme_background_link || true
+  [[ ${SUSHI_THEME_SKIP_BACKGROUND:-} == "1" ]] || set_theme_background_link || true
   # The app retints don't run headless, but the first login should already
   # show Sushi's app icons in the theme's colors.
   sushi-theme-set-icons || true
-elif [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]]; then
+elif [[ ${SUSHI_THEME_SKIP_BACKGROUND:-} == "1" ]]; then
   shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
 else
   set_theme_background

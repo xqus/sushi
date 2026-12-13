@@ -9,5 +9,5 @@ THEME_NAME_PATH="$HOME/.local/state/sushi/current/theme.name"
 # Skip Hyprland reloads while the compositor binary was replaced by an update,
 # so this refresh does not bypass sushi-hyprland-reload-guard.
 if [[ -f $THEME_NAME_PATH ]]; then
-  SUSHI_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 SUSHI_RELOAD_SKIP_REPLACED=1 sushi-theme-set "$(cat "$THEME_NAME_PATH")"
+  SUSHI_THEME_WAIT=1 SUSHI_THEME_SKIP_BACKGROUND=1 SUSHI_RELOAD_SKIP_REPLACED=1 sushi-theme-set "$(cat "$THEME_NAME_PATH")"
 fi

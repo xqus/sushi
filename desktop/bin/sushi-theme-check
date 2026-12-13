@@ -1,0 +1,163 @@
+#!/bin/bash
+
+# sushi:summary=Check that a theme's colors.toml fills every template
+# sushi:args=<theme-name | path/to/colors.toml> [--quiet]
+# sushi:examples=sushi theme check tokyo-night
+
+# Offline validator shared by sushi-theme-new and sushi-theme-switch. It checks
+# that every {{ variable }} used by a template (built-in and ~/.config/sushi/themed)
+# resolves from the theme's palette, that colour values are valid hex, and that
+# the theme has at least one background. Exit 1 on any FAIL; warnings do not fail.
+
+QUIET=false
+TARGET=""
+for arg in "$@"; do
+  case "$arg" in
+    --quiet | -q) QUIET=true ;;
+    -h | --help)
+      echo "Usage: sushi-theme-check <theme-name | path/to/colors.toml> [--quiet]"
+      exit 0
+      ;;
+    *) TARGET="$arg" ;;
+  esac
+done
+
+if [[ -z $TARGET ]]; then
+  echo "Usage: sushi-theme-check <theme-name | path/to/colors.toml> [--quiet]" >&2
+  exit 1
+fi
+
+TEMPLATES_DIR="$SUSHI_PATH/default/themed"
+USER_TEMPLATES_DIR="$HOME/.config/sushi/themed"
+USER_THEMES_PATH="$HOME/.config/sushi/themes"
+
+FAILS=0
+WARNS=0
+ok() { $QUIET || printf '  ok    %s\n' "$*"; }
+warn() { WARNS=$((WARNS + 1)); printf '  warn  %s\n' "$*"; }
+fail() { FAILS=$((FAILS + 1)); printf '  FAIL  %s\n' "$*"; }
+
+# Resolve the colors.toml a switch would use: the user's copy of the theme wins
+# over the built-in one, as in sushi-theme-set.
+THEME_DIRS=()
+if [[ -f $TARGET ]]; then
+  COLORS_FILE="$TARGET"
+  THEME_LABEL="$TARGET"
+  [[ -d ${TARGET%/*}/backgrounds ]] && THEME_DIRS+=("${TARGET%/*}")
+else
+  name="${TARGET,,}"
+  name="${name// /-}"
+  [[ -d $USER_THEMES_PATH/$TARGET || -d $SUSHI_PATH/themes/$TARGET ]] && name="$TARGET"
+  THEME_LABEL="$name"
+  COLORS_FILE=""
+  for dir in "$USER_THEMES_PATH/$name" "$SUSHI_PATH/themes/$name"; do
+    [[ -d $dir ]] || continue
+    THEME_DIRS+=("$dir")
+    [[ -z $COLORS_FILE && -f $dir/colors.toml ]] && COLORS_FILE="$dir/colors.toml"
+  done
+  if (( ${#THEME_DIRS[@]} == 0 )); then
+    echo "Theme '$TARGET' does not exist" >&2
+    exit 1
+  fi
+fi
+
+$QUIET || echo "Checking theme: $THEME_LABEL"
+
+if [[ -z $COLORS_FILE || ! -f $COLORS_FILE ]]; then
+  fail "no colors.toml"
+  echo "Result: FAIL"
+  exit 1
+fi
+ok "colors.toml: $COLORS_FILE"
+
+declare -A RESOLVED RAW
+while IFS=$'\t' read -r key value; do RESOLVED[$key]="$value"; done < <(sushi-theme-color --file "$COLORS_FILE" --all 2>&1)
+while IFS=$'\t' read -r key value; do RAW[$key]="$value"; done < <(sushi-theme-color --file "$COLORS_FILE" --raw 2>/dev/null)
+
+# 1. The palette the generated configs are built on. Everything else
+# (bright_*, dark_*, selection, ...) is derived when missing.
+for key in background foreground red green yellow blue magenta cyan; do
+  if [[ -z ${RAW[$key]:-} && -z ${RAW[${key/#background/color0}]:-} ]]; then
+    fail "base colour '$key' is not defined"
+  fi
+done
+(( FAILS == 0 )) && ok "base palette defined (background foreground red green yellow blue magenta cyan)"
+
+# 2. Colour values.
+palette_keys=" accent selection muted background dark_background darker_background lighter_background foreground dark_foreground light_foreground bright_foreground red yellow orange green cyan blue magenta brown bright_red bright_yellow bright_green bright_cyan bright_blue bright_magenta splash_accent splash_foreground "
+bad=0
+for key in "${!RAW[@]}"; do
+  value="${RAW[$key]}"
+  if [[ $palette_keys == *" $key "* || $key =~ ^color[0-9]+$ ]]; then
+    if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+      fail "$key = '$value' is not a #rrggbb colour"
+      bad=1
+    fi
+  elif [[ $value == \#* && ! $value =~ ^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$ ]]; then
+    fail "$key = '$value' is not valid hex"
+    bad=1
+  fi
+done
+if [[ ${RAW[mode]:-dark} != dark && ${RAW[mode]} != light ]]; then
+  fail "mode = '${RAW[mode]}' (expected dark or light)"
+  bad=1
+fi
+(( bad == 0 )) && ok "colour values are valid"
+
+# 3. Template variables.
+shopt -s nullglob
+template_files=("$USER_TEMPLATES_DIR"/*.tpl "$TEMPLATES_DIR"/*.tpl)
+if (( ${#template_files[@]} == 0 )); then
+  warn "no templates found in $TEMPLATES_DIR"
+else
+  missing=()
+  while IFS= read -r token; do
+    base="$token"
+    case "$token" in
+      *_rgb) base="${token%_rgb}"; need_hex=1 ;;
+      *_strip) base="${token%_strip}"; need_hex=0 ;;
+      *) need_hex=0 ;;
+    esac
+    value="${RESOLVED[$base]:-}"
+    if [[ -z $value ]]; then
+      missing+=("$token")
+    elif (( need_hex )) && [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+      missing+=("$token (needs #rrggbb, has '$value')")
+    fi
+  done < <(grep -hoE '\{\{ *[A-Za-z0-9_]+ *\}\}' "${template_files[@]}" | tr -d '{} ' | sort -u)
+
+  # mix tokens take two palette keys.
+  while read -r _ a b _; do
+    for key in "$a" "$b"; do
+      [[ ${RESOLVED[$key]:-} =~ ^#[0-9A-Fa-f]{6}$ ]] || missing+=("mix input '$key'")
+    done
+  done < <(grep -hoE '\{\{ *mix(_strip|_rgb)? +[A-Za-z0-9_]+ +[A-Za-z0-9_]+ +[0-9.]+%? *\}\}' "${template_files[@]}" | tr -d '{}' | sort -u)
+
+  if (( ${#missing[@]} > 0 )); then
+    mapfile -t missing < <(printf '%s\n' "${missing[@]}" | sort -u)
+    fail "template variables with no value: ${missing[*]}"
+  else
+    ok "every template variable resolves (${#template_files[@]} templates)"
+  fi
+fi
+
+# 4. Backgrounds: the theme's own, the packaged ones, or the user's folder.
+count=0
+declare -A seen_dirs
+for dir in "${THEME_DIRS[@]}" "$SUSHI_PATH/themes/${THEME_LABEL}" "$HOME/.config/sushi/backgrounds/${THEME_LABEL}"; do
+  [[ -d $dir/backgrounds ]] && dir="$dir/backgrounds"
+  [[ -d $dir && -z ${seen_dirs[$dir]:-} ]] || continue
+  seen_dirs[$dir]=1
+  count=$((count + $(find -L "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' \) 2>/dev/null | wc -l)))
+done
+if (( count > 0 )); then
+  ok "$count background(s)"
+else
+  warn "no backgrounds (a switch would draw one from the colours); add images to <theme>/backgrounds/ or ~/.config/sushi/backgrounds/<theme>/"
+fi
+
+if (( FAILS > 0 )); then
+  echo "Result: FAIL ($FAILS problem(s), $WARNS warning(s))"
+  exit 1
+fi
+$QUIET || echo "Result: OK ($WARNS warning(s))"
