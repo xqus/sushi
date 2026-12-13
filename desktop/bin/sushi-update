@@ -1,180 +1,304 @@
 #!/bin/bash
 
-# sushi:summary=Update Sushi and system packages
+# sushi:summary=Update the system: pacman, allowlisted AUR packages, composer, mise
 # sushi:alias=sushi up
-# sushi:args=[-y]
-# sushi:examples=sushi update | sushi update -y
+# sushi:args=[-y|--yes] [--dry-run]
+# sushi:examples=sushi update | sushi update --dry-run | sushi update -y
 # sushi:requires-sudo=true
+#
+# Plain Arch update flow. Steps, in order:
+#   1 confirm            (-y / --yes skips it and makes pacman run --noconfirm)
+#   2 prune cache        sudo paccache -rk2
+#   3 snapshot           snapper -c root snapshot, only if that config exists
+#   4 pacman -Syu
+#   5 AUR                only packages in ~/.config/sushi/update-aur.list that have an update
+#   6 composer global update, 7 mise upgrade   (only if installed), then the post-update hook
+#   8 limine-update      only if a kernel/ucode/initramfs/limine/nvidia package changed
+#   9 orphans            listed, never removed
+#  10 reboot hint, and foreign packages this tool does not update
+# A failing step is recorded and the run goes on where that is safe; the summary
+# at the end lists every step and the exit status is 1 if any step failed.
+# --dry-run prints what would run, needs no root and changes nothing.
 
-set -e
+# No -e on purpose: every step reports its own failure through run_step.
+set -uo pipefail
 
-update_stay_awake_stopped=0
-sudo_keepalive_pid=""
+dry=false
+assume_yes=false
+for arg in "$@"; do
+  case $arg in
+    --dry-run) dry=true ;;
+    -y | --yes) assume_yes=true ;;
+    *)
+      echo "Usage: sushi-update [-y|--yes] [--dry-run]" >&2
+      exit 2
+      ;;
+  esac
+done
 
-# Ask for the password once, then keep sudo's timestamp fresh so long package
-# downloads, migrations, hooks, and mise never outlast it and prompt again.
-# Authorize by running a command rather than sudo -v: under the default
-# verifypw=all, -v prompts even when passwordless sudo is enabled.
-authorize_update() {
-  sudo true || return 1
+AUR_LIST="$HOME/.config/sushi/update-aur.list"
+steps=() # "status<TAB>name"
+failed=0
+keepalive_pid=""
+before=""
+after=""
 
-  local update_pid=$$
+have() { command -v "$1" >/dev/null 2>&1; }
+header() { printf '\n\e[1;32m==> %s\e[0m\n' "$1"; }
+warn() { printf '\e[33m%s\e[0m\n' "$1" >&2; }
+note_step() {
+  steps+=("$1"$'\t'"$2")
+  [[ $1 != FAILED ]] || failed=1
+}
+
+cleanup() {
+  [[ -z $keepalive_pid ]] || kill "$keepalive_pid" 2>/dev/null
+  rm -f "$before" "$after"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# run_step NAME CMD...: print the command in dry-run mode, otherwise run it and
+# record OK or FAILED. Returns the command's status.
+run_step() {
+  local name=$1 rc
+  shift
+  if $dry; then
+    printf '  [dry-run] %s\n' "$*"
+    note_step "would-run" "$name"
+    return 0
+  fi
+  "$@"
+  rc=$?
+  if ((rc == 0)); then
+    note_step OK "$name"
+  else
+    warn "$name failed (exit $rc)"
+    note_step FAILED "$name"
+  fi
+  return "$rc"
+}
+
+skip_step() {
+  note_step "skipped" "$1 ($2)"
+  printf '  skipped: %s\n' "$2"
+}
+
+# Names on the AUR allowlist: comments and blank lines dropped.
+aur_allowlist() {
+  [[ -r $AUR_LIST ]] || return 0
+  awk '$1 !~ /^#/ && NF { print $1 }' "$AUR_LIST"
+}
+
+# AUR packages with a pending update that are also on the allowlist, one name
+# per line. Same file and filter as sushi-update-available.
+aur_pending() {
+  timeout 60 yay -Qua 2>/dev/null |
+    awk 'NR == FNR { if ($1 !~ /^#/ && NF) want[$1] = 1; next } ($1 in want) { print $1 }' "$AUR_LIST" -
+}
+
+# ---------------------------------------------------------------- 1. confirm
+if $dry; then header "Sushi system update (dry run: nothing is executed, no root needed)"; else header "Sushi system update"; fi
+cat <<'EOF'
+Upgrades system packages (pacman -Syu), the AUR packages listed in
+~/.config/sushi/update-aur.list, composer global packages and mise tools.
+Do not power off during the update; plug in the charger on a laptop.
+EOF
+
+if ! $dry && ! $assume_yes; then
+  if have gum && [[ -t 0 ]]; then
+    gum confirm --affirmative "Yes" --negative "No" "Continue with the update?" || {
+      echo "Update cancelled."
+      exit 1
+    }
+  else
+    read -r -p "Continue with the update? [y/N] " answer
+    [[ ${answer:-} == [yY]* ]] || {
+      echo "Update cancelled."
+      exit 1
+    }
+  fi
+fi
+
+if ! $dry; then
+  # One update at a time.
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/sushi-update.lock"
+  flock -n 9 || {
+    echo "Another update is already running." >&2
+    exit 1
+  }
+
+  sudo true || {
+    echo "sudo authorization failed." >&2
+    exit 1
+  }
+  # Keep the sudo timestamp fresh so long downloads and AUR builds never re-prompt.
+  update_pid=$$
   (
-    [[ -z ${SUSHI_UPDATE_LOCK_FD:-} ]] || exec {SUSHI_UPDATE_LOCK_FD}>&-
-    sleep_pid=""
-    trap - EXIT HUP INT
-    trap '[[ -z $sleep_pid ]] || kill "$sleep_pid" 2>/dev/null; exit 0' TERM
-    while :; do
-      sleep 60 &
-      sleep_pid=$!
-      wait "$sleep_pid"
+    while sleep 60; do
       kill -0 "$update_pid" 2>/dev/null || exit 0
       sudo -n true 2>/dev/null || exit 0
     done
   ) &
-  sudo_keepalive_pid=$!
-}
+  keepalive_pid=$!
+fi
 
-end_update_authorization() {
-  if [[ -n $sudo_keepalive_pid ]]; then
-    kill "$sudo_keepalive_pid" 2>/dev/null || true
-    wait "$sudo_keepalive_pid" 2>/dev/null || true
-    sudo_keepalive_pid=""
-  fi
-}
+noconfirm=()
+$assume_yes && noconfirm=(--noconfirm)
 
-cleanup_update() {
-  local status=$?
-  trap - EXIT HUP INT TERM
-  end_update_authorization
-  if (( update_stay_awake_stopped == 0 )); then
-    sushi-update-stay-awake stop || status=1
-  fi
-  exit "$status"
-}
+# Packages as they were before this run, for the limine and reboot decisions.
+before=$(mktemp)
+after=$(mktemp)
+pacman -Q >"$before" 2>/dev/null || true
 
-if [[ -z ${SUSHI_UPDATE_LOGGED:-} ]]; then
-  # Keep an untrapped shell as the PTY session leader. If script disappears,
-  # its hangup must reach the foreground prompt, not wait on our signal traps.
-  # script uses SHELL to interpret this Bash command; restore the caller's
-  # value inside it so hooks and package builds keep their original environment.
-  if [[ ${SHELL@a} == *x* ]]; then
-    printf -v script_command 'export SHELL=%q; ' "$SHELL"
+# ------------------------------------------------------------- 2. prune cache
+header "Prune the package cache (keep 2 versions)"
+if have paccache; then
+  run_step "prune package cache" sudo paccache -rk2 || true
+else
+  skip_step "prune package cache" "paccache missing, package pacman-contrib"
+fi
+
+# --------------------------------------------------------------- 3. snapshot
+header "Snapper snapshot"
+if have snapper && snapper --csvout list-configs 2>/dev/null | awk -F, 'NR > 1 && $1 == "root" { f = 1 } END { exit !f }'; then
+  run_step "snapper snapshot" sudo snapper -c root create -t single -c number -d "pre-sushi-update" || true
+else
+  skip_step "snapper snapshot" "no snapper config 'root'"
+fi
+
+# ------------------------------------------------------------------ 4. pacman
+header "Official packages: pacman -Syu"
+pacman_ok=true
+run_step "pacman -Syu" sudo pacman -Syu "${noconfirm[@]}" || pacman_ok=false
+
+# --------------------------------------------------------------------- 5. AUR
+header "AUR packages from ~/.config/sushi/update-aur.list"
+if ! have yay; then
+  skip_step "AUR update" "yay missing"
+elif [[ -z $(aur_allowlist) ]]; then
+  skip_step "AUR update" "allowlist empty or missing"
+elif ! $pacman_ok; then
+  skip_step "AUR update" "pacman failed; not building AUR packages on a half-updated system"
+else
+  mapfile -t pending < <(aur_pending)
+  if ((${#pending[@]} == 0)); then
+    echo "  allowlisted AUR packages are up to date"
+    note_step OK "AUR update (nothing pending)"
   else
-    script_command='unset SHELL; '
+    printf '  updating: %s\n' "${pending[*]}"
+    # `yay -S --aur --needed NAME...` touches only the named targets; unlike
+    # -Sua it has no system-wide upgrade, so unlisted foreign packages are never
+    # upgraded. mise exports GOROOT/GOBIN for its own Go, which breaks the build
+    # of system Go PKGBUILDs, so both are unset.
+    run_step "AUR update (${pending[*]})" \
+      env -u GOROOT -u GOBIN yay -S --aur --needed --noconfirm --cleanafter "${pending[@]}" || true
   fi
-  script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
-  exec env SUSHI_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/sushi-update.log"
 fi
 
-if ! sushi-update-lock held; then
-  exec sushi-update-lock run "$0" "$@"
+# ----------------------------------------------------------------- 6. composer
+header "Composer global packages"
+if have composer; then
+  run_step "composer global update" composer global update --no-interaction || true
+else
+  skip_step "composer global update" "composer missing"
 fi
 
-trap 'echo ""; echo -e "\033[0;31m$(sushi-i18n update.failed)\n\n$(sushi-i18n update.failedReview)\n\n$(sushi-i18n update.failedHelp https://omarchy.org/discord)\033[0m"' ERR
-trap cleanup_update EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
+# --------------------------------------------------------------------- 7. mise
+header "mise tools"
+if have mise; then
+  # mise withholds releases younger than its cooldown; running an update is the
+  # user asking for current versions now.
+  run_step "mise upgrade" env MISE_MINIMUM_RELEASE_AGE=0 mise upgrade || true
+else
+  skip_step "mise upgrade" "mise missing"
+fi
 
-# Where this update's own output starts, past anything a channel switch logged first.
-update_log_start=$(stat -c %s /tmp/sushi-update.log 2>/dev/null || echo 0)
+# ------------------------------------------------------------------ hooks
+header "post-update hooks (~/.config/sushi/hooks/post-update.d)"
+if have sushi-hook; then
+  run_step "post-update hook" sushi-hook post-update || true
+else
+  skip_step "post-update hook" "sushi-hook missing"
+fi
 
-sushi-update-requires-free-space
-
-# -y skips the start confirmation and, unless the caller set
-# SUSHI_UPDATE_UNATTENDED itself, suppresses Sushi confirmation prompts;
-# sudo authorization is still required. Interactive review steps report and
-# move on instead of waiting.
-[[ ${1:-} != "-y" ]] || export SUSHI_UPDATE_UNATTENDED=${SUSHI_UPDATE_UNATTENDED:-1}
-
-if [[ ${1:-} == "-y" ]] || sushi-update-confirm; then
-  authorize_update
-
-  # Before the snapshot: the cache is on the snapshotted subvolume, so pruning
-  # after it frees nothing until that snapshot ages out.
-  sushi-update-pkg-prune
-
-  # 127 means Snapper is deliberately absent. Any other failure already said
-  # what went wrong, and a missing snapshot is not worth blocking an update
-  # over, but it must not pass for one either.
-  sushi-snapshot create || (($? == 127)) ||
-    echo -e "\e[33m$(sushi-i18n update.noSnapshot)\e[0m" >&2
-
-  sushi-update-stay-awake start
-
-  # Preserve the established development-checkout update ordering.
-  sushi-update-dev
-  sushi-update-legacy-mac-check
-  sushi-update-keyring
-
-  # Migrations ship with the packages installed here and are written against
-  # them, so everything below waits on this finishing. An upgrade that stopped
-  # takes the update with it rather than migrating against what is still on disk.
-  sushi-update-system-pkgs
-  sushi-update-apple-graphics
-
-  # Migrations call the shell over IPC, so give them one running current code.
-  if sushi-migrate --pending >/dev/null; then
-    sushi-restart-shell || true
-  fi
-  sushi-migrate
-  sushi-update-orphan-pkgs -y
-
-  sushi-update-analyze-logs "$update_log_start"
-
-  # The dev checkout was fast-forwarded and the full upgrade went through, so
-  # there is no Sushi update left to show. Rechecking would download every
-  # sync database again and refetch the checkout only to hear the same.
-  sushi-done mark first-update
-  sushi-shell -q sushi.system-update clear
-
-  # Service restart helpers can need sudo. The reboot-only phase below
-  # performs no privileged work.
-  sushi-update-restart --services-only
-
-  sushi-hook post-update
-  # Optional tool downloads must not skip boot verification or the reboot
-  # prompt after system packages have already been upgraded.
-  mise_updated=1
-  sushi-update-mise || mise_updated=0
-
-  # AUR packages build against the upgraded system, so they go after it, and
-  # share the update's one authorization like every step before them. One
-  # broken AUR package must not skip boot verification or the reboot prompt.
-  aur_updated=1
-  sushi-update-aur-pkgs || aur_updated=0
-
-  # A hidden browser would otherwise run the version it started with until logout.
-  # Optional too: a browser slow to close must not skip boot verification.
-  sushi-restart-browser --quiet || true
-
-  # The last sudo-capable step: the boot files every package step left, AUR
-  # packages' initramfs rebuilds included, must be shown to boot the updated
-  # system. Until it passes, the update neither finishes nor offers a reboot.
-  boot_verified=1
-  sushi-update-boot || boot_verified=0
-  end_update_authorization
-
-  # The sleep inhibitor covers AUR builds, hooks and mise as well. Release it
-  # before offering a reboot: a confirmed reboot can terminate this
-  # process before its EXIT trap gets a chance to remove the persistent Stay
-  # Awake marker.
-  sushi-update-stay-awake stop
-  update_stay_awake_stopped=1
-
-  if (( mise_updated == 0 )); then
-    echo -e "\e[33m\n$(sushi-i18n update.miseFailed "'sushi update mise'")\e[0m" >&2
-  fi
-
-  if (( aur_updated == 0 )); then
-    echo -e "\e[33m\n$(sushi-i18n update.aurFailed "'sushi update aur pkgs'")\e[0m" >&2
-  fi
-
-  if (( boot_verified )); then
-    "$SUSHI_PATH/bin/sushi-update-restart" --reboot-only
+# ------------------------------------------------------------------ 8. limine
+header "Boot loader"
+changed=""
+if ! $dry; then
+  # Packages that are new or changed version since the start of this run.
+  pacman -Q >"$after" 2>/dev/null || true
+  changed=$(comm -13 <(sort "$before") <(sort "$after") | awk '{ print $1 }' | sort -u)
+fi
+boot_re='^(linux(-lts|-zen|-hardened|-rt)?|[a-z0-9]+-ucode|mkinitcpio[a-z0-9-]*|limine[a-z0-9-]*|nvidia[a-z0-9-]*)$'
+boot_changed=$(grep -E "$boot_re" <<<"$changed" | tr '\n' ' ')
+if $dry; then
+  echo "  runs only if a kernel, ucode, mkinitcpio, limine or nvidia package changed"
+  note_step "would-run" "limine-update (conditional)"
+elif [[ -n $boot_changed ]]; then
+  echo "  boot-relevant packages changed: $boot_changed"
+  if have limine-update; then
+    run_step "limine-update" sudo limine-update || true
   else
-    echo -e "\e[31m\n$(sushi-i18n update.bootUnverified "sushi update")\e[0m" >&2
-    exit 1
+    skip_step "limine-update" "limine-update missing"
   fi
+else
+  skip_step "limine-update" "no kernel/ucode/initramfs/limine/nvidia package changed"
 fi
+
+# ------------------------------------------------------------------ 9. orphans
+header "Orphaned packages (listed only, nothing is removed)"
+mapfile -t orphans < <(pacman -Qtdq 2>/dev/null)
+if ((${#orphans[@]})); then
+  printf '  %s\n' "${orphans[@]}"
+  echo "  Review them, then remove with: sudo pacman -Rns <names>"
+else
+  echo "  none"
+fi
+
+# ------------------------------------------------------------ 10. reboot hint
+reboot_needed=""
+if [[ ! -d /usr/lib/modules/$(uname -r) ]]; then
+  reboot_needed="the running kernel ($(uname -r)) has been replaced"
+elif grep -qE '^(linux(-lts|-zen|-hardened|-rt)?|nvidia[a-z0-9-]*|systemd|glibc|hyprland)$' <<<"$changed"; then
+  reboot_needed="linux, nvidia, systemd, glibc or hyprland was upgraded"
+fi
+
+# Foreign packages this tool does not update.
+mapfile -t untouched < <(comm -23 <(pacman -Qmq 2>/dev/null | sort) <(aur_allowlist | sort))
+
+# -------------------------------------------------------------------- summary
+header "Summary"
+for s in "${steps[@]}"; do
+  status=${s%%$'\t'*}
+  name=${s#*$'\t'}
+  case $status in
+    OK) printf '  \e[32m%-9s\e[0m %s\n' "$status" "$name" ;;
+    FAILED) printf '  \e[31m%-9s\e[0m %s\n' "$status" "$name" ;;
+    *) printf '  %-9s %s\n' "$status" "$name" ;;
+  esac
+done
+if [[ -n $changed ]]; then
+  printf '\n  %s package(s) installed or upgraded in this run.\n' "$(wc -l <<<"$changed")"
+fi
+if ((${#untouched[@]})); then
+  printf '\n  Not updated by this tool (foreign packages not on the AUR allowlist):\n    %s\n' "${untouched[*]}"
+fi
+if [[ -n $reboot_needed ]]; then
+  printf '\n\e[1;33m  Reboot recommended: %s.\e[0m\n' "$reboot_needed"
+fi
+if $dry; then
+  printf '\n  Dry run finished: nothing was changed.\n'
+  exit 0
+fi
+if ((failed)); then
+  printf '\n\e[1;31m  Some steps failed, see above. Pacman log: /var/log/pacman.log\e[0m\n'
+else
+  printf '\n\e[1;32m  Update finished.\e[0m\n'
+fi
+
+# Let the bar's update icon re-check what is still pending.
+if have sushi-shell; then sushi-shell -q sushi.system-update refresh >/dev/null 2>&1 || true; fi
+
+exit "$failed"

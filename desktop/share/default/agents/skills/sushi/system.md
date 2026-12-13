@@ -75,9 +75,8 @@ These are interactive: run them in a terminal the user can see.
 Always update with `sushi update`, never `pacman -Syu` or `yay -Syu`: Sushi's update takes a snapshot first and runs its migrations and config updates with the new packages, and Sushi blocks a direct system upgrade.
 
 ```bash
-sushi update                        # Snapshot, packages, migrations, config updates
+sushi update                        # Snapshot, pacman, allowlisted AUR, composer, mise (--dry-run to preview)
 sushi snapshot create               # Or: sushi snapshot restore
-sushi channel set <stable|rc|edge>  # Which Sushi release stream to follow
 sushi kernel [list|set <kernel>]    # Kernel Limine boots by default
 sushi update firmware
 sushi setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
