@@ -77,7 +77,7 @@ wait_native() {
   done
 }
 
-if [ -e /usr/local/lib/desktop/splash/no-kms ]; then
+if [ -e /usr/lib/omarchy-splash/no-kms ]; then
   wait_native 80 any
 else
   wait_native 80
@@ -113,7 +113,7 @@ keep_awake
 # vconsole.conf, all of them left to libxkbcommon's defaults when it names no
 # XKBLAYOUT.
 setting() {
-  sed -n "s/^$1=//p" /usr/local/lib/desktop/splash/vconsole.conf 2>/dev/null
+  sed -n "s/^$1=//p" /usr/lib/omarchy-splash/vconsole.conf 2>/dev/null
 }
 
 # Plymouth starts with the console's Num Lock and Caps Lock.
@@ -245,7 +245,7 @@ write_output_conf() {
 # ($run/stopping) end it for good.
 while :; do
   write_output_conf
-  seatd-launch -- sway $debug --config /usr/local/lib/desktop/splash/sway.conf
+  seatd-launch -- sway $debug --config /usr/lib/omarchy-splash/sway.conf
   status=$?
   rm -f "$run/ready"
   if [ -e "$run/stopping" ] || [ -e "$run/dismissed" ] || [ "$devices" != "$firmware" ]; then

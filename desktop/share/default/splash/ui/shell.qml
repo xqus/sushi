@@ -75,7 +75,7 @@ ShellRoot {
     unlock.pending = password.take()
     phase = "progress"
     fakeProgress.restart()
-    unlock.command = ["/usr/local/lib/desktop/splash/answer", String(requestId)].concat(requestCommand)
+    unlock.command = ["/usr/lib/omarchy-splash/answer", String(requestId)].concat(requestCommand)
     unlock.running = true
   }
 

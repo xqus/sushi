@@ -80,7 +80,7 @@ wait_ready() {
 console() {
   local command=$1 tries=$2 status
 
-  /usr/local/lib/desktop/splash/stop
+  /usr/lib/omarchy-splash/stop
   while :; do
     unlocked "$command" && return 0
     # Unquoted on purpose: Plymouth splits the command on spaces.
@@ -194,6 +194,6 @@ case $1 in
   --ping) alive "$run/session.pid" ;;
   ask-for-password) shift; ask_for_password "$@" ;;
   display-message) shift; display_message "$@" ;;
-  quit | --quit) /usr/local/lib/desktop/splash/stop ;;
+  quit | --quit) /usr/lib/omarchy-splash/stop ;;
   *) exit 0 ;;
 esac
